@@ -47,6 +47,9 @@ O.ROWS = {
 	-- big party's gather radius (John 2026-11-22, Endarire's request): auto (members / 6, x4 at most), x4, no limit
 	{ 'Gather', 'Gather Range', "SQ_OPT_TXT_1651", "SQ_OPT_TXT_1652", 'PSXP7', 'GATHER_MODE',
 		values = { "SQ_OPT_TXT_1653", "SQ_OPT_TXT_1654", "SQ_OPT_TXT_1655" }, default = 0 },
+	-- NPCs catch up when they join (John 2026-12-02, SiriusVI87's issue #4, #35): off, 90 %, 100 % of the protagonist's XP
+	{ 'JoinLevel', 'Join Level', "SQ_OPT_TXT_1656", "SQ_OPT_TXT_1657", 'SQJoin', 'MODE',
+		values = { "SQ_OPT_TXT_1658", "SQ_OPT_TXT_1659", "SQ_OPT_TXT_1660" }, default = 0 },
 }
 -- section id, label, its switches (the mouse section lists SQMB's inputs instead)
 O.SECTIONS = {
@@ -55,7 +58,7 @@ O.SECTIONS = {
 	{ 'combat', "SQ_OPT_TXT_1574", { 'Ammo', 'Quiver', 'AttackMove', 'SongSpam' } },
 	{ 'loot', "SQ_OPT_TXT_1575", { 'SortedLoot', 'ChestsBar', 'Waiting' } },
 	{ 'display', "SQ_OPT_TXT_1576", { 'Fps', 'AlliesFog' } },
-	{ 'party', "SQ_OPT_TXT_1648", { 'XpMode', 'Gather' } },
+	{ 'party', "SQ_OPT_TXT_1648", { 'XpMode', 'Gather', 'JoinLevel' } },
 	{ 'mouse', "SQ_OPT_TXT_1577" },
 }
 O.TXT = {

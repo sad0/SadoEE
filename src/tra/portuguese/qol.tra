@@ -289,3 +289,9 @@
 @1653 = ~Auto~
 @1654 = ~x4~
 @1655 = ~Sem limite~
+@1656 = ~Nível ao entrar~
+@1657 = ~Um NPC que entra no grupo, ou entra de novo, recebe essa parte da experiência do protagonista se tiver menos. O XP dele nunca é reduzido, e você continua fazendo as escolhas de subida de nível. Desligado: as regras do jogo.~
+@1658 = ~Desligado~
+@1659 = ~90 %~
+@1660 = ~100 %~
+@1661 = ~NPCs alcançam o grupo ao entrar (página de opções: Grupo > Nível ao entrar)~

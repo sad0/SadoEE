@@ -289,3 +289,9 @@
 @1653 = ~Auto~
 @1654 = ~x4~
 @1655 = ~No limit~
+@1656 = ~Join level~
+@1657 = ~An NPC who joins the party, or joins it again, gets that share of the protagonist's experience if he has less. His XP is never lowered, and you still make his level-up choices. Off: the game's rules.~
+@1658 = ~Off~
+@1659 = ~90 %~
+@1660 = ~100 %~
+@1661 = ~NPCs catch up when they join the party (options page: Party > Join level)~

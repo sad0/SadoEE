@@ -289,3 +289,9 @@
 @1653 = ~Auto~
 @1654 = ~x4~
 @1655 = ~Sans limite~
+@1656 = ~Niveau à l'arrivée~
+@1657 = ~Un PNJ qui rejoint le groupe, ou le rejoint à nouveau, reçoit cette part de l'expérience du protagoniste s'il en a moins. Son XP n'est jamais baissée, et vous faites toujours ses choix de montée de niveau. Désactivé : les règles du jeu.~
+@1658 = ~Désactivé~
+@1659 = ~90 %~
+@1660 = ~100 %~
+@1661 = ~Les PNJ rattrapent le groupe en le rejoignant (page d'options : Groupe > Niveau à l'arrivée)~
