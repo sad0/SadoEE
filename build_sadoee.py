@@ -559,7 +559,8 @@ def main():
         # Linux: a native WeiDU (SADOEE_WEIDU or weidu on PATH), the tp2 read from OUT's parent folder
         weidu = os.path.join(GAME, 'setup-SadoEE.exe') if os.name == 'nt' else \
             (os.environ.get('SADOEE_WEIDU') or shutil.which('weidu') or 'weidu')
-        r = subprocess.run([weidu, '--game', GAME, '--list-components',
+        game = ['--nogame'] if '--out' in sys.argv else ['--game', GAME]   # WeiDU reads lang/ from its cwd
+        r = subprocess.run([weidu] + game + ['--list-components',
                             os.path.join(os.path.basename(OUT), 'SadoEE.tp2'), '0', '--no-exit-pause'],
                            cwd=os.path.dirname(os.path.abspath(OUT)), capture_output=True, text=True,
                            encoding='utf-8', errors='replace')
