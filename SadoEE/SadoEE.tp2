@@ -47,6 +47,7 @@ ALWAYS
 	ACTION_IF MOD_IS_INSTALLED ~SadoQoL.tp2~ ~24~ BEGIN FAIL @2010 END
 	ACTION_IF MOD_IS_INSTALLED ~SadoQoL.tp2~ ~25~ BEGIN FAIL @2010 END
 	ACTION_IF MOD_IS_INSTALLED ~SadoQoL.tp2~ ~26~ BEGIN FAIL @2010 END
+	ACTION_IF MOD_IS_INSTALLED ~SadoQoL.tp2~ ~27~ BEGIN FAIL @2010 END
 END
 
 LANGUAGE ~English~ ~english~ ~SadoEE/tra/english/setup.tra~ ~SadoEE/tra/english/qol.tra~ ~SadoEE/tra/english/sadoee.tra~
