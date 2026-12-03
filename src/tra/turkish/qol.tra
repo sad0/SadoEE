@@ -289,3 +289,9 @@
 @1653 = ~Otomatik~
 @1654 = ~x4~
 @1655 = ~Sınırsız~
+@1656 = ~Katılımda seviye~
+@1657 = ~Gruba katılan ya da yeniden katılan bir NPC, daha azına sahipse kahramanın deneyiminin bu kadarını alır. XP'si asla düşürülmez ve seviye atlama seçimlerini yine sen yaparsın. Kapalı: oyunun kuralları.~
+@1658 = ~Kapalı~
+@1659 = ~%90~
+@1660 = ~%100~
+@1661 = ~NPC'ler gruba katılınca yetişir (seçenekler sayfası: Grup > Katılımda seviye)~

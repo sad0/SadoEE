@@ -289,3 +289,9 @@
 @1653 = ~Auto~
 @1654 = ~x4~
 @1655 = ~Korlátlan~
+@1656 = ~Szint csatlakozáskor~
+@1657 = ~A csapathoz csatlakozó, vagy újra csatlakozó NJK megkapja a főhős tapasztalatának ezt a részét, ha kevesebbje van. A TP-je soha nem csökken, és a szintlépési döntések továbbra is a tieid. Ki: a játék szabályai.~
+@1658 = ~Ki~
+@1659 = ~90 %~
+@1660 = ~100 %~
+@1661 = ~Az NJK-k csatlakozáskor felzárkóznak (beállítások oldal: Csapat > Szint csatlakozáskor)~

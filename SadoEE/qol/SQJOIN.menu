@@ -1,0 +1,11 @@
+menu
+{
+	name "SQJOIN_TICK"
+	ignoreesc
+	-- SadoEE join level: the label's enabled check runs every frame (M_SQJOIN.lua looks at the party twice a second).
+	label
+	{
+		area 0 0 0 0
+		enabled "SQJoin_Tick()"
+	}
+}

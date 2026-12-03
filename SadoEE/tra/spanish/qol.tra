@@ -289,3 +289,9 @@
 @1653 = ~Auto~
 @1654 = ~x4~
 @1655 = ~Sin límite~
+@1656 = ~Nivel al unirse~
+@1657 = ~Un PNJ que se une al grupo, o vuelve a unirse, recibe esa parte de la experiencia del protagonista si tiene menos. Su PX nunca baja, y sigues eligiendo sus subidas de nivel. Desactivado: las reglas del juego.~
+@1658 = ~Desactivado~
+@1659 = ~90 %~
+@1660 = ~100 %~
+@1661 = ~Los PNJ alcanzan al grupo al unirse (página de opciones: Grupo > Nivel al unirse)~

@@ -3,6 +3,8 @@ an optional component; plan: side-session-notes merge_plan_partystash_sadoqol.md
 
     python build_sadoee.py            -> <BGEE>\\SadoEE\\ + <BGEE>\\setup-SadoEE.exe (installable)
     python build_sadoee.py --check    -> same, then WeiDU lists the components (parse check)
+    python build_sadoee.py --out DIR  -> builds DIR (a folder named SadoEE) instead; the dev game is left alone
+    Linux (2026-12-03): the game is /mnt/e/... (or SADOEE_GAME), --check runs a native weidu (or SADOEE_WEIDU)
 
 The sources stay where they are edited (PartyStash\\ and SadoQoL\\ of the EET dev game); this script copies them, moves
 paths, renumbers components and strings, and writes SadoEE.tp2. Never edit <BGEE>\\SadoEE by hand: it is rebuilt.
@@ -19,16 +21,24 @@ import shutil
 import subprocess
 import sys
 
-GAME = r"E:\Enhanced Edition\Environnement de test\EET 2.7.3 (dev)"  # the dev folders live in the EET dev game since 2026-10-23 (was the Steam BGEE)
+# the dev folders live in the EET dev game since 2026-10-23 (was the Steam BGEE); E: is /mnt/e on Linux since 2026-11-25
+GAME = os.environ.get('SADOEE_GAME') or (r"E:\Enhanced Edition\Environnement de test\EET 2.7.3 (dev)" if os.name == 'nt'
+                                         else '/mnt/e/Enhanced Edition/Environnement de test/EET 2.7.3 (dev)')
 PS = os.path.join(GAME, 'PartyStash')
 SQ = os.path.join(GAME, 'SadoQoL')
-OUT = os.path.join(GAME, 'SadoEE')
+# --out DIR: build somewhere else (a diff or a test copy); the dev game's SadoEE\ and setup-SadoEE.exe stay as they are
+OUT = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else os.path.join(GAME, 'SadoEE')
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'src')
 SQ_OFFSET = 1000
 
-sys.path.insert(0, os.path.dirname(HERE))
+# sync_partystash.py sits next to the repo folder (E:\Enhanced Edition); on Linux that folder was archived to ~/archive-e
+for d in (os.path.dirname(HERE), os.path.expanduser('~/archive-e/Enhanced Edition')):
+    if os.path.exists(os.path.join(d, 'sync_partystash.py')):
+        sys.path.insert(0, d)
+        break
 import sync_partystash  # noqa: E402  (its file list = what the Party Stash installer uses)
+sync_partystash.DEV = GAME   # its own DEV is the Windows path
 
 # SadoQoL component -> SadoEE component, label. Missing = dropped (#3 sorted loot = Party Stash #1, #4 deprecated).
 SQ_MAP = {0: (20, 'SADOEE-QOL-PASSIVE-TRAPS'), 1: (21, 'SADOEE-QOL-VALUABLE-CONTAINERS'),
@@ -45,7 +55,9 @@ SQ_MAP = {0: (20, 'SADOEE-QOL-PASSIVE-TRAPS'), 1: (21, 'SADOEE-QOL-VALUABLE-CONT
           # NPC pairs can separate (John 2026-10-28, after Jarno's report on G3)
           25: (33, 'SADOEE-QOL-PAIRS-SEPARATE'),
           # allies clear the fog of war (John 2026-11-04, Endarire's question on Discord)
-          26: (34, 'SADOEE-QOL-ALLIES-CLEAR-FOG')}
+          26: (34, 'SADOEE-QOL-ALLIES-CLEAR-FOG'),
+          # NPCs catch up when they join (John 2026-12-02, SiriusVI87's GitHub issue #4)
+          27: (35, 'SADOEE-QOL-JOIN-LEVEL')}
 SQ_DROPPED = {3, 4}   # sorted loot (= Party Stash #1), deprecated half personal space
 CAMP_FILES = {'M_SQCAMP.lua', 'SQCAMP.menu', 'M_SQCAIN.lua', 'M_SQPRST.lua', 'M_SQWAIT.lua', 'SQWAIT.menu', 'M_SQRESP.lua', 'SQRESP.menu',
              'M_SQRECR.lua', 'SQRECR.menu', 'M_SQNECR.lua', 'SQNECR.menu', 'M_SQFACE.lua'}
@@ -226,26 +238,58 @@ def split_camp(camp):
                          r'\1\tREPLACE_TEXTUALLY EXACT_MATCH ~%s~ ~-- SADOEE-MERCHANT %s~\n'
                          % (re.escape(MERCHANT_LINE).replace('\\', ''), MERCHANT_LINE), camp_only)
     camp_only = camp_only.rstrip('\n') + '''
-// the camp merchant is component #11: until then his spot by the fire stays empty (actor schedule 0 = never there)
+// the camp merchant is component #11: until then his spot by the fire stays empty. His actor is taken out of the area
+// (v1.0.11, uberwach's GitHub issue #5): with schedule 0 the engine still loaded it on entering the camp, found no
+// SQMERCH.CRE (only #11 makes it) and crashed. #11 puts him back.
 COPY_EXISTING ~SQCAMP.ARE~ ~override~
 	READ_LONG 0x54 off
 	READ_SHORT 0x58 cnt
+	SET sq_merch = 0 - 1
 	FOR (i = 0; i < cnt; ++i) BEGIN
 		READ_ASCII (off + i * 0x110 + 0x80) cre (8) NULL
-		PATCH_IF ~%cre%~ STRING_EQUAL_CASE ~SQMERCH~ BEGIN WRITE_LONG (off + i * 0x110 + 0x40) 0 END
+		PATCH_IF ~%cre%~ STRING_EQUAL_CASE ~SQMERCH~ BEGIN SET sq_merch = i END
 	END
+	PATCH_IF sq_merch >= 0 BEGIN
+		LPF fj_are_structure INT_VAR fj_delete_mode = sq_merch STR_VAR fj_structure_type = actor END
+	END
+BUT_ONLY
 COMPILE ~SadoEE/camp/dlg/SQMERCH0.d~ USING ~SadoEE/tra/%LANGUAGE%/qol.tra~
 
 '''
     merchant_add = merchant.rstrip('\n') + '''
-// back by the fire: the area's actor (schedule: every hour) and the respawn line of old saves
+// back by the fire: the area's actor (schedule: every hour) and the respawn line of old saves. #10 takes his actor out
+// of the area (v1.0.11): put back as the map had it (SadoEE/camp/area/SQCAMP.ARE: 989,898, facing 12, CRE not
+// attached); an area from an older #10 still holds him (schedule 0): only the schedule is set
 COPY_EXISTING ~SQCAMP.ARE~ ~override~
 	READ_LONG 0x54 off
 	READ_SHORT 0x58 cnt
+	SET sq_merch = 0 - 1
 	FOR (i = 0; i < cnt; ++i) BEGIN
 		READ_ASCII (off + i * 0x110 + 0x80) cre (8) NULL
-		PATCH_IF ~%cre%~ STRING_EQUAL_CASE ~SQMERCH~ BEGIN WRITE_LONG (off + i * 0x110 + 0x40) 0xFFFFFFFF END
+		PATCH_IF ~%cre%~ STRING_EQUAL_CASE ~SQMERCH~ BEGIN
+			SET sq_merch = i
+			WRITE_LONG (off + i * 0x110 + 0x40) 0xFFFFFFFF
+		END
 	END
+	PATCH_IF sq_merch < 0 BEGIN
+		LPF fj_are_structure
+			INT_VAR fj_loc_x = 989 fj_loc_y = 898 fj_dest_x = 989 fj_dest_y = 898 fj_flags = 1 fj_orientation = 12
+				fj_schedule = 0xFFFFFFFF
+			STR_VAR fj_structure_type = actor fj_name = ~Camp merchant~ fj_cre_resref = ~SQMERCH~
+		END
+		// and his fields written again, whatever the function's defaults: CRE not attached, facing, every hour
+		READ_LONG 0x54 off
+		READ_SHORT 0x58 cnt
+		FOR (i = 0; i < cnt; ++i) BEGIN
+			READ_ASCII (off + i * 0x110 + 0x80) cre (8) NULL
+			PATCH_IF ~%cre%~ STRING_EQUAL_CASE ~SQMERCH~ BEGIN
+				WRITE_LONG (off + i * 0x110 + 0x28) 1
+				WRITE_SHORT (off + i * 0x110 + 0x34) 12
+				WRITE_LONG (off + i * 0x110 + 0x40) 0xFFFFFFFF
+			END
+		END
+	END
+BUT_ONLY
 COPY ~override/M_SQCAMP.lua~ ~override~
 	REPLACE_TEXTUALLY EXACT_MATCH ~-- SADOEE-MERCHANT ~ ~~
 '''
@@ -272,7 +316,7 @@ def tp2(ps, sq, langs):
 // GENERATED by build_sadoee.py from the PartyStash and SadoQoL dev folders: edit those (and SadoEE/src), not this file.
 BACKUP ~weidu_external/backup/SadoEE~
 AUTHOR ~sad0~
-VERSION ~v1.0.10~
+VERSION ~v1.0.11~
 README ~SadoEE/readme/readme-%%LANGUAGE%%.html~ ~SadoEE/readme/readme-english.html~
 
 // SadoEE replaces Party Stash and SadoQoL: same override files, so never both (uninstall theirs first).
@@ -477,12 +521,24 @@ def main():
     # the rebuild wipes SadoEE\: never while a WeiDU install reads it (a rebuild broke an EET install, 2026-10-23)
     # Only an install run from GAME reads OUT: one in another game folder (install_test.ps1 copies SadoEE there, e.g.
     # a Compat test left hanging) does not block the rebuild (2026-10-26).
-    paths = subprocess.run(['powershell', '-NoProfile', '-Command',
-                            '(Get-Process setup-SadoEE -ErrorAction SilentlyContinue).Path'],
-                           capture_output=True, text=True, errors='replace').stdout.splitlines()
-    here = [p for p in paths if p.strip() and os.path.normcase(os.path.abspath(p.strip())).startswith(
-        os.path.normcase(os.path.abspath(GAME)) + os.sep)]
-    if here:
+    if os.name == 'nt':
+        paths = subprocess.run(['powershell', '-NoProfile', '-Command',
+                                '(Get-Process setup-SadoEE -ErrorAction SilentlyContinue).Path'],
+                               capture_output=True, text=True, errors='replace').stdout.splitlines()
+        here = [p for p in paths if p.strip() and os.path.normcase(os.path.abspath(p.strip())).startswith(
+            os.path.normcase(os.path.abspath(GAME)) + os.sep)]
+    else:   # Linux: a native weidu or setup-SadoEE.exe under Wine, run from the game folder
+        here = []
+        for pid in os.listdir('/proc'):
+            try:
+                cmd = open('/proc/%s/cmdline' % pid, 'rb').read().decode('utf-8', 'replace').lower()
+                cwd = os.readlink('/proc/%s/cwd' % pid)
+            except OSError:
+                continue
+            if ('setup-sadoee' in cmd or ('weidu' in cmd and 'sadoee.tp2' in cmd)) and \
+                    os.path.abspath(cwd) == os.path.abspath(GAME):
+                here.append(pid)
+    if here and OUT == os.path.join(GAME, 'SadoEE'):
         sys.exit('setup-SadoEE.exe is running in %s (a WeiDU install): rebuild later.' % GAME)
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
@@ -495,12 +551,18 @@ def main():
     check_lua_strings([d for _t, d in langs])
     write(os.path.join(OUT, 'SadoEE.tp2'), tp2(ps_components(), sq_components(paths), langs))
     build_readme([d for _t, d in langs])
-    shutil.copy2(os.path.join(GAME, 'setup-PartyStash.exe'), os.path.join(GAME, 'setup-SadoEE.exe'))
+    if '--out' not in sys.argv:
+        shutil.copy2(os.path.join(GAME, 'setup-PartyStash.exe'), os.path.join(GAME, 'setup-SadoEE.exe'))
     n = sum(len(fs) for _r, _d, fs in os.walk(OUT))
     print('SadoEE built:', n, 'files in', OUT)
     if '--check' in sys.argv:
-        r = subprocess.run([os.path.join(GAME, 'setup-SadoEE.exe'), '--game', GAME, '--list-components',
-                            'SadoEE/SadoEE.tp2', '0', '--no-exit-pause'], cwd=GAME, capture_output=True, text=True,
+        # Linux: a native WeiDU (SADOEE_WEIDU or weidu on PATH), the tp2 read from OUT's parent folder
+        weidu = os.path.join(GAME, 'setup-SadoEE.exe') if os.name == 'nt' else \
+            (os.environ.get('SADOEE_WEIDU') or shutil.which('weidu') or 'weidu')
+        game = ['--nogame'] if '--out' in sys.argv else ['--game', GAME]   # WeiDU reads lang/ from its cwd
+        r = subprocess.run([weidu] + game + ['--list-components',
+                            os.path.join(os.path.basename(OUT), 'SadoEE.tp2'), '0', '--no-exit-pause'],
+                           cwd=os.path.dirname(os.path.abspath(OUT)), capture_output=True, text=True,
                            encoding='utf-8', errors='replace')
         print(r.stdout[-6000:], r.stderr[-3000:])
 
