@@ -25,7 +25,8 @@ T.SCAN_MS = T.SCAN_MS or 5000   -- the area's list of armed traps is rebuilt thi
 T.FOUND_STRREF = tonumber("SQ_TRAP_FOUND_STRREF")  -- written by SadoQoL.tp2 (localized "Trap found")
 
 local STAT_TRAPS, STAT_VISUALRANGE = 28, 147
-local THIEF_CLASSES = { [4] = true, [9] = true, [10] = true, [13] = true, [15] = true }  -- thief + multis
+-- any member with a Find Traps skill, whatever the class (v1.0.12, Endarire: mods give thief skills to other kits,
+-- e.g. fighters; IEX multiclasses use class ids past 21): the skill stat alone decides
 local TYPE_CONTAINER, TYPE_DOOR, TYPE_TRIGGER = 17, 33, 65
 local DEAD_STATES = 0x800 + 0x80 + 0x40 + 0x40000  -- dead, frozen, stone, blind
 
@@ -127,7 +128,7 @@ local function thieves(area)
 	for p = 0, (PSXP7_LastPortrait and PSXP7_LastPortrait() or 5) do
 		local sp = EEex_Sprite_GetInPortrait(p)
 		-- SQTRAPOFF: the player turned this thief's detection off with the Find Traps button (#9 lasting modes)
-		if sp and EEex_UDEqual(sp.m_pArea, area) and THIEF_CLASSES[sp.m_typeAI.m_Class]
+		if sp and EEex_UDEqual(sp.m_pArea, area)
 				and EEex_BAnd(sp.m_derivedStats.m_generalState, DEAD_STATES) == 0
 				and EEex_Sprite_GetLocalInt(sp, 'SQTRAPOFF') ~= 1 then
 			local skill = EEex_Sprite_GetStat(sp, STAT_TRAPS) or 0

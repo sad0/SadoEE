@@ -1391,6 +1391,60 @@ function PSXP7_GatherTick()
 	if v ~= Z.gatherValue then EEex_Write32(Z.gatherCell, v) Z.gatherValue = v end
 end
 
+-- Stray guard (Endarire / G3, 2026-12-04: BG1 chapter 6, Obe's cutscene CUTOBE teleports the party to Candlekeep with
+-- LeaveAreaLUAPanic from Player1 and members 7+ stayed in the city). Safety net for every scripted party move: when
+-- Player1 changes area, members 7+ still standing in the area Player1 left, while no member 2-6 stayed there, are moved
+-- next to Player1 (MoveGlobal, run instantly by the member itself: no action queue, no cutscene interference).
+-- Members 2-6 left behind mean the script split the party on purpose: nothing is moved then.
+Z.STRAY_DELAY = { 1500, 5000 } -- ms after the area change: the engine's own move gets the first chance
+local function spriteArea(sp)
+	local ok, r = pcall(function() return sp.m_pArea and sp.m_pArea.m_resref:get() or nil end)
+	return ok and r or nil
+end
+local function isDead(sp)
+	local ok, st = pcall(function() return sp.m_derivedStats.m_generalState end)
+	return ok and st and EEex_BAnd(st, 0x800) ~= 0
+end
+function PSXP7_StrayTick()
+	if not Z.enabled then Z.strayArea = nil return end
+	local count = Infinity_GetNumCharacters()
+	local p1 = EEex_Sprite_GetInPortrait(0)
+	local here = p1 and spriteArea(p1)
+	if not here then return end
+	local now = Infinity_GetClockTicks()
+	if Z.strayArea and here ~= Z.strayArea then
+		Z.strayCheck = { from = Z.strayArea, to = here, t0 = now, step = 1 }
+	end
+	Z.strayArea = here
+	local c = Z.strayCheck
+	if not c or count <= 6 then Z.strayCheck = nil return end
+	if c.to ~= here then Z.strayCheck = nil return end
+	if now - c.t0 < Z.STRAY_DELAY[c.step] then return end
+	c.step = c.step + 1
+	if c.step > #Z.STRAY_DELAY then Z.strayCheck = nil end
+	local P = PSXP7_Party()
+	local strays = {}
+	for i = 1, math.min(count, P.size) - 1 do
+		local id = P.portraits[i]
+		local sp = id and id ~= -1 and EEex_GameObject_Get(id) or nil
+		if sp and spriteArea(sp) == c.from and not isDead(sp) then
+			if i < 6 then Z.strayCheck = nil return end -- split on purpose
+			strays[#strays + 1] = sp
+		end
+	end
+	if #strays == 0 then return end
+	local x, y = p1.m_pos.x, p1.m_pos.y
+	for k, sp in ipairs(strays) do
+		local a = (k - 1) * 0.9
+		local r = 40 + 12 * k
+		local px, py = math.floor(x + math.cos(a) * r), math.floor(y + math.sin(a) * r * 0.75)
+		local ok, err = pcall(EEex_Action_ExecuteResponseStringOnAIBaseInstantly,
+			string.format('MoveGlobal("%s",Myself,[%d.%d])', here, px, py), sp)
+		print(string.format('[PSXP7] stray guard: %s left in %s, moved to %s [%d.%d] %s', tostring(EEex_Sprite_GetName(sp)),
+			c.from, here, px, py, ok and 'ok' or tostring(err)))
+	end
+end
+
 -- Called from the world-screen tick (M_PSXENG.lua).
 function PSXP7_BarTick()
 	if Z.pendingMove and Z.processPending then pcall(Z.processPending) end
@@ -1398,6 +1452,7 @@ function PSXP7_BarTick()
 	pcall(PSXP7_XpTick)
 	if Z.hookSwapPortraits then pcall(Z.hookSwapPortraits) end -- drag and drop = insertion, in the game's bar too
 	pcall(PSXP7_FormTick)
+	pcall(PSXP7_StrayTick)
 	if PSXP7_KickTick then
 		if not Z.removeHooked and PSXP7_HookPickRemove then Z.removeHooked = select(2, pcall(PSXP7_HookPickRemove)) == true end
 		pcall(PSXP7_KickTick)
