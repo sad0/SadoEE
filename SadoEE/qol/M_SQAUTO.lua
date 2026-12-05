@@ -30,7 +30,8 @@ S.jobs    = S.jobs or {}     -- [thief id] = running job
 
 local A_NONE, A_MOVE, A_REMOVETRAPS = 0, 23, 28
 local TYPE_CONTAINER, TYPE_DOOR, TYPE_TRIGGER = 17, 33, 65
-local THIEF_CLASSES = { [4] = true, [9] = true, [10] = true, [13] = true, [15] = true }
+-- disarmers and lockpickers: any member with the skill, whatever the class (v1.0.12, Endarire: mods give thief skills
+-- to other kits; IEX multiclasses use class ids past 21)
 local DEAD_STATES = 0x800 + 0x80 + 0x40 + 0x40000
 
 local function field(o, name)
@@ -57,7 +58,7 @@ local function thieves(area)
 	local out = {}
 	for p = 0, lastPortrait() do
 		local sp = EEex_Sprite_GetInPortrait(p)
-		if sp and EEex_UDEqual(sp.m_pArea, area) and THIEF_CLASSES[sp.m_typeAI.m_Class] and alive(sp)
+		if sp and EEex_UDEqual(sp.m_pArea, area) and alive(sp)
 				and EEex_Sprite_GetLocalInt(sp, 'SQTRAPOFF') ~= 1 then
 			local s = EEex_Sprite_GetStat(sp, 28) or 0
 			if s > 0 then out[#out + 1] = { sp, s } end
@@ -323,7 +324,7 @@ local function bestOpener(area, diff)
 	for p = 0, lastPortrait() do
 		local sp = EEex_Sprite_GetInPortrait(p)
 		if sp and EEex_UDEqual(sp.m_pArea, area) and alive(sp) then
-			local pick = THIEF_CLASSES[sp.m_typeAI.m_Class] and (EEex_Sprite_GetStat(sp, 26) or 0) or 0
+			local pick = EEex_Sprite_GetStat(sp, 26) or 0
 			if pick > 0 and pick - diff >= 0 and (not margin or pick - diff > margin) then best, how, margin = sp, 'pick', pick - diff end
 			local bash = bashValue(sp)
 			if bash - diff >= 0 and (not margin or bash - diff > margin) then best, how, margin = sp, 'bash', bash - diff end

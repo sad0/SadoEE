@@ -224,12 +224,12 @@ end
 -- UpdateButtons sets each button's "selected modal" dword (button + 0x28C, buttons 0x2A0 bytes apart) from the
 -- engine modal; this runs right after it (EEex buttons-updated listener; the button handler calls UpdateButtons).
 local BUTTON_FIND_TRAPS, BUTTON_SIZE, BUTTON_SELECTED = 4, 0x2A0, 0x28C
-local THIEF_CLASSES = { [4] = true, [9] = true, [10] = true, [13] = true, [15] = true }   -- as in M_SQTRAP.lua
+local CLASS_SHAMAN = 21
 local function frameTrapButton()
 	if not SQTrap or not T.status or T.status:sub(1, 7) ~= 'patched' then return end
 	local sprite = EEex_Sprite_GetSelected()
-	-- thieves only: other classes reuse button type 4 (the shaman's dance slot)
-	if not sprite or not THIEF_CLASSES[sprite.m_typeAI.m_Class]
+	-- members with a Find Traps skill (any class, as M_SQTRAP.lua); the shaman reuses button type 4 for his dance
+	if not sprite or sprite.m_typeAI.m_Class == CLASS_SHAMAN or (EEex_Sprite_GetStat(sprite, 28) or 0) <= 0
 			or EEex_Sprite_GetLocalInt(sprite, 'SQTRAPOFF') == 1 then return end
 	local bar = EEex_Actionbar_GetArray()
 	local base = EEex_UDToPtr(bar)
