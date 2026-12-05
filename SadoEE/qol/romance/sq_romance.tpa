@@ -1,0 +1,229 @@
+// SadoQoL #28 / #29 - Romances: any gender or race, several at once (John 2026-12-05, Kalros's request on G3).
+// Spec: SadoEE repo, docs/SPEC_MULTI_ROMANCE.md. In-game switch: M_SQROM.lua (options page, Party > Free romances),
+// kept in the save as the global SQ_ROM_VANILLA (0 = free romances, the default; 1 = the game's rules).
+//
+// 1. Gender and race: in the scripts that start a romance (a block that sets a romance, match or lovetalk variable
+//    to 1), each Gender(Player1,..) / Race(Player1,..) test of that block also passes while SQ_ROM_VANILLA is 0.
+//    The dialogues' own Gender tests only pick the right line for the protagonist: they stay as they are.
+// 2. No conflicts (#29 only, sq_rom_noconf = 1): in a romanced NPC's own scripts and dialogues, a test on ANOTHER
+//    romance (Global / GlobalGT / GlobalLT on its RomanceActive variable) reads that romance as inactive while the
+//    switch is on (SQRom_Cmp), and setting another romance to 3 (over) only happens with the switch off
+//    (SQRom_End). Siege of Dragonspear's romance scripts (BDROMnn, BDPORT01) carry several romances: there the
+//    owner of each block is the first romance it tests. Toggled in game, nothing is lost: the vanilla tests come back.
+// Patched by the tests themselves, never by state number: other mods' changes to these files are kept.
+
+// ---- 1. gender / race ----
+// sq_free = 1: open the gender / race tests of the romance-start blocks.
+// sq_rivals = 1: per block, the first romance variable tested is the owner; tests on the others are rewritten.
+DEFINE_PATCH_FUNCTION SQ_ROM_BLOCKS
+	INT_VAR sq_free = 0 sq_rivals = 0 sq_family = 0
+BEGIN
+	TEXT_SPRINT sq_out ~~
+	SET sq_p = 0
+	SET sq_go = 1
+	WHILE sq_go BEGIN
+		SET sq_a = INDEX_BUFFER (CASE_SENSITIVE EVALUATE_REGEXP ~^IF$~ sq_p)
+		SET sq_t = (sq_a < 0) ? 0 - 1 : INDEX_BUFFER (CASE_SENSITIVE EVALUATE_REGEXP ~^THEN$~ sq_a)
+		SET sq_e = (sq_t < 0) ? 0 - 1 : INDEX_BUFFER (CASE_SENSITIVE EVALUATE_REGEXP ~^END$~ sq_t)
+		PATCH_IF sq_e < 0 BEGIN
+			SET sq_go = 0
+		END ELSE BEGIN
+			TEXT_SPRINT sq_pre ~~
+			PATCH_IF sq_a > sq_p BEGIN READ_ASCII sq_p sq_pre (sq_a - sq_p) END
+			READ_ASCII sq_a sq_trig (sq_t - sq_a)
+			READ_ASCII sq_t sq_resp (sq_e - sq_t)
+			PATCH_IF sq_free
+					AND INDEX (CASE_INSENSITIVE EVALUATE_REGEXP ~SetGlobal("[^"]*\(romance\|match\|lovetalks\)[^"]*","[a-z]+",1)~ ~%sq_resp%~) >= 0
+					AND INDEX (CASE_SENSITIVE EVALUATE_REGEXP ~\(Gender\|Race\)(Player1,~ ~%sq_trig%~) >= 0 BEGIN
+				INNER_PATCH_SAVE sq_trig ~%sq_trig%~ BEGIN
+					// a list of races: one more choice, the switch
+					REPLACE_EVALUATE CASE_SENSITIVE ~OR(\([0-9]+\))\(\([ %TAB%%WNL%%LNL%]+Race(Player1,[A-Z_]+)\)+\)~ BEGIN
+						SET sq_n = MATCH1 + 1
+						INNER_PATCH_SAVE sq_races ~%MATCH2%~ BEGIN
+							REPLACE_TEXTUALLY CASE_SENSITIVE ~Race(Player1,~ ~SQRACE(Player1,~
+						END
+					END ~OR(%sq_n%)%sq_races%%LNL%    Global("SQ_ROM_VANILLA","GLOBAL",0)~
+					// a single race or gender test
+					REPLACE_TEXTUALLY CASE_SENSITIVE ~^\([ %TAB%]*\)\(\(Gender\|Race\)(Player1,[A-Z_]+)\)~
+						~\1OR(2)%LNL%\1  \2%LNL%\1  Global("SQ_ROM_VANILLA","GLOBAL",0)~
+					REPLACE_TEXTUALLY CASE_SENSITIVE ~SQRACE(Player1,~ ~Race(Player1,~
+				END
+			END
+			PATCH_IF sq_rivals BEGIN
+				// the block's owner: its first test on a romance of the family
+				TEXT_SPRINT sq_own ~~
+				SET sq_best = 0 - 1
+				PATCH_FOR_EACH sq_v IN
+					bd_corwin_romanceactive bd_dorn_romanceactive bd_glint_romanceactive bd_neera_romanceactive
+					bd_rasaad_romanceactive bd_safana_romanceactive bd_viconia_romanceactive bd_voghiln_romanceactive
+				BEGIN
+					SET sq_i = INDEX (CASE_INSENSITIVE EXACT_MATCH ~"%sq_v%"~ ~%sq_trig%~)
+					PATCH_IF sq_i >= 0 AND (sq_best < 0 OR sq_i < sq_best) BEGIN
+						SET sq_best = sq_i
+						TEXT_SPRINT sq_own ~%sq_v%~
+					END
+				END
+				PATCH_IF sq_best >= 0 BEGIN
+					INNER_PATCH_SAVE sq_trig ~%sq_trig%~ BEGIN
+						LPF SQ_ROM_RIVALS INT_VAR sq_family = 2 STR_VAR sq_owner = EVAL ~%sq_own%~ END
+					END
+				END
+			END
+			TEXT_SPRINT sq_out ~%sq_out%%sq_pre%%sq_trig%%sq_resp%~
+			SET sq_p = sq_e
+		END
+	END
+	PATCH_IF sq_p < BUFFER_LENGTH BEGIN
+		READ_ASCII sq_p sq_pre (BUFFER_LENGTH - sq_p)
+		TEXT_SPRINT sq_out ~%sq_out%%sq_pre%~
+	END
+	DELETE_BYTES 0 BUFFER_LENGTH
+	INSERT_BYTES 0 STRING_LENGTH ~%sq_out%~
+	WRITE_ASCIIE 0 ~%sq_out%~
+END
+
+// ---- 2. rival romances ----
+// In the buffer (a decompiled script, a dialogue or a trigger), the tests on the family's romances other than
+// sq_owner read them as inactive while free romances are on; ending them (= 3) only happens with the switch off.
+// sq_family: 1 = Shadows of Amn / Throne of Bhaal, 2 = Siege of Dragonspear.
+DEFINE_PATCH_FUNCTION SQ_ROM_RIVALS
+	INT_VAR sq_family = 1
+	STR_VAR sq_owner = ~~
+BEGIN
+	PATCH_IF sq_family = 1 BEGIN
+		TEXT_SPRINT sq_list ~AerieRomanceActive AnomenRomanceActive JaheiraRomanceActive ViconiaRomanceActive DornRomanceActive HexxatRomanceActive NeeraRomanceActive RasaadRomanceActive~
+	END ELSE BEGIN
+		TEXT_SPRINT sq_list ~bd_corwin_romanceactive bd_dorn_romanceactive bd_glint_romanceactive bd_neera_romanceactive bd_rasaad_romanceactive bd_safana_romanceactive bd_viconia_romanceactive bd_voghiln_romanceactive~
+	END
+	TEXT_SPRINT sq_list ~%sq_list% ~
+	WHILE (STRING_LENGTH ~%sq_list%~ > 1) BEGIN
+		SET sq_sp = INDEX (CASE_SENSITIVE EXACT_MATCH ~ ~ ~%sq_list%~)
+		INNER_PATCH_SAVE sq_v ~%sq_list%~ BEGIN DELETE_BYTES sq_sp (BUFFER_LENGTH - sq_sp) END
+		INNER_PATCH_SAVE sq_list ~%sq_list%~ BEGIN DELETE_BYTES 0 (sq_sp + 1) END
+		PATCH_IF ~%sq_v%~ STRING_COMPARE_CASE ~%sq_owner%~ BEGIN
+			// tests (not SetGlobal: the character before Global must not be a letter)
+			REPLACE_EVALUATE CASE_INSENSITIVE ~\([^A-Za-z]\)\(Global\|GlobalGT\|GlobalLT\)("%sq_v%","GLOBAL",\([0-9]+\))~ BEGIN
+				TEXT_SPRINT sq_op ~EQ~
+				PATCH_IF ~%MATCH2%~ STRING_EQUAL_CASE ~GlobalGT~ BEGIN TEXT_SPRINT sq_op ~GT~ END
+				PATCH_IF ~%MATCH2%~ STRING_EQUAL_CASE ~GlobalLT~ BEGIN TEXT_SPRINT sq_op ~LT~ END
+			END ~%MATCH1%EEex_LuaTrigger("return SQRom_Cmp('%sq_v%','%sq_op%',%MATCH3%)")~
+			// the end of another romance
+			REPLACE_TEXTUALLY CASE_INSENSITIVE ~SetGlobal("%sq_v%","GLOBAL",3)~ ~EEex_LuaAction("SQRom_End('%sq_v%')")~
+		END
+	END
+END
+
+// ---- the files ----
+// Romance starts with a gender / race test (vanilla BGEE, SoD, BG2EE, ToB; EET names the BG1 copies NAME_).
+ACTION_FOR_EACH sq_f IN
+	baldur hexxat neera rasaad hexxa25 neer25 rasa25 neera_ rasaad_
+	bdglint bdneera bdrasaad bdsafana bdviconi bdvoghil
+BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~%sq_f%.bcs~ BEGIN
+		COPY_EXISTING ~%sq_f%.bcs~ ~override~
+			DECOMPILE_AND_PATCH BEGIN
+				LPF SQ_ROM_BLOCKS INT_VAR sq_free = 1 END
+			END
+		BUT_ONLY
+	END
+END
+
+ACTION_IF sq_rom_noconf BEGIN
+	// Shadows of Amn / Throne of Bhaal: each romance's own scripts and dialogues
+	ACTION_DEFINE_ASSOCIATIVE_ARRAY sq_rom_own BEGIN
+		aerie.bcs => AerieRomanceActive   aeri25.bcs => AerieRomanceActive
+		aerie.dlg => AerieRomanceActive   aeriej.dlg => AerieRomanceActive   baerie.dlg => AerieRomanceActive
+		aerie25a.dlg => AerieRomanceActive   aerie25j.dlg => AerieRomanceActive   baerie25.dlg => AerieRomanceActive
+		anomen.bcs => AnomenRomanceActive   anom25.bcs => AnomenRomanceActive
+		anomen.dlg => AnomenRomanceActive   anomenj.dlg => AnomenRomanceActive   banomen.dlg => AnomenRomanceActive
+		anome25a.dlg => AnomenRomanceActive   anome25j.dlg => AnomenRomanceActive   banome25.dlg => AnomenRomanceActive
+		jaheira.bcs => JaheiraRomanceActive   jahe25.bcs => JaheiraRomanceActive
+		jaheira.dlg => JaheiraRomanceActive   jaheiraj.dlg => JaheiraRomanceActive   bjaheir.dlg => JaheiraRomanceActive
+		jahei25a.dlg => JaheiraRomanceActive   jahei25j.dlg => JaheiraRomanceActive   bjahei25.dlg => JaheiraRomanceActive
+		viconia.bcs => ViconiaRomanceActive   vico25.bcs => ViconiaRomanceActive
+		viconi.dlg => ViconiaRomanceActive   viconij.dlg => ViconiaRomanceActive   bviconi.dlg => ViconiaRomanceActive
+		vicon25a.dlg => ViconiaRomanceActive   vicon25j.dlg => ViconiaRomanceActive   bvicon25.dlg => ViconiaRomanceActive
+		dorn.bcs => DornRomanceActive   dorn25.bcs => DornRomanceActive
+		dorn.dlg => DornRomanceActive   dornj.dlg => DornRomanceActive   bdorn.dlg => DornRomanceActive
+		dorn25a.dlg => DornRomanceActive   dorn25j.dlg => DornRomanceActive   bdorn25.dlg => DornRomanceActive
+		hexxat.bcs => HexxatRomanceActive   hexxa25.bcs => HexxatRomanceActive
+		hexxat.dlg => HexxatRomanceActive   hexxatj.dlg => HexxatRomanceActive   bhexxat.dlg => HexxatRomanceActive
+		hexxa25a.dlg => HexxatRomanceActive   hexxa25j.dlg => HexxatRomanceActive   bhexxa25.dlg => HexxatRomanceActive
+		neera.bcs => NeeraRomanceActive   neer25.bcs => NeeraRomanceActive
+		neera.dlg => NeeraRomanceActive   neeraj.dlg => NeeraRomanceActive   bneera.dlg => NeeraRomanceActive
+		neera25a.dlg => NeeraRomanceActive   neera25j.dlg => NeeraRomanceActive   bneera25.dlg => NeeraRomanceActive
+		rasaad.bcs => RasaadRomanceActive   rasa25.bcs => RasaadRomanceActive
+		rasaad.dlg => RasaadRomanceActive   rasaadj.dlg => RasaadRomanceActive   brasaad.dlg => RasaadRomanceActive
+		rasaa25a.dlg => RasaadRomanceActive   rasaa25j.dlg => RasaadRomanceActive   brasaa25.dlg => RasaadRomanceActive
+	END
+	// Siege of Dragonspear: each romance's own scripts and dialogues
+	ACTION_DEFINE_ASSOCIATIVE_ARRAY sq_rom_own_sod BEGIN
+		bdcorwin.bcs => bd_corwin_romanceactive   bdcorwic.bcs => bd_corwin_romanceactive
+		bdcorwin.dlg => bd_corwin_romanceactive   bdcorwij.dlg => bd_corwin_romanceactive
+		bddorn.bcs => bd_dorn_romanceactive   bddornc.bcs => bd_dorn_romanceactive
+		bddorn.dlg => bd_dorn_romanceactive   bddornj.dlg => bd_dorn_romanceactive
+		bdglint.bcs => bd_glint_romanceactive   bdglintc.bcs => bd_glint_romanceactive
+		bdglint.dlg => bd_glint_romanceactive   bdglintj.dlg => bd_glint_romanceactive
+		bdneera.bcs => bd_neera_romanceactive   bdneerac.bcs => bd_neera_romanceactive
+		bdneera.dlg => bd_neera_romanceactive   bdneeraj.dlg => bd_neera_romanceactive
+		bdrasaad.bcs => bd_rasaad_romanceactive   bdrasaac.bcs => bd_rasaad_romanceactive
+		bdrasaad.dlg => bd_rasaad_romanceactive   bdrasaaj.dlg => bd_rasaad_romanceactive
+		bdsafana.bcs => bd_safana_romanceactive   bdsafanc.bcs => bd_safana_romanceactive
+		bdsafana.dlg => bd_safana_romanceactive   bdsafanj.dlg => bd_safana_romanceactive
+		bdviconi.bcs => bd_viconia_romanceactive   bdviconc.bcs => bd_viconia_romanceactive
+		bdviconi.dlg => bd_viconia_romanceactive   bdviconj.dlg => bd_viconia_romanceactive
+		bdvoghil.bcs => bd_voghiln_romanceactive   bdvoghic.bcs => bd_voghiln_romanceactive
+		bdvoghil.dlg => bd_voghiln_romanceactive   bdvoghij.dlg => bd_voghiln_romanceactive
+		// EET moves the SoD talks of the NPCs who also join in BG2 into their BG2 interjection dialogue
+		dornj.dlg => bd_dorn_romanceactive   neeraj.dlg => bd_neera_romanceactive   rasaadj.dlg => bd_rasaad_romanceactive
+		viconij.dlg => bd_viconia_romanceactive   safanj.dlg => bd_safana_romanceactive
+	END
+	ACTION_PHP_EACH sq_rom_own AS sq_f => sq_own BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%sq_f%~ BEGIN
+			COPY_EXISTING ~%sq_f%~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					LPF SQ_ROM_RIVALS INT_VAR sq_family = 1 STR_VAR sq_owner = EVAL ~%sq_own%~ END
+				END
+			BUT_ONLY
+		END
+	END
+	ACTION_PHP_EACH sq_rom_own_sod AS sq_f => sq_own BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%sq_f%~ BEGIN
+			COPY_EXISTING ~%sq_f%~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					LPF SQ_ROM_RIVALS INT_VAR sq_family = 2 STR_VAR sq_owner = EVAL ~%sq_own%~ END
+				END
+			BUT_ONLY
+		END
+	END
+	// Siege of Dragonspear's romance scripts: several romances in one file, the owner per block
+	ACTION_FOR_EACH sq_f IN
+		bdrom01 bdrom02 bdrom03 bdrom04 bdrom05 bdrom06 bdrom07 bdrom08 bdrom09 bdrom10 bdrom11 bdrom12
+		bdrom13 bdrom14 bdrom15 bdrom16 bdrom17 bdrom18 bdport01
+	BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%sq_f%.bcs~ BEGIN
+			COPY_EXISTING ~%sq_f%.bcs~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					LPF SQ_ROM_BLOCKS INT_VAR sq_rivals = 1 END
+				END
+			BUT_ONLY
+		END
+	END
+	// Throne of Bhaal: the wraith takes the shape of one lover only (LovedOne). Jaheira, Viconia and Anomen skip their
+	// talk about it when they were not the one (WraithPunish); Aerie has no such skip and would wait for it forever.
+	ACTION_IF FILE_EXISTS_IN_GAME ~aeri25.bcs~ BEGIN
+		<<<<<<<< .../sadoqol-inlined/sqrom_aeri25.baf
+IF
+	Global("WraithPunish","GLOBAL",3)
+	!Global("LovedOne","GLOBAL",1)
+	InParty(Myself)
+	Global("AerieRomanceActive","GLOBAL",2)
+	Global("ExpLoveTalk","LOCALS",5)
+THEN
+	RESPONSE #100
+		SetGlobal("ExpLoveTalk","LOCALS",6)
+END
+>>>>>>>>
+		EXTEND_BOTTOM ~aeri25.bcs~ ~.../sadoqol-inlined/sqrom_aeri25.baf~
+	END
+END
