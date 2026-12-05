@@ -50,6 +50,9 @@ O.ROWS = {
 	-- NPCs catch up when they join (John 2026-12-02, SiriusVI87's issue #4, #35): off, 90 %, 100 % of the protagonist's XP
 	{ 'JoinLevel', 'Join Level', "SQ_OPT_TXT_1656", "SQ_OPT_TXT_1657", 'SQJoin', 'MODE',
 		values = { "SQ_OPT_TXT_1658", "SQ_OPT_TXT_1659", "SQ_OPT_TXT_1660" }, default = 0 },
+	-- per save (John 2026-12-05, Kalros's request on G3, #36 / #37): romances for any gender or race, several at once
+	{ 'Romances', 'Free Romances', "SQ_OPT_TXT_1666", "SQ_OPT_TXT_1667", 'SQRom',
+		get = 'SQRom_Mode', set = 'SQRom_SetMode' },
 }
 -- section id, label, its switches (the mouse section lists SQMB's inputs instead)
 O.SECTIONS = {
@@ -58,7 +61,7 @@ O.SECTIONS = {
 	{ 'combat', "SQ_OPT_TXT_1574", { 'Ammo', 'Quiver', 'AttackMove', 'SongSpam' } },
 	{ 'loot', "SQ_OPT_TXT_1575", { 'SortedLoot', 'ChestsBar', 'Waiting' } },
 	{ 'display', "SQ_OPT_TXT_1576", { 'Fps', 'AlliesFog' } },
-	{ 'party', "SQ_OPT_TXT_1648", { 'XpMode', 'Gather', 'JoinLevel' } },
+	{ 'party', "SQ_OPT_TXT_1648", { 'XpMode', 'Gather', 'JoinLevel', 'Romances' } },
 	{ 'mouse', "SQ_OPT_TXT_1577" },
 }
 O.TXT = {
