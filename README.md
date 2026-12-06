@@ -50,7 +50,9 @@ The rest camp (#10-#17, #50-#53) works on BGEE, EET and BG2EE, on its own map (a
    and the quest chronicle index the items, stores and quests of every mod installed before it. A mod installed after
    SadoEE is missed: reinstall SadoEE after it.
 2. Coming from Party Stash or SadoQoL: uninstall them first (SadoEE replaces both; saves keep working). No need to empty the Party Stash stash: SadoEE keeps the same stash.
-3. Extract the release into the game folder (where chitin.key is) and run `setup-SadoEE.exe`.
+3. Extract the release into the game folder (where chitin.key is) and run `setup-SadoEE.exe` (Linux: `./setup-SadoEE`
+   in a terminal; `chmod +x setup-SadoEE` first if your unzip tool lost the execute permission). Both are
+   [WeiDU](https://github.com/WeiDUorg/weidu) v251.00 (GPL v2, see `COPYING-WeiDU` and `README-WeiDU.txt` in the zip).
 4. Start the game with `InfinityLoader.exe`.
 
 Uninstalling SadoEE for good: empty the stash in game first (Ctrl + left click on the big bag next to the weight), otherwise its contents stay in your saves but out of reach. With the big party (#40), bring the party back to 6 members or fewer and save before uninstalling: a save with 7+ members crashes the game on load once #40 is gone.
