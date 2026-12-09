@@ -61,6 +61,7 @@ end
 
 local function patch()
 	if T.status then return end
+	if SQ_Missing(CMP_PILE, KEEP, SKIP) then T.status = SQ_UNKNOWN_BUILD print('[SadoQoL] chests in ground bar: ' .. T.status) return end
 	local b = { 0x66, 0x83, 0xF8, 0x04, 0x0F, 0x85 }
 	for i, v in ipairs(b) do
 		if byteAt(CMP_PILE + i - 1) ~= v then T.status = 'skipped: unexpected engine code' end
