@@ -47,6 +47,7 @@ end
 
 local function hook()
 	if T.status then return end
+	if SQ_Missing(SET_CALL, SET_TARGET) then T.status = SQ_UNKNOWN_BUILD print('[SadoQoL] endless ammo: ' .. T.status) return end
 	local b = {}
 	for i = 0, 4 do b[i] = EEex_ReadU8(SET_CALL + i) % 256 end
 	local rel = b[1] + b[2] * 0x100 + b[3] * 0x10000 + b[4] * 0x1000000

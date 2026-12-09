@@ -151,6 +151,7 @@ end
 
 local function patch()
 	if T.status and not T.HOT then return end
+	if SQ_Missing(ADD, REMOVE, SNAP, SNAP_EXIT, BUMP_CALL, CHECK_BUMPABLE, CANCEL, CANCEL_SKIP, CANCEL_DO, CLEAR_TEST) then T.status = SQ_UNKNOWN_BUILD print('[SadoQoL] small party footprint: ' .. T.status) return end
 	if T.MODE ~= 0 and T.MODE ~= 1 then T.status = 'skipped: bad MODE' return end
 	-- T.HOT (dev hot reload over v1): the three entries already jump to v1 stubs
 	local entriesOk = T.HOT or (bytesAre(ADD, PROLOGUE) and bytesAre(REMOVE, PROLOGUE) and bytesAre(SNAP, SNAP_PROLOGUE))

@@ -230,6 +230,7 @@ end
 
 local function patchMap()
 	if T.patchStatus then return end
+	if SQ_Missing(MARKER_CALL, GET_MARKER, SAME_AREA, SAME_AREA_CLOSE, SAME_AREA_NEXT) then T.patchStatus = SQ_UNKNOWN_BUILD print('[SadoQoL] camp: ' .. T.patchStatus) return end
 	local ok = byteAt(MARKER_CALL) == 0xE8 and relTarget(MARKER_CALL) == GET_MARKER
 	for i, b in ipairs(SAME_AREA_BYTES) do ok = ok and byteAt(SAME_AREA + i - 1) == b end
 	if not ok then T.patchStatus = 'skipped: unexpected engine code' print('[SadoQoL] camp: ' .. T.patchStatus) return end

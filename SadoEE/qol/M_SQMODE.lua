@@ -79,6 +79,7 @@ end
 
 local function patch()
 	if T.status then return end
+	if SQ_Missing(SET_MODAL, CURR_ACTION_CALL, STEALTH_FAIL, DANCE_JE, TRAP_BUTTON, TRAP_BUTTON_EXIT, MODAL_FEEDBACK) or SQ_MissingIn(UI_CALLS, 13) or SQ_MissingIn(FEEDBACK_CALLS, 2) then T.status = SQ_UNKNOWN_BUILD print('[SadoQoL] lasting modes: ' .. T.status) return end
 	local ok = isSetModalCall(CURR_ACTION_CALL) and bytesAre(STEALTH_FAIL, STEALTH_FAIL_BYTES)
 		and bytesAre(DANCE_JE, DANCE_JE_BYTES) and bytesAre(TRAP_BUTTON, TRAP_BUTTON_BYTES)
 	for _, a in ipairs(UI_CALLS) do ok = ok and isSetModalCall(a) end
@@ -182,6 +183,7 @@ end
 
 local function patchStealth()
 	if T.stealthStatus then return end
+	if SQ_Missing(FORCE_VISIBLE, REMOVE_SANCTUARY) or SQ_MissingIn(QUIET_CALLS, 4) or SQ_MissingIn(CAST_SITES, 4) then T.stealthStatus = SQ_UNKNOWN_BUILD print('[SadoQoL] lasting modes, stealth: ' .. T.stealthStatus) return end
 	local ok = bytesAre(FORCE_VISIBLE, FV_PROLOGUE)
 	for _, a in ipairs(QUIET_CALLS) do ok = ok and isCallTo(a, FORCE_VISIBLE) end
 	for _, s in ipairs(CAST_SITES) do ok = ok and castSiteOk(s[1]) end
