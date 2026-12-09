@@ -48,6 +48,8 @@ ALWAYS
 	ACTION_IF MOD_IS_INSTALLED ~SadoQoL.tp2~ ~25~ BEGIN FAIL @2010 END
 	ACTION_IF MOD_IS_INSTALLED ~SadoQoL.tp2~ ~26~ BEGIN FAIL @2010 END
 	ACTION_IF MOD_IS_INSTALLED ~SadoQoL.tp2~ ~27~ BEGIN FAIL @2010 END
+	ACTION_IF MOD_IS_INSTALLED ~SadoQoL.tp2~ ~28~ BEGIN FAIL @2010 END
+	ACTION_IF MOD_IS_INSTALLED ~SadoQoL.tp2~ ~29~ BEGIN FAIL @2010 END
 END
 
 LANGUAGE ~English~ ~english~ ~SadoEE/tra/english/setup.tra~ ~SadoEE/tra/english/qol.tra~ ~SadoEE/tra/english/sadoee.tra~
@@ -2690,6 +2692,58 @@ ACTION_IF ~%LANGUAGE%~ STRING_EQUAL_CASE ~french~ BEGIN
 END ELSE BEGIN
 	COPY ~SadoEE/qol/SQOPTTEN.BAM~ ~override/SQOPTT.BAM~
 END
+
+// Romances: any gender or race, several at once (John 2026-12-05, Kalros's request on G3; spec: SadoEE repo
+// docs/SPEC_MULTI_ROMANCE.md). The romances of BGEE, Siege of Dragonspear, BG2EE and ToB start whatever the
+// protagonist's gender or race; #29 also removes the conflicts between lovers (every romance keeps going), #28 keeps
+// them. Switch per save in the options page (Party > Free romances, on by default). romance/sq_romance.tpa + M_SQROM.lua.
+BEGIN @1664 DESIGNATED 36
+GROUP @2002
+SUBCOMPONENT @1662
+LABEL ~SADOEE-QOL-ROMANCES-CONFLICTS~
+REQUIRE_PREDICATE MOD_IS_INSTALLED ~EEex.tp2~ (ID_OF_LABEL ~EEex.tp2~ ~B3-EEex-Main~) @1002
+REQUIRE_PREDICATE GAME_IS ~bgee bg2ee eet~ @1663
+
+COPY ~SadoEE/qol/M_SQROM.lua~ ~override~
+// the SadoEE options page (M_SQOPT.lua + SQOPT.menu): this feature's switch; SQ_OPT_TXT_<n> = @n (@1540-@1597)
+COPY ~SadoEE/qol/M_SQOPT.lua~ ~override~
+	REPLACE_EVALUATE ~SQ_OPT_TXT_\([0-9]+\)~ BEGIN SPRINT sq_opt_t (AT ~%MATCH1%~) END ~%sq_opt_t%~
+COPY ~SadoEE/qol/SQOPT.menu~ ~override~
+     ~SadoEE/qol/SQOPTBB.MOS~ ~override~
+     ~SadoEE/qol/SQOPTCIR.BAM~ ~override~
+     ~SadoEE/qol/SQOPTBN.BAM~ ~override~
+     ~SadoEE/qol/SQOPTCK.BAM~ ~override~
+ACTION_IF ~%LANGUAGE%~ STRING_EQUAL_CASE ~french~ BEGIN
+	COPY ~SadoEE/qol/SQOPTTFR.BAM~ ~override/SQOPTT.BAM~
+END ELSE BEGIN
+	COPY ~SadoEE/qol/SQOPTTEN.BAM~ ~override/SQOPTT.BAM~
+END
+OUTER_SET sq_rom_noconf = 0
+INCLUDE ~SadoEE/qol/romance/sq_romance.tpa~
+
+BEGIN @1665 DESIGNATED 37
+GROUP @2002
+SUBCOMPONENT @1662
+LABEL ~SADOEE-QOL-ROMANCES-NO-CONFLICTS~
+REQUIRE_PREDICATE MOD_IS_INSTALLED ~EEex.tp2~ (ID_OF_LABEL ~EEex.tp2~ ~B3-EEex-Main~) @1002
+REQUIRE_PREDICATE GAME_IS ~bgee bg2ee eet~ @1663
+
+COPY ~SadoEE/qol/M_SQROM.lua~ ~override~
+// the SadoEE options page (M_SQOPT.lua + SQOPT.menu): this feature's switch; SQ_OPT_TXT_<n> = @n (@1540-@1597)
+COPY ~SadoEE/qol/M_SQOPT.lua~ ~override~
+	REPLACE_EVALUATE ~SQ_OPT_TXT_\([0-9]+\)~ BEGIN SPRINT sq_opt_t (AT ~%MATCH1%~) END ~%sq_opt_t%~
+COPY ~SadoEE/qol/SQOPT.menu~ ~override~
+     ~SadoEE/qol/SQOPTBB.MOS~ ~override~
+     ~SadoEE/qol/SQOPTCIR.BAM~ ~override~
+     ~SadoEE/qol/SQOPTBN.BAM~ ~override~
+     ~SadoEE/qol/SQOPTCK.BAM~ ~override~
+ACTION_IF ~%LANGUAGE%~ STRING_EQUAL_CASE ~french~ BEGIN
+	COPY ~SadoEE/qol/SQOPTTFR.BAM~ ~override/SQOPTT.BAM~
+END ELSE BEGIN
+	COPY ~SadoEE/qol/SQOPTTEN.BAM~ ~override/SQOPTT.BAM~
+END
+OUTER_SET sq_rom_noconf = 1
+INCLUDE ~SadoEE/qol/romance/sq_romance.tpa~
 
 ////////// Engine extension (#40+) //////////
 // #40 Big party (John 2026-10-23): 7 to 32 members, an EEex engine extension (lib/party.tpa). BGEE, BG2EE (John 2026-11-09) and EET (the dev game).

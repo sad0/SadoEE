@@ -57,7 +57,9 @@ SQ_MAP = {0: (20, 'SADOEE-QOL-PASSIVE-TRAPS'), 1: (21, 'SADOEE-QOL-VALUABLE-CONT
           # allies clear the fog of war (John 2026-11-04, Endarire's question on Discord)
           26: (34, 'SADOEE-QOL-ALLIES-CLEAR-FOG'),
           # NPCs catch up when they join (John 2026-12-02, SiriusVI87's GitHub issue #4)
-          27: (35, 'SADOEE-QOL-JOIN-LEVEL')}
+          27: (35, 'SADOEE-QOL-JOIN-LEVEL'),
+          # romances for any gender or race, several at once (John 2026-12-05, Kalros on G3): one SUBCOMPONENT group
+          28: (36, 'SADOEE-QOL-ROMANCES-CONFLICTS'), 29: (37, 'SADOEE-QOL-ROMANCES-NO-CONFLICTS')}
 SQ_DROPPED = {3, 4}   # sorted loot (= Party Stash #1), deprecated half personal space
 CAMP_FILES = {'M_SQCAMP.lua', 'SQCAMP.menu', 'M_SQCAIN.lua', 'M_SQPRST.lua', 'M_SQWAIT.lua', 'SQWAIT.menu', 'M_SQRESP.lua', 'SQRESP.menu',
              'M_SQRECR.lua', 'SQRECR.menu', 'M_SQNECR.lua', 'SQNECR.menu', 'M_SQFACE.lua'}
@@ -171,6 +173,7 @@ def copy_sadoqol():
     shutil.copytree(os.path.join(SQ, 'withers'), os.path.join(OUT, 'camp', 'withers'))
     shutil.copytree(os.path.join(SQ, 'necro'), os.path.join(OUT, 'camp', 'necro'))  # necromancer: dolls, portraits
     shutil.copytree(os.path.join(SQ, 'quiver'), os.path.join(OUT, 'qol', 'quiver'))  # endless ammo's quiver icons
+    shutil.copytree(os.path.join(SQ, 'romance'), os.path.join(OUT, 'qol', 'romance'))  # free romances' WeiDU patch
     for f in os.listdir(os.path.join(SQ, 'dlg')):
         write(os.path.join(OUT, 'camp', 'dlg', f), offset_refs(read(os.path.join(SQ, 'dlg', f))))
     assert MERCHANT_LINE in read(os.path.join(SQ, 'M_SQCAMP.lua')), 'M_SQCAMP.lua spawn line changed'
@@ -212,6 +215,7 @@ def sq_components(paths):
         b = b.replace('.../sadoqol-inlined/', '.../sadoee-inlined/')
         b = b.replace('~SadoQoL/camp~', '~SadoEE/camp/area~').replace('~SadoQoL/withers~', '~SadoEE/camp/withers~')
         b = b.replace('~SadoQoL/quiver~', '~SadoEE/qol/quiver~')
+        b = b.replace('~SadoQoL/romance/', '~SadoEE/qol/romance/')
         b = b.replace('~SadoQoL/necro~', '~SadoEE/camp/necro~')
         b = re.sub(r'~SadoQoL/dlg/', '~SadoEE/camp/dlg/', b)
         b = b.replace('USING ~SadoQoL/tra/%LANGUAGE%/setup.tra~', 'USING ~SadoEE/tra/%LANGUAGE%/qol.tra~')

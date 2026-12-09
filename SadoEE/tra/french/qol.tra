@@ -295,3 +295,9 @@
 @1659 = ~90 %~
 @1660 = ~100 %~
 @1661 = ~Les PNJ rattrapent le groupe en le rejoignant (page d'options : Groupe > Niveau à l'arrivée)~
+@1662 = ~Romances : tout genre ou race, plusieurs à la fois~
+@1663 = ~Nécessite BGEE, BG2EE ou EET.~
+@1664 = ~Garder les conflits du jeu entre amoureux~
+@1665 = ~Sans conflits : chaque romance continue~
+@1666 = ~Romances libres~
+@1667 = ~Dans cette partie, les romances commencent quels que soient le genre et la race du protagoniste, et plusieurs peuvent avancer en même temps. Si installé sans conflits, les amoureux ne vous font plus choisir entre eux. Désactivé : les règles du jeu reviennent ; les romances déjà commencées continuent.~
