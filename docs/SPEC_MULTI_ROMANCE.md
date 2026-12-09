@@ -98,4 +98,13 @@ Dorn, Neera, Rasaad, Viconia and Safana sit in their BG2 J dialogues.
   - options page: the Party section lists Free romances; turning it off / on writes SQ_ROM_VANILLA 1 / 0.
 - 2026-12-09: #37 on a copy of the EET test copy (eet-romance-rival): installs cleanly; NEERA_.BCS's last romance
   step (NEERA_ROMANCE 2 -> 3) now has the switch, no other patched script changed (SQ_ROM_VANILLA counts compared).
-- Not run in game: SoD romances, the full ToB wraith sequence and epilogues, a whole romance from start to end.
+- 2026-12-09, in game (EET 2.7.3 test copies, headless gamescope, Lua driven; evidence in E:/Dev/_tests/romances-2026-12-09):
+  - SoD: bd_neera_romancecheck on NEERA7 joining: female + switch on 1, female + switch off 2, male 1 either way;
+  - BGEE Neera step 3 after rest: female + switch on 2 -> 3, female + switch off stays 2, male + switch off 2 -> 3;
+  - ToB wraith (AERI25): LovedOne 2 -> Aerie ExpLoveTalk 5 -> 6, LovedOne 1 stays 5 (skip kept);
+  - ToB epilogues (AR6200, Aerie and Viconia both at 2): both romance texts shown (AERIEND2 strref 73917, Viconia romance);
+  - #37: Aerie at 2, Viconia at 1: switch on Viconia stays 1, switch off Viconia ends (3); #36: Viconia ends with either;
+  - Tweaks Anthology v18 Romance Cheats (#3183: race, gender, multiple, nothing kills) then #37: both install, no
+    error; Tweaks' blocks win (romances open and never end whatever the switch). Its "multiple" block also sets a
+    romance back to 1 when LoveTalk < 36: a Tweaks behaviour, not ours.
+- Not run in game: a whole romance from start to end.
