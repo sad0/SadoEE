@@ -3,7 +3,7 @@
 // kept in the save as the global SQ_ROM_VANILLA (0 = free romances, the default; 1 = the game's rules).
 //
 // 1. Gender and race: in the scripts that start a romance (a block that sets a romance, match or lovetalk variable
-//    to 1), each Gender(Player1,..) / Race(Player1,..) test of that block also passes while SQ_ROM_VANILLA is 0.
+//    to 1, or moves a romance variable one step up), each Gender(Player1,..) / Race(Player1,..) test of that block also passes while SQ_ROM_VANILLA is 0.
 //    The dialogues' own Gender tests only pick the right line for the protagonist: they stay as they are.
 // 2. No conflicts (#29 only, sq_rom_noconf = 1): in a romanced NPC's own scripts and dialogues, a test on ANOTHER
 //    romance (Global / GlobalGT / GlobalLT on its RomanceActive variable) reads that romance as inactive while the
@@ -32,9 +32,23 @@ BEGIN
 			PATCH_IF sq_a > sq_p BEGIN READ_ASCII sq_p sq_pre (sq_a - sq_p) END
 			READ_ASCII sq_a sq_trig (sq_t - sq_a)
 			READ_ASCII sq_t sq_resp (sq_e - sq_t)
-			PATCH_IF sq_free
-					AND INDEX (CASE_INSENSITIVE EVALUATE_REGEXP ~SetGlobal("[^"]*\(romance\|match\|lovetalks\)[^"]*","[a-z]+",1)~ ~%sq_resp%~) >= 0
-					AND INDEX (CASE_SENSITIVE EVALUATE_REGEXP ~\(Gender\|Race\)(Player1,~ ~%sq_trig%~) >= 0 BEGIN
+			// a romance step: sets a romance, match or lovetalk variable to 1, or moves a romance variable from n to n + 1
+			// (BGEE's Neera: NEERA_ROMANCE 2 -> 3 is her last talk, still gated by the protagonist's gender)
+			SET sq_step = 0
+			PATCH_IF sq_free AND INDEX (CASE_SENSITIVE EVALUATE_REGEXP ~\(Gender\|Race\)(Player1,~ ~%sq_trig%~) >= 0 BEGIN
+				SET sq_step = (INDEX (CASE_INSENSITIVE EVALUATE_REGEXP ~SetGlobal("[^"]*\(romance\|match\|lovetalks\)[^"]*","[a-z]+",1)~ ~%sq_resp%~) >= 0)
+				PATCH_IF NOT sq_step BEGIN
+					INNER_PATCH ~%sq_resp%~ BEGIN
+						REPLACE_EVALUATE CASE_INSENSITIVE ~SetGlobal("\([^"]*romance[^"]*\)","\([a-z]+\)",\([0-9]+\))~ BEGIN
+							SET sq_prev = MATCH3 - 1
+							PATCH_IF INDEX (CASE_INSENSITIVE EXACT_MATCH ~Global("%MATCH1%","%MATCH2%",%sq_prev%)~ ~%sq_trig%~) >= 0 BEGIN
+								SET sq_step = 1
+							END
+						END ~%MATCH0%~
+					END
+				END
+			END
+			PATCH_IF sq_step BEGIN
 				INNER_PATCH_SAVE sq_trig ~%sq_trig%~ BEGIN
 					// a list of races: one more choice, the switch
 					REPLACE_EVALUATE CASE_SENSITIVE ~OR(\([0-9]+\))\(\([ %TAB%%WNL%%LNL%]+Race(Player1,[A-Z_]+)\)+\)~ BEGIN

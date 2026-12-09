@@ -38,10 +38,16 @@ every lover can travel in the party at the same time.
 
 | Game | Romances | Start gated by gender / race | Rivalry |
 |---|---|---|---|
-| BGEE | Neera (NEERA_ROMANCE), Rasaad (RASAAD_ROMANCE), Dorn | Neera male, Rasaad female (+ good alignment, left as is), Dorn none | DORN_ROMANCE_FIGHT system, not handled yet |
+| BGEE | Neera (NEERA_ROMANCE), Rasaad (RASAAD_ROMANCE), Dorn (DORN_ROMANCE1/2 timers) | Neera male (every step, 1 to 3), Rasaad female (start only; + good alignment, left as is), Dorn none | none: no file tests another lover's romance (see below) |
 | SoD | Corwin, Dorn, Glint, Neera, Rasaad, Safana, Viconia, Voghiln (`bd_<npc>_romanceactive`) | BD<npc>.BCS `bd_<npc>_romancecheck` blocks: Glint, Neera, Safana, Viconia (+ race) male; Rasaad, Voghiln female; Corwin, Dorn none | J dialogues ("No one but you" sets the others to 3), BDROMnn scripts (rival talks) |
 | BG2EE | Aerie, Anomen, Jaheira, Viconia (`<Npc>Match` set in BALDUR.BCS by gender + race), Dorn, Hexxat, Neera, Rasaad (own script, gender) | as listed | each NPC script's top blocks end the other romance; banter files hold the "choose between us" talks |
 | ToB | the same 8 (`<Npc>RomanceActive` = 2) | NEER25, RASA25, HEXXA25 lovetalk start (gender) | the wraith (HGWRA01) takes the shape of one lover only (LovedOne) |
+
+BGEE rivalry (read 2026-12-09, BGEE 2.6 + SoD merged): there is none. NEERA.BCS / NEERAJ, RASAAD.BCS / RASAADJ and
+DORN.BCS / DORNJ never test another romance. DORN_ROMANCE_FIGHT is not a lover rivalry: DORNJ states 229-255 ("Who
+dares gossip about me?") let the player name a companion, Dorn attacks that one (1..26 = the companion, 25 Rasaad,
+26 Neera; 99 = over; each <NPC>Z dialogue sets -1). Only the player's choice starts it, so it is left as is. What did
+block a multi-romance: Neera's last step (NEERA_ROMANCE 2 -> 3) also tests Gender(Player1,MALE); fixed 2026-12-09.
 
 Epilogues: AR6200.BCS picks each NPC's romance epilogue from their own `<Npc>RomanceActive` = 2, so several lovers
 already get several romance epilogues; nothing to patch. EET: the BG1 copies are NAME_.BCS, and SoD's talks of
@@ -51,7 +57,8 @@ Dorn, Neera, Rasaad, Viconia and Safana sit in their BG2 J dialogues.
 
 - `SadoEE/qol/romance/sq_romance.tpa` (source: SadoQoL `romance/`), `M_SQROM.lua`, options page row
   Party > Free romances (per save, global `SQ_ROM_VANILLA`: 0 = free, the default; 1 = vanilla).
-- Gender / race: a script block that sets a romance, match or lovetalk variable to 1 gets
+- Gender / race: a script block that sets a romance, match or lovetalk variable to 1 (or moves a romance variable
+  from n to n + 1, as BGEE's Neera does up to 3) gets
   `OR(2) Gender(...) Global("SQ_ROM_VANILLA","GLOBAL",0)` (and one more choice in a race list).
 - #37 no conflicts: in each romanced NPC's own scripts and dialogues, tests on another romance become
   `EEex_LuaTrigger("return SQRom_Cmp('<Var>','EQ'|'GT'|'LT',n)")` (a romance in progress reads as 0 while free),
@@ -62,7 +69,8 @@ Dorn, Neera, Rasaad, Viconia and Safana sit in their BG2 J dialogues.
 
 ## Known limits
 
-- BGEE main campaign: the Dorn / Neera / Rasaad rivalry (DORN_ROMANCE_FIGHT) is untouched.
+- BGEE main campaign: Viconia's interjection (VICONJ state 22) still ends Rasaad's romance (RASAAD_ROMANCE -1) when
+  the player picks one of its two mocking replies: a player choice, not a rivalry, left as is.
 - With #37, choosing another lover in a rival's dialogue (e.g. Dorn asking about Rasaad) no longer ends that romance;
   ending one is done in its own dialogues.
 - A SoD romance whose check already failed with the switch off (romancecheck = 2) does not start later.
@@ -88,4 +96,6 @@ Dorn, Neera, Rasaad, Viconia and Safana sit in their BG2 J dialogues.
   - switch on: AnomenMatch reset to 0 is set back to 1 by BALDUR.BCS (Anomen needs a female); switch off: stays 0;
   - switch off: Aerie (romance 2) ends Neera's romance (1 -> 3) through SQRom_End; switch on: Neera stays 1;
   - options page: the Party section lists Free romances; turning it off / on writes SQ_ROM_VANILLA 1 / 0.
+- 2026-12-09: #37 on a copy of the EET test copy (eet-romance-rival): installs cleanly; NEERA_.BCS's last romance
+  step (NEERA_ROMANCE 2 -> 3) now has the switch, no other patched script changed (SQ_ROM_VANILLA counts compared).
 - Not run in game: SoD romances, the full ToB wraith sequence and epilogues, a whole romance from start to end.
