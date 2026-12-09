@@ -43,7 +43,7 @@ every lover can travel in the party at the same time.
 | BG2EE | Aerie, Anomen, Jaheira, Viconia (`<Npc>Match` set in BALDUR.BCS by gender + race), Dorn, Hexxat, Neera, Rasaad (own script, gender) | as listed | each NPC script's top blocks end the other romance; banter files hold the "choose between us" talks |
 | ToB | the same 8 (`<Npc>RomanceActive` = 2) | NEER25, RASA25, HEXXA25 lovetalk start (gender) | the wraith (HGWRA01) takes the shape of one lover only (LovedOne) |
 
-BGEE rivalry (read 2026-12-09, BGEE 2.6 + SoD merged): there is none. NEERA.BCS / NEERAJ, RASAAD.BCS / RASAADJ and
+BGEE rivalry (read 2026-12-09, BGEE 2.7.3 + SoD merged, test copy eetclean-bgee): there is none. NEERA.BCS / NEERAJ, RASAAD.BCS / RASAADJ and
 DORN.BCS / DORNJ never test another romance. DORN_ROMANCE_FIGHT is not a lover rivalry: DORNJ states 229-255 ("Who
 dares gossip about me?") let the player name a companion, Dorn attacks that one (1..26 = the companion, 25 Rasaad,
 26 Neera; 99 = over; each <NPC>Z dialogue sets -1). Only the player's choice starts it, so it is left as is. What did
