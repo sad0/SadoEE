@@ -31,6 +31,7 @@ end
 
 local function patch()
 	if T.status then return end
+	if SQ_Missing(CALL_DROP, DROP_INVENTORY) then T.status = SQ_UNKNOWN_BUILD print('[SadoQoL] keep gear: ' .. T.status) return end
 	if not (byteAt(CALL_DROP) == 0xE8 and callTarget(CALL_DROP) == DROP_INVENTORY) then
 		T.status = 'skipped: unexpected engine code'
 		print('[SadoQoL] keep gear: ' .. T.status)

@@ -2,7 +2,9 @@
 SadoQoL engine builds (John 2026-10-24, SadoEE 1.0 = BGEE + EET on v2.7.3 AND v2.6.6).
 The engine patches of SadoQoL were written against v2.7.3 addresses. SQ_Addr(addr) gives the same place on the
 running build: itself on v2.7.3 (BGEE, BG2EE / EET share it), the matching address on v2.6.6, nil on an unknown
-build (the features then stay off: their byte checks fail and they say so once).
+build (Linux under IEX included) or a site not ported. Each patch checks its addresses with SQ_Missing first and then
+stays off with 'skipped: unknown engine build' (reading nil + offset raised a Lua error at startup, Candlekeep test
+on Linux, 2026-12-09).
 Build detection: CGameSprite::SetModalState's first 16 bytes at its v2.7.3 / v2.6.6 address.
 The v2.6.6 table was made by matching each v2.7.3 site in the same function (EEex function_names.db) by its bytes,
 relative operands masked (scratch tool port266.py, 2026-10-24); the functions involved are byte-identical.
@@ -120,3 +122,23 @@ function SQ_Addr(addr)
 	if B.build == '2.6.6.0' then return B.V266[addr] end
 	return nil
 end
+
+-- true when one of the addresses given is nil (pass every SQ_Addr result a patch reads, trailing nils counted)
+function SQ_Missing(...)
+	for i = 1, select('#', ...) do
+		if select(i, ...) == nil then return true end
+	end
+	return false
+end
+
+-- true when the address list `t` (built from SQ_Addr) does not hold its `n` entries: a nil leaves a hole
+function SQ_MissingIn(t, n)
+	local count = 0
+	for _, a in pairs(t) do
+		if a == nil or (type(a) == 'table' and a[1] == nil) then return true end
+		count = count + 1
+	end
+	return count ~= n
+end
+
+SQ_UNKNOWN_BUILD = 'skipped: unknown engine build'

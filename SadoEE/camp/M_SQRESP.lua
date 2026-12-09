@@ -86,6 +86,7 @@ local function byteAt(a) return EEex_ReadU8(a) % 256 end
 
 local function patch()
 	if T.status then return end
+	if SQ_Missing(REMOVE_ABILITIES, SKILLS_GEAR, SKILLS_GEAR_NEXT, SKILLS_AFTER_GEAR) then T.status = SQ_UNKNOWN_BUILD print('[SadoQoL] respec: ' .. T.status) return end
 	for i, b in ipairs(SKILLS_GEAR_BYTES) do
 		if byteAt(SKILLS_GEAR + i - 1) ~= b then T.status = 'skipped: unexpected engine code' end
 	end

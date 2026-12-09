@@ -302,6 +302,7 @@ end
 
 local function patch()
 	if T.status then return end
+	if SQ_Missing(CLICK_GROUND, JE_MOVE, JE_MOVE_TARGET, JNE_OTHER, JNE_OTHER_TARGET, SET_STATE, UPDATE_BUTTONS) then T.status = SQ_UNKNOWN_BUILD print('[SadoQoL] attack-move: ' .. T.status) return end
 	if not (byteAt(JE_MOVE) == 0x0F and byteAt(JE_MOVE + 1) == 0x84 and rel32(JE_MOVE) == JE_MOVE_TARGET
 			and byteAt(JNE_OTHER) == 0x0F and byteAt(JNE_OTHER + 1) == 0x85 and rel32(JNE_OTHER) == JNE_OTHER_TARGET) then
 		T.status = 'skipped: unexpected engine code'
