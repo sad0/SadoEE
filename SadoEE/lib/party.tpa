@@ -34,6 +34,32 @@ COPY_EXISTING_REGEXP GLOB ~^.+\.BCS$~ ~override~
 	END
 BUT_ONLY_IF_IT_CHANGES
 
+// BGSpawn (Spellhold Studios, issue #10, CrackBaby1 2026-12-09): every encounter block tests an exact party size,
+// NumInParty(1)..(6) / NumInPartyAlive(1)..(6), so with 7+ members none matches and nothing spawns (its install also
+// turns off the areas' own spawn points). Its scripts are found by their SpawnReset<n> globals (stored after the
+// area name in the BCS); the size-6 test becomes "6 or more" (NumInPartyGT(5) / NumInPartyAliveGT(5)), so a party
+// of 7+ gets the encounters made for 6.
+// Only BGSpawn's scripts are changed: elsewhere NumInParty(6) can mean "the party is full".
+ACTION_IF MOD_IS_INSTALLED ~BGSpawn.tp2~ ~1000~ BEGIN
+	COPY_EXISTING_REGEXP GLOB ~^.+\.BCS$~ ~override~
+		PATCH_IF INDEX_BUFFER (CASE_SENSITIVE EVALUATE_REGEXP ~SpawnReset[0-9]+"~) >= 0 BEGIN
+			READ_ASCII 0 bcs (BUFFER_LENGTH)
+			INNER_PATCH_SAVE baf ~%bcs%~ BEGIN DECOMPILE_BCS_TO_BAF END
+			INNER_PATCH_SAVE baf2 ~%baf%~ BEGIN
+				REPLACE_TEXTUALLY CASE_SENSITIVE EXACT_MATCH ~NumInParty(6)~ ~NumInPartyGT(5)~
+				REPLACE_TEXTUALLY CASE_SENSITIVE EXACT_MATCH ~NumInPartyAlive(6)~ ~NumInPartyAliveGT(5)~
+			END
+			PATCH_IF ~%baf2%~ STRING_COMPARE ~%baf%~ BEGIN
+				TEXT_SPRINT baf ~%baf2%~
+				DELETE_BYTES 0 BUFFER_LENGTH
+				INSERT_BYTES 0 STRING_LENGTH ~%baf%~
+				WRITE_ASCIIE 0 ~%baf%~
+				COMPILE_BAF_TO_BCS
+			END
+		END
+	BUT_ONLY_IF_IT_CHANGES
+END
+
 // Dialogues: the action texts (stored as text in the DLG): changed ones are appended at the end of the file.
 COPY_EXISTING_REGEXP GLOB ~^.+\.DLG$~ ~override~
 	PATCH_IF (INDEX_BUFFER (CASE_SENSITIVE EVALUATE_REGEXP ~\bPlayer6\b~) >= 0) AND (INDEX_BUFFER (CASE_SENSITIVE EVALUATE_REGEXP ~\bPlayer7\b~) < 0) BEGIN

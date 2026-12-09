@@ -46,6 +46,7 @@ infinite ammo, identification, resting, death, NPC customization, Spellhold item
 | Stores (Tweaks Anthology changes) | Buying and selling from the stash work |
 | Better item recommender (Person, STATVAL.2DA in override) | Compatible: the "better item" highlight also works for party members 7+ (#40, checked with 30 members on Infinity UI++) |
 | XP mods (XP caps, Tweaks Anthology XP tweaks, level-cap removers) | #40's XP modes change only how party XP is divided among 7+ living members (engine `AddPartyXP` and `AddXP2DA`): mods that set the amounts or the caps work on top of them |
+| BGSpawn (Spellhold Studios, BGT / EET) | Its encounters test an exact party size of 1 to 6, so a party of 7+ got almost nothing (issue #10). #40 now changes the size-6 test of BGSpawn's scripts to "6 or more" (`NumInPartyGT(5)`): 7+ members get the encounters made for 6. Install SadoEE after BGSpawn. Install test on a minimal game only, not checked in game yet. |
 
 ## Known issues in other mods (not SadoEE)
 
