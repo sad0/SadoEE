@@ -569,6 +569,7 @@ function PStash_ItemInfo(res)
 		minDex = EEex_ReadU8(p + 0x2C), minWis = EEex_ReadU8(p + 0x2E), minCon = EEex_ReadU8(p + 0x30),
 		minCha = EEex_ReadU16(p + 0x32),
 		unidDesc = EEex_ReadU32(p + 0x50), idDesc = EEex_ReadU32(p + 0x54), descPic = readRes(p + 0x58),
+		lore = EEex_ReadU16(p + 0x42), -- lore to identify
 		spell = scrollSpell(p),
 		kit = { EEex_ReadU8(p + 0x29), EEex_ReadU8(p + 0x2B), EEex_ReadU8(p + 0x2D), EEex_ReadU8(p + 0x2F) },
 		ability = firstAbility(p), equip = equipEffects(p),
@@ -1304,7 +1305,7 @@ local function rebuild()
 			local charged = info.stack == 1 and info.ability and info.ability.charges > 0
 			P.view[#P.view + 1] = { res = e.res, icon = info.icon, units = units * math.max(1, e.count),
 				name = Infinity_FetchString(e.identified and info.idName or info.unidName),
-				order = order, type = info.type, price = info.price,
+				order = order, type = info.type, price = info.price, unid = not e.identified or nil, lore = info.lore,
 				-- value per weight unit (John): weightless items first
 				ratio = info.weight > 0 and info.price / info.weight or math.huge, tabIdx = tabOf(info, e.res, e.identified),
 				magic = info.magical or info.enchant > 0, enchant = info.enchant, ac = (acOf(info)), sub = subRank(info),
@@ -1401,9 +1402,46 @@ function PStash_CellName(i)
 	end
 	return c.name
 end
+-- Identify by Lore in the stash (Crack Baby 2026-12-10): the game's own rule on the inventory page, read in the
+-- engine (CScreenInventory::CheckItemIdentify, run by a right click on a slot): the item's lore to identify (ITM
+-- +0x42) <= the shown character's Lore -> identified. Same test here, on the right click of a stash cell; scrolls
+-- and the Identify spell still need the item in a backpack. Sets bit 0 of the raw store entry's flags (+0x10, as
+-- PStash_List reads it and the Old Scholar sets it). Returns true when the entry was identified.
+local LORE_STAT = 25 -- STATS.IDS LORE
+local function identifyByLore(c)
+	if not (c and c.unid and not c.bag and c.order and PStash_Ready()) then return false end
+	local sp = EEex_Sprite_GetInPortrait(shownPortrait())
+	if not sp or (c.lore or 0) > EEex_Sprite_GetStat(sp, LORE_STAT) then return false end
+	local game, done, k = gamePtr(), false, 0
+	PStash_Eng_DemandServerStore(game, resRef(P.RES), 0)
+	pcall(function()
+		local storePtr = PStash_Eng_GetServerStore(game, resRef(P.RES))
+		if storePtr == 0 then return end
+		EEex_Utility_IterateCPtrList(EEex_PtrToUD(storePtr, 'CStore').m_lInventory, function(data)
+			k = k + 1
+			if k ~= c.order or done then return end
+			local fi = type(data) == 'number' and EEex_PtrToUD(data, 'CStoreFileItem') or data
+			local ptr = type(data) == 'number' and data or EEex_UDToPtr(data)
+			local f = EEex_ReadU32(ptr + 0x10)
+			if string.upper(fi.m_itemId:get()) == c.res and EEex_BAnd(f, 1) == 0 then
+				EEex_WriteU32(ptr + 0x10, EEex_BOr(f, 1))
+				done = true
+			end
+		end)
+	end)
+	PStash_Eng_ReleaseServerStore(game, resRef(P.RES))
+	if done then P.list, P.dirty = nil, true end
+	return done
+end
+
 function PStash_CellDesc(i)
 	local c = cell(i)
 	if not c then return end
+	if identifyByLore(c) then
+		-- the same cell, identified now (same sort key: its name may move it, so look it up again by order)
+		rebuild()
+		for _, v in ipairs(P.view) do if v.order == c.order and not v.bag then c = v break end end
+	end
 	showItemDescription({ name = c.name, description = Infinity_FetchString(c.desc), descPicture = c.descPic,
 		icon = c.icon }, 2)
 end
