@@ -2068,8 +2068,10 @@ function PStash_IsRare(res)
 end
 
 -- The SadoEE options page's "Auto-stash picked-up items" (M_SQOPT.lua, John 2026-10-29): 0 = off (the default; also
--- without the page), 1 = everything except quest items, bags and ammo. Later filters: 2, 3...
+-- without the page), 1 = everything except quest items, bags and ammo, 2 = the same but unidentified items stay in
+-- the backpack too (Crack Baby 2026-12-10: identify them there first). Later filters: 3...
 P.FILTER_ALL = 1
+P.FILTER_IDENTIFIED = 2
 function PStash_AutoFilter()
 	if SQOpt_Value then
 		local ok, v = pcall(SQOpt_Value, 'AutoStash')
@@ -2083,7 +2085,11 @@ local function autoStorable(it, filter)
 	local res = string.upper(it.pRes.resref:get())
 	local info = PStash_ItemInfo(res)
 	if not info or res == P.RES then return false end
-	if filter == P.FILTER_ALL then
+	-- valuable items (Alt + click) stay where the player put them, as with Store all (Crack Baby 2026-12-10: potions
+	-- and scrolls kept in the backpack for BuffBot)
+	if PStash_IsValuable(res) then return false end
+	if filter == P.FILTER_ALL or filter == P.FILTER_IDENTIFIED then
+		if filter == P.FILTER_IDENTIFIED and EEex_BAnd(it.m_flags, 1) == 0 then return false end -- unidentified
 		-- everything but quest items, bags and ammo (the quivers refill from the backpack); rare, magical and
 		-- unidentified items go too (John 2026-10-29)
 		return not (botKeep(res) or info.critical or P.KEEP[res] or info.type == 36 or AMMO[info.type])
@@ -2115,10 +2121,12 @@ end
 
 -- Hand play (bot OFF), with the option on: whatever newly lands in a backpack is checked once and stored if the
 -- filter allows it. What a character carries at the first look (after a load, or when the option is turned on) is
--- only noted, never stored. Not while the inventory or a store is open (the player sorts by hand there).
+-- only noted, never stored. Not while the inventory or a store is open (the player sorts by hand there): noteOnly,
+-- called on those screens, notes what the player put in the backpacks there, so it stays once back in the world
+-- (Crack Baby 2026-12-10: items taken out of the stash went back as soon as the inventory was closed).
 P.seen = P.seen or {}
-local function autoStoreNew(filter)
-	local busy = (BGBot and BGBot.enabled) or Infinity_IsMenuOnStack('INVENTORY')
+local function autoStoreNew(filter, noteOnly)
+	local busy = noteOnly or (BGBot and BGBot.enabled) or Infinity_IsMenuOnStack('INVENTORY')
 		or e:GetActiveEngine() == storeScreen
 	for p = 0, lastPortrait() do
 		local sp = EEex_Sprite_GetInPortrait(p)
@@ -3512,6 +3520,8 @@ function PStash_Tick()
 	if filter > 0 and eng == worldScreen then
 		local ok, err = pcall(autoStoreNew, filter)
 		if not ok then print('PStash auto-stash: ' .. tostring(err)) end
+	elseif filter > 0 and (eng == inventoryScreen or atStore) then
+		pcall(autoStoreNew, filter, true) -- what the player puts in a backpack here stays there
 	elseif filter == 0 and next(P.seen) then
 		P.seen = {} -- off: the next turn on starts from what is carried then
 	end

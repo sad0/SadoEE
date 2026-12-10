@@ -26,7 +26,7 @@ O.ROWS = {
 	{ 'StashDps', 'Stash DPS Line', "SQ_OPT_TXT_1546", "SQ_OPT_TXT_1547", 'PStash' },
 	-- a choice, not a switch (values = its labels, 0 first; John 2026-10-29: off by default, more filters later)
 	{ 'AutoStash', 'Auto Stash', "SQ_OPT_TXT_1620", "SQ_OPT_TXT_1621", 'PStash', 'autoFilter',
-		values = { "SQ_OPT_TXT_1622", "SQ_OPT_TXT_1623" }, default = 0 },
+		values = { "SQ_OPT_TXT_1622", "SQ_OPT_TXT_1623", "SQ_OPT_TXT_1668" }, default = 0 },
 	{ 'Traps', 'Passive Traps', "SQ_OPT_TXT_1548", "SQ_OPT_TXT_1549", 'SQTrap', 'ENABLED' },
 	{ 'AutoDisarm', 'Auto Disarm', "SQ_OPT_TXT_1550", "SQ_OPT_TXT_1551", 'SQAuto', 'ENABLED' },
 	{ 'AutoOpen', 'Auto Open', "SQ_OPT_TXT_1552", "SQ_OPT_TXT_1553", 'SQAuto', 'CLICK' },
