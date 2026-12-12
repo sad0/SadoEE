@@ -27,21 +27,69 @@ T.ENTRY_X, T.ENTRY_Y = 634, 520        -- south of the campfire
 if SITE.ENTRY then T.ENTRY_X, T.ENTRY_Y = SITE.ENTRY[1], SITE.ENTRY[2] end
 T.STR_CAMP = tonumber("SQ_CAMP_STR_CAMP")
 T.STR_BACK = tonumber("SQ_CAMP_STR_BACK")
--- parchment over the Travel button (WORLD_MAP: Travel button at 783,715 230x40)
+-- parchment over the Travel button (WORLD_MAP: Travel button at 783,715 230x40): the spot used when no Travel button
+-- is found (IWD:EE's has none: its tp2 sets the spot there)
 local X, Y, W, H = 832, 593, 132, 118
 local LABEL_Y, LABEL_H = 683, 24
+-- UI mods move the Travel button (issue #17, 2026-12-12: BP-BGT Worldmap #4 + LeUI, parchment in the middle of the
+-- map): the parchment is centred over the button where it really is, read each frame with Infinity_GetArea (the
+-- same coordinates as our templates: they live in WORLD_MAP too).
+--  * 'sqcamp_travel': the name the camp component gives an unnamed TRAVEL_BUTTON button of WORLD_MAP (UI.MENU at
+--    install: vanilla, LeUI, any UI mod installed before SadoEE)
+--  * 'travel_button': BP-BGT Worldmap UI (#4, both designs), which moves it with the screen size
+--  * LeUI installed after SadoEE (its button keeps no name): its fixed spot, 282,642 234x44 (all three skins)
+-- Things drawn right above the button stay visible: BP-BGT's Dragonspear design puts a banner there ('traveltext').
+local TRAVEL_NAMES, TRAVEL_DECOR, GAP = { 'sqcamp_travel', 'travel_button' }, { 'traveltext' }, 4
+local LEUI_TRAVEL = { 282, 642, 234, 44 }
+local function area(name)
+	local ok, x, y, w, h = pcall(Infinity_GetArea, name)
+	if ok and x and y and w and h and w > 0 and h > 0 then return x, y, w, h end
+end
+local function travelSpot()
+	local tx, ty, tw, th
+	for _, name in ipairs(TRAVEL_NAMES) do
+		tx, ty, tw, th = area(name)
+		if tx then break end
+	end
+	if not tx and LeUI_uiStrings ~= nil then tx, ty, tw, th = (table.unpack or unpack)(LEUI_TRAVEL) end
+	if not tx then return nil end
+	local top = ty
+	for _, name in ipairs(TRAVEL_DECOR) do
+		local dx, dy, dw, dh = area(name)
+		if dx and dy < top and dy + dh >= ty and dx < tx + tw and dx + dw > tx then top = dy end
+	end
+	return math.floor(tx + (tw - W) / 2), math.max(0, top - H - GAP)
+end
 -- Infinity UI++ lays its map out by screen size (rgWorldMap1 / 2 / 4, in its WORLD_MAP onOpen) and has no Travel
 -- button there: the parchment goes to the map's bottom-right corner (John 2026-11-02).
 local IUI_MAPS, IUI_MARGIN = { 'rgWorldMap1', 'rgWorldMap2', 'rgWorldMap4' }, 12
 local function iuiCorner()
 	if type(rgGetCustomizedPortraitList) ~= 'function' then return nil end
 	for _, name in ipairs(IUI_MAPS) do
-		local ok, x, y, w, h = pcall(Infinity_GetArea, name)
-		if ok and w and h and w > 0 and h > 0 then return x + w - W - IUI_MARGIN, y + h - H - IUI_MARGIN end
+		local x, y, w, h = area(name)
+		if x then return x + w - W - IUI_MARGIN, y + h - H - IUI_MARGIN end
 	end
+end
+-- Dragonspear UI++ (2.42) has no Travel button either (vanilla's is kept as comment lines, a double click travels)
+-- and names nothing in WORLD_MAP: the parchment goes to its map's bottom-right corner, from the fixed layout its
+-- frame size tells (BG2: frame 1496x726, map 14,12 1470x700; SoD on BGEE: frame 1072x2160, map 38,0 1005x1505).
+-- Both are larger than a 768-high screen: the corner is kept on screen. Detected by AddBGImages, a function only its
+-- UI.MENU defines (not vanilla BGEE / BG2EE / IWDEE, LeUI, Infinity UI++, BP-BGT).
+local DUI_MAPS = { [1496] = { 14, 12, 1470, 700 }, [1072] = { 38, 0, 1005, 1505 } }
+local function duiCorner()
+	if type(AddBGImages) ~= 'function' then return nil end
+	local mx, my, mw = EEex_Menu_GetArea('WORLD_MAP')
+	local m = mw and DUI_MAPS[mw]
+	if not m then return nil end
+	local right, bottom = m[1] + m[3], m[2] + m[4]
+	local sw, sh = Infinity_GetScreenSize()
+	if sw and sh then right, bottom = math.min(right, sw - mx), math.min(bottom, sh - my) end
+	return math.floor(right - W - IUI_MARGIN), math.floor(bottom - H - IUI_MARGIN)
 end
 local function place()
 	local x, y = iuiCorner()
+	if not x then x, y = travelSpot() end
+	if not x then x, y = duiCorner() end
 	if not x or (x == X and y == Y) then return end
 	X, Y, LABEL_Y = x, y, y + 90
 	EEex_Menu_SetTemplateArea('WORLD_MAP', 'SQCAMP_TEMPLATE_Button', 1, X, Y, W, H)

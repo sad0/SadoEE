@@ -548,6 +548,39 @@ COPY ~SadoEE/camp/M_SQCAMP.lua~ ~override~
 		REPLACE_TEXTUALLY EXACT_MATCH ~local X, Y, W, H = 832, 593, 132, 118~ ~local X, Y, W, H = 118, 78, 132, 118~
 		REPLACE_TEXTUALLY EXACT_MATCH ~local LABEL_Y, LABEL_H = 683, 24~ ~local LABEL_Y, LABEL_H = 168, 24~
 	END
+// the parchment sits over the world map's Travel button wherever a UI mod put it (M_SQCAMP.lua, issue #17): an
+// unnamed TRAVEL_BUTTON button of WORLD_MAP gets the name 'sqcamp_travel' so Infinity_GetArea finds it (a named one
+// keeps its name: BP-BGT's travel_button). IWD:EE's world map has no Travel button (its spot is set above).
+ACTION_IF NOT GAME_IS ~iwdee~ BEGIN
+	COPY_EXISTING ~UI.MENU~ ~override~
+		SET sq_wm = INDEX_BUFFER (EVALUATE_REGEXP ~name[ %TAB%]+"WORLD_MAP"~)
+		PATCH_IF sq_wm >= 0 BEGIN
+			SET sq_end = INDEX_BUFFER (EVALUATE_REGEXP ~[%LNL%]menu[^a-z0-9_]~ sq_wm)
+			PATCH_IF sq_end < 0 BEGIN SET sq_end = BUFFER_LENGTH END
+			READ_ASCII sq_wm sq_body (sq_end - sq_wm)
+			SET sq_named = 0
+			INNER_PATCH_SAVE sq_body ~%sq_body%~ BEGIN
+				// only a live button: a commented-out one (Dragonspear UI++ 2.42 keeps vanilla's as '--' lines and has no
+				// Travel button) would get a bare name line, read as the menu's own name: WORLD_MAP renamed, no world map
+				REPLACE_EVALUATE ~\(button[^{}a-z0-9_]*{\)\([^{}]*"TRAVEL_BUTTON"[^{}]*}\)~ BEGIN
+					SPRINT sq_name ~~
+					PATCH_IF (INDEX (EVALUATE_REGEXP ~--~ ~%MATCH1%~) < 0)
+						AND (INDEX (EVALUATE_REGEXP ~[%LNL%][ %TAB%]*text[ %TAB%]+"TRAVEL_BUTTON"~ ~%MATCH2%~) >= 0)
+						AND (INDEX (CASE_INSENSITIVE EVALUATE_REGEXP ~[%LNL%][ %TAB%]*name[ %TAB%]+"~ ~%MATCH2%~) < 0) BEGIN
+						SPRINT sq_name ~%LNL%		name "sqcamp_travel"~
+						SET sq_named += 1
+					END
+				END ~%MATCH1%%sq_name%%MATCH2%~
+			END
+			PATCH_IF sq_named > 0 BEGIN
+				DELETE_BYTES sq_wm (sq_end - sq_wm)
+				INSERT_BYTES sq_wm STRING_LENGTH ~%sq_body%~
+				WRITE_ASCIIE sq_wm ~%sq_body%~
+				PATCH_PRINT ~SadoEE camp: Travel button named sqcamp_travel in WORLD_MAP~
+			END
+		END
+	BUT_ONLY
+END
 COPY ~SadoEE/camp/SQCAMP.menu~ ~override~
 
 // the camp people's voices (John 2026-10-24): a whole soundset (100 strrefs at 0xA4) taken from a game creature
