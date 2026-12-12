@@ -353,3 +353,17 @@ BEGIN
 	LPF PSXP7_LINES INT_VAR n last STR_VAR sep = EVAL ~%WNL%~ RET t = text added END
 END
 
+
+// NumInParty(6) -> NumInPartyGT(5), NumInPartyAlive(6) -> NumInPartyAliveGT(5) in a trigger text (any case, spaces
+// allowed in the parentheses); a negated test (!NumInParty(6)) is kept. Returns the text and whether it changed.
+DEFINE_PATCH_FUNCTION PSXP7_COUNT6
+	STR_VAR t = ~~
+	RET t added
+BEGIN
+	INNER_PATCH_SAVE t2 ~%t%~ BEGIN
+		REPLACE_TEXTUALLY ~\(^\|[^!A-Za-z0-9_ %TAB%]\|[^!][ %TAB%]+\)NumInParty([ %TAB%]*6[ %TAB%]*)~ ~\1NumInPartyGT(5)~
+		REPLACE_TEXTUALLY ~\(^\|[^!A-Za-z0-9_ %TAB%]\|[^!][ %TAB%]+\)NumInPartyAlive([ %TAB%]*6[ %TAB%]*)~ ~\1NumInPartyAliveGT(5)~
+	END
+	SET added = (~%t2%~ STRING_COMPARE_CASE ~%t%~) ? 1 : 0
+	TEXT_SPRINT t ~%t2%~
+END

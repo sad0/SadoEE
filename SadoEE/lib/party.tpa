@@ -34,31 +34,56 @@ COPY_EXISTING_REGEXP GLOB ~^.+\.BCS$~ ~override~
 	END
 BUT_ONLY_IF_IT_CHANGES
 
-// BGSpawn (Spellhold Studios, issue #10, CrackBaby1 2026-12-09): every encounter block tests an exact party size,
-// NumInParty(1)..(6) / NumInPartyAlive(1)..(6), so with 7+ members none matches and nothing spawns (its install also
-// turns off the areas' own spawn points). Its scripts are found by their SpawnReset<n> globals (stored after the
-// area name in the BCS); the size-6 test becomes "6 or more" (NumInPartyGT(5) / NumInPartyAliveGT(5)), so a party
-// of 7+ gets the encounters made for 6.
-// Only BGSpawn's scripts are changed: elsewhere NumInParty(6) can mean "the party is full".
-ACTION_IF MOD_IS_INSTALLED ~BGSpawn.tp2~ ~1000~ BEGIN
-	COPY_EXISTING_REGEXP GLOB ~^.+\.BCS$~ ~override~
-		PATCH_IF INDEX_BUFFER (CASE_SENSITIVE EVALUATE_REGEXP ~SpawnReset[0-9]+"~) >= 0 BEGIN
-			READ_ASCII 0 bcs (BUFFER_LENGTH)
-			INNER_PATCH_SAVE baf ~%bcs%~ BEGIN DECOMPILE_BCS_TO_BAF END
-			INNER_PATCH_SAVE baf2 ~%baf%~ BEGIN
-				REPLACE_TEXTUALLY CASE_SENSITIVE EXACT_MATCH ~NumInParty(6)~ ~NumInPartyGT(5)~
-				REPLACE_TEXTUALLY CASE_SENSITIVE EXACT_MATCH ~NumInPartyAlive(6)~ ~NumInPartyAliveGT(5)~
-			END
-			PATCH_IF ~%baf2%~ STRING_COMPARE ~%baf%~ BEGIN
-				TEXT_SPRINT baf ~%baf2%~
-				DELETE_BYTES 0 BUFFER_LENGTH
-				INSERT_BYTES 0 STRING_LENGTH ~%baf%~
-				WRITE_ASCIIE 0 ~%baf%~
-				COMPILE_BAF_TO_BCS
+// Exact party size 6 (issue #15, gamerk2 2026-12-12; first seen in BGSpawn, issue #10): the game's and mods' scripts
+// and dialogues test NumInParty(6) / NumInPartyAlive(6), either as "the party is full" or as the top of a per-head
+// series NumInParty(1)..(6) (Kagain pays per living member, KAGAIJ: with 7+ no reply is valid; the Hell final battle
+// AR2906 spawns Irenicus by party size; SoD's BDCUT64X and BDIMOEN dead-end; BGSpawn spawns nothing). The test becomes
+// "6 or more" (NumInPartyGT(5) / NumInPartyAliveGT(5)): a party of 7+ is treated as a party of 6 (still "full").
+// A negated test (!NumInParty(6)) is left as it is.
+// Scripts: only BCS holding a plain NumInParty(6) / NumInPartyAlive(6) trigger (ids 0x406A / 0x40B8) are decompiled.
+COPY_EXISTING_REGEXP GLOB ~^.+\.BCS$~ ~override~
+	PATCH_IF INDEX_BUFFER (EVALUATE_REGEXP ~^\(16490\|16568\) 6 0 ~) >= 0 BEGIN
+		READ_ASCII 0 bcs (BUFFER_LENGTH)
+		INNER_PATCH_SAVE baf ~%bcs%~ BEGIN DECOMPILE_BCS_TO_BAF END
+		LPF PSXP7_COUNT6 STR_VAR t = EVAL ~%baf%~ RET t added END
+		PATCH_IF added > 0 BEGIN
+			TEXT_SPRINT baf ~%t%~
+			DELETE_BYTES 0 BUFFER_LENGTH
+			INSERT_BYTES 0 STRING_LENGTH ~%baf%~
+			WRITE_ASCIIE 0 ~%baf%~
+			COMPILE_BAF_TO_BCS
+		END
+	END
+BUT_ONLY_IF_IT_CHANGES
+
+// Dialogues: the trigger texts (state triggers 0x18/0x1c, reply triggers 0x20/0x24, stored as text in the DLG):
+// changed ones are appended at the end of the file.
+COPY_EXISTING_REGEXP GLOB ~^.+\.DLG$~ ~override~
+	PATCH_IF INDEX_BUFFER (EVALUATE_REGEXP ~NumInParty\(Alive\)?([ %TAB%]*6[ %TAB%]*)~) >= 0 BEGIN
+		SET len0 = BUFFER_LENGTH
+		FOR (tab = 0x18; tab <= 0x20; tab += 8) BEGIN
+			READ_LONG tab toff
+			READ_LONG (tab + 4) tcnt
+			PATCH_IF (len0 < 0x30) OR (toff < 0) OR (tcnt < 0) OR (toff + tcnt * 8 > len0) BEGIN SET tcnt = 0 END
+			FOR (i = 0; i < tcnt; ++i) BEGIN
+				READ_LONG (toff + i * 8) so
+				READ_LONG (toff + i * 8 + 4) sl
+				PATCH_IF (sl > 0) AND (so >= 0) AND (so + sl <= len0) BEGIN
+					READ_ASCII so t (sl)
+					LPF PSXP7_COUNT6 STR_VAR t = EVAL ~%t%~ RET t added END
+					PATCH_IF added > 0 BEGIN
+						SET base = BUFFER_LENGTH
+						SET len = STRING_LENGTH ~%t%~
+						INSERT_BYTES base len
+						WRITE_ASCIIE base ~%t%~
+						WRITE_LONG (toff + i * 8) base
+						WRITE_LONG (toff + i * 8 + 4) len
+					END
+				END
 			END
 		END
-	BUT_ONLY_IF_IT_CHANGES
-END
+	END
+BUT_ONLY_IF_IT_CHANGES
 
 // Dialogues: the action texts (stored as text in the DLG): changed ones are appended at the end of the file.
 COPY_EXISTING_REGEXP GLOB ~^.+\.DLG$~ ~override~
