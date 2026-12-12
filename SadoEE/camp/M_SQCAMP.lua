@@ -70,9 +70,26 @@ local function iuiCorner()
 		if x then return x + w - W - IUI_MARGIN, y + h - H - IUI_MARGIN end
 	end
 end
+-- Dragonspear UI++ (2.42) has no Travel button either (vanilla's is kept as comment lines, a double click travels)
+-- and names nothing in WORLD_MAP: the parchment goes to its map's bottom-right corner, from the fixed layout its
+-- frame size tells (BG2: frame 1496x726, map 14,12 1470x700; SoD on BGEE: frame 1072x2160, map 38,0 1005x1505).
+-- Both are larger than a 768-high screen: the corner is kept on screen. Detected by AddBGImages, a function only its
+-- UI.MENU defines (not vanilla BGEE / BG2EE / IWDEE, LeUI, Infinity UI++, BP-BGT).
+local DUI_MAPS = { [1496] = { 14, 12, 1470, 700 }, [1072] = { 38, 0, 1005, 1505 } }
+local function duiCorner()
+	if type(AddBGImages) ~= 'function' then return nil end
+	local mx, my, mw = EEex_Menu_GetArea('WORLD_MAP')
+	local m = mw and DUI_MAPS[mw]
+	if not m then return nil end
+	local right, bottom = m[1] + m[3], m[2] + m[4]
+	local sw, sh = Infinity_GetScreenSize()
+	if sw and sh then right, bottom = math.min(right, sw - mx), math.min(bottom, sh - my) end
+	return math.floor(right - W - IUI_MARGIN), math.floor(bottom - H - IUI_MARGIN)
+end
 local function place()
 	local x, y = iuiCorner()
 	if not x then x, y = travelSpot() end
+	if not x then x, y = duiCorner() end
 	if not x or (x == X and y == Y) then return end
 	X, Y, LABEL_Y = x, y, y + 90
 	EEex_Menu_SetTemplateArea('WORLD_MAP', 'SQCAMP_TEMPLATE_Button', 1, X, Y, W, H)
