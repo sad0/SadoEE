@@ -481,16 +481,18 @@ menu
 	}
 	label
 	{
-		area 993 52 46 30
+		area 990 52 46 30
 		text "GROUND_LABEL"
 		text style "label"
+		text point 12
 		align left center
 	}
 	label
 	{
-		area 1025 52 38 30
+		area 1027 52 38 30
 		text lua "PStash_GroundPage()"
 		text style "label"
+		text point 12
 		align right center
 	}
 	label
