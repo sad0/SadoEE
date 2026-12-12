@@ -560,9 +560,13 @@ ACTION_IF NOT GAME_IS ~iwdee~ BEGIN
 			READ_ASCII sq_wm sq_body (sq_end - sq_wm)
 			SET sq_named = 0
 			INNER_PATCH_SAVE sq_body ~%sq_body%~ BEGIN
+				// only a live button: a commented-out one (Dragonspear UI++ 2.42 keeps vanilla's as '--' lines and has no
+				// Travel button) would get a bare name line, read as the menu's own name: WORLD_MAP renamed, no world map
 				REPLACE_EVALUATE ~\(button[^{}a-z0-9_]*{\)\([^{}]*"TRAVEL_BUTTON"[^{}]*}\)~ BEGIN
 					SPRINT sq_name ~~
-					PATCH_IF (INDEX (CASE_INSENSITIVE EVALUATE_REGEXP ~[%LNL%][ %TAB%]*name[ %TAB%]+"~ ~%MATCH2%~) < 0) BEGIN
+					PATCH_IF (INDEX (EVALUATE_REGEXP ~--~ ~%MATCH1%~) < 0)
+						AND (INDEX (EVALUATE_REGEXP ~[%LNL%][ %TAB%]*text[ %TAB%]+"TRAVEL_BUTTON"~ ~%MATCH2%~) >= 0)
+						AND (INDEX (CASE_INSENSITIVE EVALUATE_REGEXP ~[%LNL%][ %TAB%]*name[ %TAB%]+"~ ~%MATCH2%~) < 0) BEGIN
 						SPRINT sq_name ~%LNL%		name "sqcamp_travel"~
 						SET sq_named += 1
 					END
