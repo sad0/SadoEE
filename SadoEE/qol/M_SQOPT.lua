@@ -491,6 +491,7 @@ local function placeEscButton()
 		return menuX + px >= 0 and menuY + py >= 0 and (not sw or menuX + px + w <= sw) and (not sh or menuY + py + h <= sh)
 	end
 	local busy = {}
+	local logo -- IWD:EE's diamond logo (BIGLOGO), drawn down into Return's column
 	local item = esc.items
 	while item ~= nil do
 		local a = item.area
@@ -505,6 +506,7 @@ local function placeEscButton()
 			and a.w > 0 and a.h > 0 and a.w * a.h < 0.25 * (menuW or 1024) * (menuH or 768) then
 			busy[#busy + 1] = { a.x, a.y, a.w, a.h }
 		end
+		if a and not isButton and okBam and type(bam) == 'string' and bam:upper() == 'BIGLOGO' then logo = a end
 		item = item.next
 	end
 	local function free(px, py)
@@ -520,11 +522,21 @@ local function placeEscButton()
 			px, py, menuX, menuY, menuW or 0, menuH or 0, tostring(sw), tostring(sh), #busy)) end
 		return true
 	end
+	-- IWD:EE (2026-12-12): its diamond logo fills the column above Return down to it (EEex's button already takes the
+	-- one slot left), so the slot above covered the diamond's tip: there, below Return first. The BG games' logos
+	-- leave room above Return: their order stays.
+	local below = engine_mode == 2 and logo ~= nil and logo.y + logo.h >= ret.y
+	if below then
+		for k = 1, 6 do
+			local y = ret.y + k * (h + gap)
+			if free(x, y) then return put(x, y) end
+		end
+	end
 	for k = 1, 12 do
 		local y = ret.y - k * (h + gap)
 		if free(x, y) then return put(x, y) end
 	end
-	for k = 1, 6 do
+	for k = 1, below and 0 or 6 do
 		local y = ret.y + k * (h + gap)
 		if free(x, y) then return put(x, y) end
 	end

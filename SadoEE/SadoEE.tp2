@@ -542,9 +542,10 @@ COPY ~SadoEE/camp/M_SQCAMP.lua~ ~override~
 	REPLACE_TEXTUALLY EXACT_MATCH ~SQ_CAMP_STR_CAMP~ ~%camp%~
 	REPLACE_TEXTUALLY EXACT_MATCH ~SQ_CAMP_STR_BACK~ ~%back%~
 	// IWD:EE's world map has no Travel button (a click on a place travels) and fills the screen from y = 200 down:
-	// the parchment goes top left, between the title and the map (2026-12-12)
+	// the parchment goes top left, between the title and the map, right of the Back button (MAPBUT 51,35 66x58: at
+	// x = 40 it covered that button's lower half, 2026-12-12)
 	PATCH_IF GAME_IS ~iwdee~ BEGIN
-		REPLACE_TEXTUALLY EXACT_MATCH ~local X, Y, W, H = 832, 593, 132, 118~ ~local X, Y, W, H = 40, 78, 132, 118~
+		REPLACE_TEXTUALLY EXACT_MATCH ~local X, Y, W, H = 832, 593, 132, 118~ ~local X, Y, W, H = 118, 78, 132, 118~
 		REPLACE_TEXTUALLY EXACT_MATCH ~local LABEL_Y, LABEL_H = 683, 24~ ~local LABEL_Y, LABEL_H = 168, 24~
 	END
 COPY ~SadoEE/camp/SQCAMP.menu~ ~override~
@@ -1682,6 +1683,24 @@ COPY ~SadoEE/camp/M_SQRECR.lua~ ~override~
 	REPLACE_TEXTUALLY EXACT_MATCH ~SQ_RECR_TXT_S_BOOTS~ ~%sq_recr_s_boots%~
 	REPLACE_TEXTUALLY EXACT_MATCH ~SQ_RECR_TXT_S_CLOAK~ ~%sq_recr_s_cloak%~
 COPY ~SadoEE/camp/SQRECR.menu~ ~override~
+	// IWD:EE: its own CHARGEN layout and buttons. BG's GUICHLNG / GUIOST* exist there but are other pictures: the step
+	// and bottom buttons showed broken art (2026-12-12). Steps GUIBUTWS 50 px higher, text 426,171, the bottom row
+	// GUIBUTMT, Biography and Abandon (in Cancel's place) GUIBUTNT, as IWD's own creation screen.
+	PATCH_IF GAME_IS ~iwdee~ BEGIN
+		REPLACE_EVALUATE ~area 22 \([0-9]+\) 340 30~ BEGIN SET sq_y = MATCH1 - 50 END ~area 36 %sq_y% 340 30~
+		REPLACE_TEXTUALLY EXACT_MATCH ~bam GUICHLNG~ ~bam GUIBUTWS~
+		REPLACE_TEXTUALLY EXACT_MATCH ~area 412 180 288 416~ ~area 426 171 296 429~
+		REPLACE_TEXTUALLY EXACT_MATCH ~area 770 604 204 44~ ~area 781 570 204 44~
+		REPLACE_TEXTUALLY EXACT_MATCH ~bam GUIOSTLM~ ~bam GUIBUTNT~
+		REPLACE_TEXTUALLY EXACT_MATCH ~area 194 718 232 44~ ~area 276 690 232 44~
+		REPLACE_TEXTUALLY EXACT_MATCH ~bam GUIOSTUL~ ~bam GUIBUTMT~
+		REPLACE_TEXTUALLY EXACT_MATCH ~area 438 718 206 44~ ~area 520 690 232 44~
+		REPLACE_TEXTUALLY EXACT_MATCH ~bam GUIOSTUM~ ~bam GUIBUTMT~
+		REPLACE_TEXTUALLY EXACT_MATCH ~area 650 718 238 44~ ~area 781 622 204 44~
+		REPLACE_TEXTUALLY EXACT_MATCH ~bam GUIOSTUR~ ~bam GUIBUTNT~
+		// the gear page: the gold next to the coins, where IWD's store shows it (BG's spot is the right list's header)
+		REPLACE_TEXTUALLY EXACT_MATCH ~area 717 116 108 30~ ~area 728 70 102 48~
+	END
 // Infinity UI++ ships a 32x32 icon named CEFF1INV.BAM: it replaces the game's paper doll of elf female fighters /
 // rangers, who then have no body in the inventory and the colour page (John 2026-11-02, imported ranger). Its copy
 // goes; the game's own doll (biff) comes back.
