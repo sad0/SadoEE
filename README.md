@@ -42,7 +42,7 @@ Full documentation: [docs/README.md](docs/README.md).
 
 The rest camp (#10-#17, #50-#53) works on BGEE, EET and BG2EE, on its own map (a forest clearing, day and night); the big party on BGEE, BG2EE and EET.
 
-**Icewind Dale: Enhanced Edition (2.7, experimental).** SadoEE installs there too, with EEex (Windows) or IEX (Linux): the stash (BG2 or BG1 look, IWD:EE's own inventory layout), sorted loot, the rest camp and its people, and every quality of life component. Left out on IWD:EE, as they are made of Baldur's Gate content: #6 / #7 (campaign changes), #11 (grand merchant, for now), #16 (quest chronicle), #33 (NPC pairs), #36 / #37 (romances), #40-#43 (big party, for now).
+**Icewind Dale: Enhanced Edition 2.7 (rough port).** SadoEE installs there too since 1.0.15, with EEex 1.1.0+ on Windows (IEX support for IWD:EE on Linux is coming): the stash, sorted loot, the rest camp and its people, and the quality of life components. What works, what is left out and the known limits: [docs/IWDEE.md](docs/IWDEE.md).
 
 ## Installation
 
