@@ -20,6 +20,9 @@ T.FACES = {
 	{ 'TOWNCR_', 1 }, { 'SERVANT', 1 }, { 'FARM', 1 }, { 'BEGGAR1', 1 },
 	{ 'NOBW8', 3 }, { 'NOBLEW3', 2 }, { 'NOBWSN_A', 2 }, { 'SERVWG', 2 }, { 'AMMERC04', 1 }, { 'BEGGAR3', 1 },
 	{ 'GORION', 1, true }, { 'ELMIN2', 1, true },
+	-- IWD:EE (2026-12-12): its townsfolk, then Orrick and Hildreth as the famous faces
+	{ 'TOWNIEM1', 2 }, { 'TOWNIEF1', 2 }, { 'INNKPR', 1 }, { 'BARKEEP', 1 }, { 'GEEZER', 1 }, { 'COOK', 1 },
+	{ 'AMELIA', 1 }, { 'KATOWN1', 1 }, { 'ORRICK', 1, true }, { 'HILDRETH', 1, true },
 }
 T.FAMOUS_CHANCE = 10     -- % of visits
 T.SLIP_CHANCE = 20       -- % of visits: a townsfolk face with his own doppelganger voice

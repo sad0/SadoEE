@@ -2,6 +2,8 @@
 // The page: pages/<look>_<game>/PSTASH.menu (build_menu.py), the background of the look (art/build_art.py).
 ACTION_IF GAME_IS ~bgee~ BEGIN
 	OUTER_TEXT_SPRINT ps_game ~bgee~
+END ELSE ACTION_IF GAME_IS ~iwdee~ BEGIN
+	OUTER_TEXT_SPRINT ps_game ~iwdee~    // IWD:EE's own UI.MENU (2026-12-12)
 END ELSE BEGIN
 	OUTER_TEXT_SPRINT ps_game ~bg2ee~    // BG2EE, EET: BG2's UI.MENU
 END
