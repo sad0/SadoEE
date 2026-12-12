@@ -190,7 +190,9 @@ def ps_components():
              .replace('.../PartyStash-inlined/', '.../SadoEE-inlined/').replace('~PARTYSTASH-', '~SADOEE-')
         b = b.replace('(PartyStash.tp2 #', '(SadoEE.tp2 #')
         # Party Stash's game check said "Requires EEex." (its @2): SadoEE's own game message instead (#1, #16)
-        b = b.replace('REQUIRE_PREDICATE GAME_IS ~bgee bg2ee eet~ @2\n', 'REQUIRE_PREDICATE GAME_IS ~bgee bg2ee eet~ @2014\n')
+        # (@2015 = the same naming IWD:EE too, for the components open to it, 2026-12-12)
+        b = re.sub(r'REQUIRE_PREDICATE GAME_IS ~bgee bg2ee eet~ @2\b', 'REQUIRE_PREDICATE GAME_IS ~bgee bg2ee eet~ @2014', b)
+        b = re.sub(r'REQUIRE_PREDICATE GAME_IS ~bgee bg2ee eet iwdee~ @2\b', 'REQUIRE_PREDICATE GAME_IS ~bgee bg2ee eet iwdee~ @2015', b)
         out[n] = b
     return out
 
@@ -210,8 +212,8 @@ def sq_components(paths):
         b = re.sub(r'LABEL ~[^~]+~', 'LABEL ~%s~' % label, b, count=1)
         b = b.replace('~SadoQoL.tp2~', '~SadoEE.tp2~').replace('~SADOQOL-REST-CAMP~) @%d' % (2 + SQ_OFFSET),
                                                                  '~SADOEE-CAMP~) @2011')
-        if new_n == 10:   # one camp map in every game (the Clairiere, 2026-11-02)
-            b = must_sub(r'(LABEL ~SADOEE-CAMP~\n)', r'\1REQUIRE_PREDICATE GAME_IS ~bgee eet bg2ee~ @2014\n', b)
+        if new_n == 10:   # one camp map in every game (the Clairiere, 2026-11-02; IWD:EE too, 2026-12-12)
+            b = must_sub(r'(LABEL ~SADOEE-CAMP~\n)', r'\1REQUIRE_PREDICATE GAME_IS ~bgee eet bg2ee iwdee~ @2015\n', b)
         b = b.replace('.../sadoqol-inlined/', '.../sadoee-inlined/')
         b = b.replace('~SadoQoL/camp~', '~SadoEE/camp/area~').replace('~SadoQoL/withers~', '~SadoEE/camp/withers~')
         b = b.replace('~SadoQoL/quiver~', '~SadoEE/qol/quiver~')
@@ -428,7 +430,7 @@ def switch_pack(text):
             '// choose each one (#62: the components are asked one by one, as before).\n'
             'BEGIN @2021 DESIGNATED %d SUBCOMPONENT @2020\n'
             'LABEL ~SADOEE-SWITCHABLE-ALL~\n'
-            'REQUIRE_PREDICATE GAME_IS ~bgee bg2ee eet~ @2014\n'
+            'REQUIRE_PREDICATE GAME_IS ~bgee bg2ee eet iwdee~ @2015\n'
             '%s\n\n%s\n'
             'BEGIN @2022 DESIGNATED %d SUBCOMPONENT @2020\n'
             'LABEL ~SADOEE-SWITCHABLE-NONE~\n\n'
