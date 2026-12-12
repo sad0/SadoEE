@@ -46,7 +46,8 @@ infinite ammo, identification, resting, death, NPC customization, Spellhold item
 | Stores (Tweaks Anthology changes) | Buying and selling from the stash work |
 | Better item recommender (Person, STATVAL.2DA in override) | Compatible: the "better item" highlight also works for party members 7+ (#40, checked with 30 members on Infinity UI++) |
 | XP mods (XP caps, Tweaks Anthology XP tweaks, level-cap removers) | #40's XP modes change only how party XP is divided among 7+ living members (engine `AddPartyXP` and `AddXP2DA`): mods that set the amounts or the caps work on top of them |
-| BGSpawn (Spellhold Studios, BGT / EET) | Its encounters test an exact party size of 1 to 6, so a party of 7+ got almost nothing (issue #10). #40 now changes the size-6 test of BGSpawn's scripts to "6 or more" (`NumInPartyGT(5)`): 7+ members get the encounters made for 6. Install SadoEE after BGSpawn. Install test on a minimal game only, not checked in game yet. |
+| BGSpawn (Spellhold Studios, BGT / EET) | Its encounters test an exact party size of 1 to 6, so a party of 7+ got almost nothing (issue #10). #40 changes every size-6 test to "6 or more" (`NumInPartyGT(5)`, see below): 7+ members get the encounters made for 6. Install SadoEE after BGSpawn. Install test on a minimal game only, not checked in game yet. |
+| Party-size tests in scripts and dialogues (game and mods) | `NumInParty(6)` / `NumInPartyAlive(6)` (party full, or the top of a per-head series) never matched with 7+: no valid reply at the end of Kagain's "Entar's Son" (issue #15), Imoen's return and the canon-party cutscene in SoD, Thrix's bet, Noshu, no Irenicus in the Hell final battle (AR2906). #40 turns them into "6 or more" in every BCS and DLG trigger, so a party of 7+ is treated as 6 (paid for 6, still "full"). Mods installed after SadoEE are not patched. Install test on a copy of the EET dev game (12 files changed), not checked in game yet. |
 
 ## Known issues in other mods (not SadoEE)
 
