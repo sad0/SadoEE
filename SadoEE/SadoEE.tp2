@@ -1400,6 +1400,8 @@ END
 OUTER_SPRINT sq_merch_base ~BDBELEGA~
 ACTION_IF !FILE_EXISTS_IN_GAME ~bdbelega.cre~ BEGIN OUTER_SPRINT sq_merch_base ~AEMERCH~ END
 ACTION_IF !FILE_EXISTS_IN_GAME ~%sq_merch_base%.cre~ BEGIN OUTER_SPRINT sq_merch_base ~POMAB~ END
+// BGEE without SoD has no Belegarm (BDBELEGA is SoD's): a BG1 merchant's creature (#23 tests, 2026-12-14)
+ACTION_IF !FILE_EXISTS_IN_GAME ~%sq_merch_base%.cre~ BEGIN OUTER_SPRINT sq_merch_base ~MERCHA~ END
 COPY_EXISTING ~%sq_merch_base%.CRE~ ~override/SQMERCH.CRE~
 	WRITE_LONG 0x28 0xC800          // FAT_MAN: the grand merchant (John 2026-10-24)
 	// no portrait of the base creature (#23: not Belegarm's face)
