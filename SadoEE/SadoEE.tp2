@@ -1606,8 +1606,8 @@ ACTION_FOR_EACH sq_donor IN NOBL11 NOBLEM3 NOBLAY MERCHANT FLAM GUARD TOWNCR_ SE
 				FOR (i = 0; i < 7; i += 1) BEGIN WRITE_BYTE (0x2c + i) $sq_col(~%i%~) END
 				WRITE_BYTE 0x237 sq_sex
 				WRITE_BYTE 0x275 sq_gender
-				WRITE_ASCII 0x34 ~%sq_psmall%~ #8
-				WRITE_ASCII 0x3c ~%sq_plarge%~ #8
+				WRITE_ASCIIE 0x34 ~%sq_psmall%~ #8   // E: evaluate the variable (WRITE_ASCII would write "%sq_psma")
+				WRITE_ASCIIE 0x3c ~%sq_plarge%~ #8
 				FOR (i = 0; i < 100; i += 1) BEGIN WRITE_LONG (0xa4 + i * 4) $sq_snd(~%i%~) END
 		END
 	END
