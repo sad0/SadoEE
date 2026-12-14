@@ -1782,9 +1782,15 @@ function PStash_SlotRes(name)
 	local it = sp and idx and sp.m_equipment.m_items:get(idx)
 	return it and string.upper(it.pRes.resref:get()) or nil
 end
+-- Worn items (equipment, weapon, quiver and quick item slots) are never "to sell", even when their kind is marked
+-- (twicetested, Exhalus, Endarire 2026-12-14: Khalid's splint mail showed as for sale with the stash's one). The mark
+-- is per kind; only the copies in the stash (and a backpack one just Ctrl + clicked, which goes there) are sold.
+local function worn(idx) return idx ~= nil and (idx < 18 or idx > 33) end
 function PStash_SlotMark(name)
 	local res = PStash_SlotRes(name)
-	return res and ((PStash_IsValuable(res) and 2) or (PStash_IsMarked(res) and 1)) or 0
+	if not res then return 0 end
+	if PStash_IsValuable(res) then return 2 end
+	return (PStash_IsMarked(res) and not worn(SLOT_INDEX[name])) and 1 or 0
 end
 function PStash_CtrlDown()
 	return EEex_Key_IsDown(EEex_Key_GetFromName('Left Ctrl')) or EEex_Key_IsDown(EEex_Key_GetFromName('Right Ctrl'))
@@ -1800,6 +1806,8 @@ function PStash_MarkKeyDown() return PStash_CtrlDown() or PStash_AltDown() end
 function PStash_SlotToggle(name)
 	local res = PStash_SlotRes(name)
 	if not res then return end
+	-- a worn item is never marked to sell (Alt + click, valuable, still works)
+	if worn(SLOT_INDEX[name]) and not PStash_AltDown() then return end
 	PStash_ToggleMark(res)
 	P.saleCache, P.dirty = {}, true
 	local idx = SLOT_INDEX[name]
@@ -1832,8 +1840,8 @@ function PStash_DecorateTooltips()
 		local s = eq[name]
 		local item = s and s.item
 		if item then
-			local res = PStash_SlotRes(name)
-			local want = res and ((PStash_IsValuable(res) and 'PSTASHOR') or (PStash_IsMarked(res) and 'PSTASHDK')) or nil
+			local mark = PStash_SlotMark(name)
+			local want = (mark == 2 and 'PSTASHOR') or (mark == 1 and 'PSTASHDK') or nil
 			local ours = item.tint == 'PSTASHOR' or item.tint == 'PSTASHDK'
 			if want then
 				if item.tint ~= want then
