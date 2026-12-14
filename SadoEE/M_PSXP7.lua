@@ -195,6 +195,26 @@ end
 -- object id (cases 1-114): ids FIRST.. are sent to the Player6 case with k = id - (FIRST - 6) left in a cell, and that
 -- case's load of m_characters[5] reads m_characters[k] instead when the cell is set (then clears it).
 Z.FIRST_ID = 160
+Z.LAST_ID = 185 -- Player32: lib/party.tpa writes OBJECT.IDS 160-185 whatever the party size
+
+-- Player7..Player32 when the engine patch does not dispatch them (an unknown game build, the patch disabled or not yet
+-- enabled, an id past PSXP7_N): the engine's Decode falls back to "Myself" for an unknown object id (EEex's default
+-- hook: UNHANDLED), so ActionOverride(Player7,...) / CutSceneId(Player7) / InParty(Player7) in the scripts #40
+-- extended acted on the script's own owner: in cutscenes Player1 (or the area) ran every member's line again
+-- (EET, TobiBerserk 2026-12-14: black screen at a new game, the party left in the forest at night after Gorion's
+-- scene, cutscene mode never ending). They now resolve to nothing, like an empty Player6 slot.
+if not Z.unknownHooked and type(EEex_Object_Hook_OnEvaluatingUnknown) == 'function' then
+	Z.unknownHooked = true
+	local orig = EEex_Object_Hook_OnEvaluatingUnknown
+	EEex_Object_Hook_OnEvaluatingUnknown = function(decodingAIType, caller, i, curAIType)
+		local ok, id = pcall(function() return decodingAIType.m_SpecialCase:get(i) end)
+		if ok and id and id >= Z.FIRST_ID and id <= Z.LAST_ID then
+			decodingAIType:Set(CAIObjectType.NOONE)
+			return EEex_Object_Hook_OnEvaluatingUnknown_ReturnType.HANDLED_DONE
+		end
+		return orig(decodingAIType, caller, i, curAIType)
+	end
+end
 -----------------------
 -- Formations 8+      --
 -----------------------
