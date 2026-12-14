@@ -606,6 +606,9 @@ COPY_EXISTING ~%sq_base%.CRE~ ~override/SQPRIEST.CRE~
 	WRITE_LONG 0x28 0xC910          // PEASANT_WOMAN: a priestess in emerald (John 2026-10-24)
 	WRITE_BYTE 0x237 2              // female (the base creature is male, John 2026-10-31)
 	WRITE_BYTE 0x275 2              // and her GENDER.IDS byte (scripts / dialogs: Gender(Myself,FEMALE)), 2026-11-02
+	// no portrait of the base creature (#23: Kelddath's, or the one a portrait mod gave him, showed a man)
+	WRITE_ASCII 0x34 ~None~ #8      // small portrait
+	WRITE_ASCII 0x3c ~None~ #8      // large portrait
 	PATCH_IF sq_voice_priest BEGIN FOR (i = 0; i < 100; i += 1) BEGIN WRITE_LONG (0xa4 + i * 4) EVAL ~%sq_vp_%i%%~ END END
 	WRITE_BYTE 0x2c 27               // metal
 	WRITE_BYTE 0x2d 54               // minor
@@ -1397,8 +1400,13 @@ END
 OUTER_SPRINT sq_merch_base ~BDBELEGA~
 ACTION_IF !FILE_EXISTS_IN_GAME ~bdbelega.cre~ BEGIN OUTER_SPRINT sq_merch_base ~AEMERCH~ END
 ACTION_IF !FILE_EXISTS_IN_GAME ~%sq_merch_base%.cre~ BEGIN OUTER_SPRINT sq_merch_base ~POMAB~ END
+// BGEE without SoD has no Belegarm (BDBELEGA is SoD's): a BG1 merchant's creature (#23 tests, 2026-12-14)
+ACTION_IF !FILE_EXISTS_IN_GAME ~%sq_merch_base%.cre~ BEGIN OUTER_SPRINT sq_merch_base ~MERCHA~ END
 COPY_EXISTING ~%sq_merch_base%.CRE~ ~override/SQMERCH.CRE~
 	WRITE_LONG 0x28 0xC800          // FAT_MAN: the grand merchant (John 2026-10-24)
+	// no portrait of the base creature (#23: not Belegarm's face)
+	WRITE_ASCII 0x34 ~None~ #8      // small portrait
+	WRITE_ASCII 0x3c ~None~ #8      // large portrait
 	PATCH_IF sq_voice_merch BEGIN FOR (i = 0; i < 100; i += 1) BEGIN WRITE_LONG (0xa4 + i * 4) EVAL ~%sq_vm_%i%%~ END END
 	WRITE_BYTE 0x2c 27               // metal
 	WRITE_BYTE 0x2d 40               // minor
@@ -1477,6 +1485,9 @@ COPY_EXISTING ~%sq_base%.CRE~ ~override/SQCAIN.CRE~
 	SAY NAME1 @1173
 	SAY NAME2 @1173
 	WRITE_LONG 0x28 0x6402          // MONK: hooded robe (John 2026-10-24)
+	// no portrait of the base creature (#23: not Kelddath's face)
+	WRITE_ASCII 0x34 ~None~ #8      // small portrait
+	WRITE_ASCII 0x3c ~None~ #8      // large portrait
 	WRITE_BYTE 0x2c 63               // metal
 	WRITE_BYTE 0x2d 24               // minor
 	WRITE_BYTE 0x2e 40               // major
@@ -1543,6 +1554,9 @@ COPY_EXISTING ~%sq_base%.CRE~ ~override/SQWITHER.CRE~
 	SAY NAME1 @1400                 // Faceless / Sans-Visage, Withers' replacement (John 2026-11-02, SadoEE 1.03)
 	SAY NAME2 @1400
 	WRITE_LONG 0x28 0xCA00          // a nobleman until his first disguise (M_SQFACE.lua: a new face + voice each camp visit)
+	// no portrait of the base creature (#23: not Kelddath's face; his faces take their donor's)
+	WRITE_ASCII 0x34 ~None~ #8      // small portrait
+	WRITE_ASCII 0x3c ~None~ #8      // large portrait
 	WRITE_ASCII SCRIPT_OVERRIDE ~~ #8
 	WRITE_ASCII SCRIPT_CLASS ~~ #8
 	WRITE_ASCII SCRIPT_RACE ~~ #8
@@ -1568,6 +1582,9 @@ ACTION_FOR_EACH sq_donor IN NOBL11 NOBLEM3 NOBLAY MERCHANT FLAM GUARD TOWNCR_ SE
 					READ_LONG 0x28 sq_anim
 					FOR (i = 0; i < 7; i += 1) BEGIN READ_BYTE (0x2c + i) v SET $sq_col(~%i%~) = v END
 					READ_BYTE 0x237 sq_sex
+					READ_BYTE 0x275 sq_gender   // GENDER.IDS too (#23: a woman's face stayed MALE for scripts)
+					READ_ASCII 0x34 sq_psmall (8) NULL   // and the donor's portraits (a portrait mod's too)
+					READ_ASCII 0x3c sq_plarge (8) NULL
 					FOR (i = 0; i < 100; i += 1) BEGIN READ_LONG (0xa4 + i * 4) v SET $sq_snd(~%i%~) = v END
 				END
 				PATCH_IF (~%sq_kind%~ STRING_EQUAL ~SQFADO~) AND FILE_EXISTS_IN_GAME ~dopple.cre~ BEGIN
@@ -1590,6 +1607,9 @@ ACTION_FOR_EACH sq_donor IN NOBL11 NOBLEM3 NOBLAY MERCHANT FLAM GUARD TOWNCR_ SE
 				WRITE_LONG 0x28 sq_anim
 				FOR (i = 0; i < 7; i += 1) BEGIN WRITE_BYTE (0x2c + i) $sq_col(~%i%~) END
 				WRITE_BYTE 0x237 sq_sex
+				WRITE_BYTE 0x275 sq_gender
+				WRITE_ASCIIE 0x34 ~%sq_psmall%~ #8   // E: evaluate the variable (WRITE_ASCII would write "%sq_psma")
+				WRITE_ASCIIE 0x3c ~%sq_plarge%~ #8
 				FOR (i = 0; i < 100; i += 1) BEGIN WRITE_LONG (0xa4 + i * 4) $sq_snd(~%i%~) END
 		END
 	END
@@ -1825,6 +1845,9 @@ ACTION_IF !FILE_EXISTS_IN_GAME ~xzar.cre~ BEGIN OUTER_SPRINT sq_necro_base ~KIER
 COPY_EXISTING ~%sq_necro_base%.CRE~ ~override/SQNECRO.CRE~
 	PATCH_IF sq_voice_necro BEGIN FOR (i = 0; i < 100; i += 1) BEGIN WRITE_LONG (0xa4 + i * 4) EVAL ~%sq_vn_%i%%~ END END
 	WRITE_LONG 0x28 0x6200           // MAGE_MALE_HUMAN
+	// no portrait of the base creature (#23: not Xzar's face)
+	WRITE_ASCII 0x34 ~None~ #8      // small portrait
+	WRITE_ASCII 0x3c ~None~ #8      // large portrait
 	WRITE_BYTE 0x2c 30               // metal
 	WRITE_BYTE 0x2d 47               // minor: blood red (John 2026-10-25: black and red, kept)
 	WRITE_BYTE 0x2e 66               // major: black
