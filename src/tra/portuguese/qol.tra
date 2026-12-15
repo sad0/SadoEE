@@ -3,7 +3,7 @@
 @1002 = ~Requer EEex.~
 @1003 = ~Armadilha encontrada~
 @1004 = ~Contêineres valiosos: os contêineres que guardam algo valioso (alto valor/peso, mágico, joia, gema, pergaminho) ganham um contorno dourado permanente (requer EEex)~
-@1020 = ~Desarme automático de armadilhas: fora de combate, todo ladrão ocioso com a detecção de armadilhas ativa desarma as armadilhas detectadas que conseguir (requer EEex)~
+@1020 = ~Desarme automático de armadilhas: fora de combate, todo ladrão ocioso desarma as armadilhas detectadas que conseguir (requer EEex)~
 @1021 = ~Deixa que eu cuido da armadilha~
 @1030 = ~Saque ordenado: no chão, nos contêineres e na barra de saque, os itens de missão, depois os itens sem peso, depois o resto por valor/peso (requer EEex)~
 @1040 = ~Metade do espaço pessoal: cada criatura ocupa metade do espaço, o grupo não fica mais preso nos corredores (requer EEex)~
@@ -13,7 +13,7 @@
 @1070 = ~Grupo compacto: o grupo não fica mais preso nos corredores, o alcance corpo a corpo não muda (requer EEex)~
 @1071 = ~1 casa por personagem~
 @1072 = ~Nenhuma casa: o grupo atravessa todo mundo, e todo mundo o atravessa~
-@1090 = ~Modos duradouros: Canção do Bardo, Expulsar Mortos-Vivos, furtividade e dança xamânica continuam ativos enquanto o personagem age; o botão Encontrar Armadilhas liga ou desliga a detecção passiva de armadilhas (requer EEex)~
+@1090 = ~Modos duradouros: Canção do Bardo, Expulsar Mortos-Vivos, furtividade e dança xamânica continuam ativos enquanto o personagem age; Encontrar Armadilhas / Detectar Ilusões funciona como no jogo (requer EEex)~
 @1091 = ~Detecção de armadilhas: ligada~
 @1092 = ~Detecção de armadilhas: desligada~
 @1100 = ~Acampamento de descanso: um pergaminho acima do botão Viajar do mapa-múndi leva a um acampamento tranquilo (0 h na ida e na volta, descanso sem emboscada) (requer EEex)~

@@ -3,7 +3,7 @@
 @1002 = ~Requires EEex.~
 @1003 = ~Trap found~
 @1004 = ~Valuable containers: containers holding something valuable (high value/weight, magical, jewelry, gem, scroll) get a permanent gold outline (requires EEex)~
-@1020 = ~Automatic trap disarming: out of combat, every idle thief with trap detection on disarms the detected traps she can; a click on a trapped or locked container sends the best disarmer, lockpicker or basher (requires EEex)~
+@1020 = ~Automatic trap disarming: out of combat, every idle thief disarms the detected traps she can; a click on a trapped or locked container sends the best disarmer, lockpicker or basher (requires EEex)~
 @1021 = ~I'll take care of the trap~
 @1022 = ~I'll pick the lock~
 @1023 = ~I'll force it open~
@@ -17,7 +17,7 @@
 @1070 = ~Small party footprint: the party no longer jams in corridors, melee reach is unchanged (requires EEex)~
 @1071 = ~1 square per character~
 @1072 = ~No square: the party walks through everyone, and everyone walks through it~
-@1090 = ~Lasting modes: bard song, turn undead, stealth and shaman dance stay on while the character acts; the Find Traps button turns passive trap detection on or off (requires EEex)~
+@1090 = ~Lasting modes: bard song, turn undead, stealth and shaman dance stay on while the character acts (Find Traps / Detect Illusions keeps the game's behaviour) (requires EEex)~
 @1091 = ~Trap detection: on~
 @1092 = ~Trap detection: off~
 @1100 = ~Rest camp: a parchment over the world map's Travel button leads to a quiet camp (0 h there and back, rest without ambush) (requires EEex)~

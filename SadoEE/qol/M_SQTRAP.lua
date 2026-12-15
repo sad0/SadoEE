@@ -127,10 +127,10 @@ local function thieves(area)
 	-- members 7+ of the >6-party prototype (M_PSXP7.lua) too, when it is installed
 	for p = 0, (PSXP7_LastPortrait and PSXP7_LastPortrait() or 5) do
 		local sp = EEex_Sprite_GetInPortrait(p)
-		-- SQTRAPOFF: the player turned this thief's detection off with the Find Traps button (#9 lasting modes)
+		-- (SQTRAPOFF, the per-thief switch #9's Find Traps button set up to v1.0.17, is ignored: the button is the
+		-- game's own again, Detect Illusions included; the options page switches the whole feature)
 		if sp and EEex_UDEqual(sp.m_pArea, area)
-				and EEex_BAnd(sp.m_derivedStats.m_generalState, DEAD_STATES) == 0
-				and EEex_Sprite_GetLocalInt(sp, 'SQTRAPOFF') ~= 1 then
+				and EEex_BAnd(sp.m_derivedStats.m_generalState, DEAD_STATES) == 0 then
 			local skill = EEex_Sprite_GetStat(sp, STAT_TRAPS) or 0
 			if skill > 0 then
 				local vr = EEex_Sprite_GetStat(sp, STAT_VISUALRANGE) or 0

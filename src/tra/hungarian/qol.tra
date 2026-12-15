@@ -3,7 +3,7 @@
 @1002 = ~EEex szükséges.~
 @1003 = ~Csapda észlelve~
 @1004 = ~Értékes tárolók: az értékes tárgyat rejtő tárolók (nagy érték/súly, mágikus, ékszer, drágakő, tekercs) állandó arany körvonalat kapnak (EEex szükséges)~
-@1020 = ~Automatikus csapdahatástalanítás: harcon kívül minden tétlen tolvaj, akinél be van kapcsolva a csapdaészlelés, hatástalanítja az észlelt csapdákat, amelyekre képes (EEex szükséges)~
+@1020 = ~Automatikus csapdahatástalanítás: harcon kívül minden tétlen tolvaj hatástalanítja az észlelt csapdákat, amelyekre képes (EEex szükséges)~
 @1021 = ~A csapdát bízd rám~
 @1030 = ~Rendezett zsákmány: a földön, a tárolókban és a zsákmánysávon előbb a küldetéstárgyak, aztán a súlytalan tárgyak, majd a többi érték/súly szerint (EEex szükséges)~
 @1040 = ~Fél személyes tér: minden lény feleannyi helyet foglal, a csapat nem akad el többé a folyosókon (EEex szükséges)~
@@ -13,7 +13,7 @@
 @1070 = ~Kis helyigényű csapat: a csapat nem akad el többé a folyosókon, a közelharci hatótáv nem változik (EEex szükséges)~
 @1071 = ~1 mező karakterenként~
 @1072 = ~Nincs mező: a csapat mindenkin átmegy, és mindenki átmegy rajta~
-@1090 = ~Tartós módok: a Bárdének, az Élőholtak elűzése, a lopakodás és a sámántánc bekapcsolva marad, miközben a karakter cselekszik; a Csapdakeresés gomb be- vagy kikapcsolja a passzív csapdaészlelést (EEex szükséges)~
+@1090 = ~Tartós módok: a Bárdének, az Élőholtak elűzése, a lopakodás és a sámántánc bekapcsolva marad, miközben a karakter cselekszik; a Csapdakeresés / illúziók felfedése a játék szerint működik (EEex szükséges)~
 @1091 = ~Csapdaészlelés: be~
 @1092 = ~Csapdaészlelés: ki~
 @1100 = ~Pihenőtábor: a világtérkép Utazás gombja feletti pergamen egy csendes táborba vezet (0 óra oda-vissza, pihenés rajtaütés nélkül) (EEex szükséges)~

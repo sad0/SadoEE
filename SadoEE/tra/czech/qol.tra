@@ -3,7 +3,7 @@
 @1002 = ~Vyžaduje EEex.~
 @1003 = ~Nalezena past~
 @1004 = ~Cenné kontejnery: kontejnery s něčím cenným (vysoká cena/váha, magie, šperk, drahokam, svitek) mají trvalý zlatý obrys (vyžaduje EEex)~
-@1020 = ~Automatické zneškodňování pastí: mimo boj každý nečinný zloděj se zapnutým hledáním pastí zneškodní nalezené pasti, na které stačí (vyžaduje EEex)~
+@1020 = ~Automatické zneškodňování pastí: mimo boj každý nečinný zloděj zneškodní nalezené pasti, na které stačí (vyžaduje EEex)~
 @1021 = ~Postarám se o tu past~
 @1022 = ~Odemknu ten zámek paklíčem~
 @1023 = ~Vyrazím to~
@@ -17,7 +17,7 @@
 @1070 = ~Menší rozměry družiny: družina se už nezasekává v chodbách, dosah boje zblízka se nemění (vyžaduje EEex)~
 @1071 = ~1 pole na postavu~
 @1072 = ~Žádné pole: družina prochází všemi a všichni procházejí jí~
-@1090 = ~Trvalé režimy: bardova píseň, odvrácení nemrtvých, plížení a šamanský tanec zůstávají zapnuté, i když postava jedná; tlačítko Hledat pasti zapíná či vypíná pasivní hledání pastí (vyžaduje EEex)~
+@1090 = ~Trvalé režimy: bardova píseň, odvrácení nemrtvých, plížení a šamanský tanec zůstávají zapnuté, i když postava jedná; Hledat pasti / odhalit iluze funguje jako ve hře (vyžaduje EEex)~
 @1091 = ~Hledání pastí: zapnuto~
 @1092 = ~Hledání pastí: vypnuto~
 @1100 = ~Odpočinkový tábor: pergamen nad tlačítkem Cestovat na mapě světa vede do klidného tábora (0 h tam i zpět, odpočinek bez přepadení) (vyžaduje EEex)~
