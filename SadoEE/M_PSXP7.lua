@@ -1230,6 +1230,16 @@ function PSXP7_BottomLayout()
 	end
 	return true
 end
+-- The cursor in screen coordinates (the space of our placed areas). Not Infinity_GetMousePosition: the engine gives it
+-- relative to the menu on top of the stack as if that menu were centred, wrong whenever it is not full screen
+-- (same bug as IEX issue #3).
+local function mouseScreen()
+	if EEex_Menu_GetMousePos then
+		local ok, x, y = pcall(EEex_Menu_GetMousePos)
+		if ok and type(x) == 'number' then return x, y end
+	end
+	return Infinity_GetMousePosition()
+end
 -- The portrait (0-based) of our bars under the mouse, or nil: the 7+ columns and the bottom bar (their placed areas).
 local function ourPortraitAt(mx, my)
 	if not mx then return nil end
@@ -1270,7 +1280,7 @@ if not Z.wheelHooked and EEex_Key_Hook_AfterEventsPoll then
 				and Z.enabled == true then
 				local src = draggedPortrait
 				local dest = type(mouseOverPortrait) == 'number' and mouseOverPortrait >= 0 and mouseOverPortrait or nil
-				if dest == nil then dest = ourPortraitAt(Infinity_GetMousePosition()) end
+				if dest == nil then dest = ourPortraitAt(mouseScreen()) end
 				dragLog(string.format('drop %s on %s (hover %s)', tostring(src), tostring(dest), tostring(mouseOverPortrait)))
 				if dest ~= nil then
 					draggedPortrait = nil
@@ -1283,7 +1293,7 @@ if not Z.wheelHooked and EEex_Key_Hook_AfterEventsPoll then
 			-- __report_gsfailure, test BGEE 2.7.3): never add an item path here.
 			if event.type ~= SDL_EventType.SDL_MOUSEWHEEL or event.wheel.y == 0 or not Z.botRect then return false end
 			if not PSXP7_BottomVisible() then return false end
-			local mx, my = Infinity_GetMousePosition()
+			local mx, my = mouseScreen()
 			local r = Z.botRect
 			if not mx or mx < r[1] or mx > r[1] + r[3] or my < r[2] or my > r[2] + r[4] then return false end
 			PSXP7_BottomScroll(event.wheel.y > 0 and -1 or 1)
