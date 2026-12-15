@@ -3,7 +3,7 @@
 @1002 = ~Benötigt EEex.~
 @1003 = ~Falle entdeckt~
 @1004 = ~Wertvolle Behälter: Behälter mit etwas Wertvollem (hoher Wert/Gewicht, magisch, Schmuck, Edelstein, Schriftrolle) erhalten einen dauerhaften goldenen Umriss (benötigt EEex)~
-@1020 = ~Automatisches Entschärfen: außerhalb des Kampfes entschärft jeder untätige Dieb mit aktiver Fallenerkennung die entdeckten Fallen, die er entschärfen kann (benötigt EEex)~
+@1020 = ~Automatisches Entschärfen: außerhalb des Kampfes entschärft jeder untätige Dieb die entdeckten Fallen, die er entschärfen kann (benötigt EEex)~
 @1021 = ~Ich kümmere mich um die Falle~
 @1022 = ~Ich knacke das Schloss~
 @1023 = ~Ich breche es auf~
@@ -17,7 +17,7 @@
 @1070 = ~Kleiner Gruppen-Fußabdruck: die Gruppe verkeilt sich nicht mehr in Gängen, die Nahkampfreichweite bleibt gleich (benötigt EEex)~
 @1071 = ~1 Feld pro Charakter~
 @1072 = ~Kein Feld: die Gruppe läuft durch alle hindurch, und alle durch sie~
-@1090 = ~Dauerhafte Modi: Bardenlied, Untote vertreiben, Schleichen und Schamanentanz bleiben aktiv, während der Charakter handelt; die Schaltfläche Fallen finden schaltet die passive Fallenerkennung ein oder aus (benötigt EEex)~
+@1090 = ~Dauerhafte Modi: Bardenlied, Untote vertreiben, Schleichen und Schamanentanz bleiben aktiv, während der Charakter handelt; Fallen finden / Illusionen erkennen bleibt wie im Spiel (benötigt EEex)~
 @1091 = ~Fallenerkennung: an~
 @1092 = ~Fallenerkennung: aus~
 @1100 = ~Rastlager: ein Pergament über der Schaltfläche Reisen der Weltkarte führt zu einem ruhigen Lager (0 Std. hin und zurück, Rasten ohne Überfall) (benötigt EEex)~

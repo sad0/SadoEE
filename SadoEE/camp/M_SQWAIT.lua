@@ -12,7 +12,14 @@ away for good walks off). Back in the party: a recruited NPC with his usual dial
 How: a tick menu (SQWAIT_TICK) compares the party with the previous look; a member gone (alive, not in the party)
 is pending; when no dialogue runs and he is idle near the leader, he starts SQKICK with Player1
 (StartDialogOverride). Local variables on the creature: SQWAITCAMP = 1 while waiting at the camp, SQWAITDLG = his
-old dialogue (player-created characters only).
+old dialogue (player-created characters only), SQWAITSLOT = his place round the fire + 1.
+
+Places (v1.0.18, Crack Baby on Discord: after a few sends they stood on top of each other): T.SPOTS, walkable spots
+from tools/wait_spots.py (the camp's search map). The places taken are saved in the game globals SQWAITS0..3 (30 bits
+each), so a reload no longer starts again at the first place (the old counter was not saved). A place is freed when
+its ex-member rejoins. Once the camp is on screen, a pass (every 2 s) seats each waiting ex-member without a place
+or sharing one, rebuilds the saved list from who is really there, moves apart any two idle ones that overlap and
+sends back to his place an idle one that stands far from it.
 --]]
 
 SQWait = SQWait or {}
@@ -59,10 +66,37 @@ local function dialogOf(sp)
 	return ok and d or ''
 end
 
--- the n-th free place around the fire (rings of 120, 190, 260 px), away from the camp's people
+-- SPOTS BEGIN (tools/wait_spots.py: 120 walkable places round the fire 1392,971, from the fire outwards)
+T.SPOTS_FIRE = { 1392, 971 }
+T.SPOTS = {
+	{ 1432, 1048 }, { 1392, 880 }, { 1520, 944 }, { 1328, 880 }, { 1272, 920 }, { 1456, 872 }, { 1536, 1008 }, { 1496, 1056 },
+	{ 1512, 896 }, { 1224, 952 }, { 1440, 1096 }, { 1360, 840 }, { 1264, 872 }, { 1576, 968 }, { 1208, 1000 }, { 1272, 1080 },
+	{ 1576, 920 }, { 1384, 1120 }, { 1560, 1056 }, { 1512, 848 }, { 1208, 904 }, { 1504, 1104 }, { 1208, 1048 }, { 1320, 1120 },
+	{ 1600, 1016 }, { 1568, 872 }, { 1160, 968 }, { 1440, 1144 }, { 1256, 824 }, { 1632, 944 }, { 1200, 856 }, { 1208, 1096 },
+	{ 1256, 1128 }, { 1568, 1104 }, { 1152, 1024 }, { 1352, 1160 }, { 1144, 920 }, { 1632, 896 }, { 1568, 824 }, { 1656, 992 },
+	{ 1504, 1152 }, { 1152, 1072 }, { 1648, 1048 }, { 1288, 776 }, { 1288, 1168 }, { 1624, 848 }, { 1408, 1184 }, { 1136, 872 },
+	{ 1104, 992 }, { 1192, 808 }, { 1568, 1152 }, { 1192, 1144 }, { 1472, 1192 }, { 1088, 944 }, { 1336, 744 }, { 1096, 1048 },
+	{ 1568, 776 }, { 1352, 1208 }, { 1224, 768 }, { 1704, 1024 }, { 1688, 872 }, { 1624, 800 }, { 1080, 896 }, { 1536, 1192 },
+	{ 1720, 976 }, { 1128, 824 }, { 1224, 1184 }, { 1696, 1080 }, { 1288, 1216 }, { 1272, 728 }, { 1408, 1232 }, { 1048, 1016 },
+	{ 1160, 768 }, { 1368, 704 }, { 1072, 848 }, { 1032, 968 }, { 1600, 1192 }, { 1064, 1088 }, { 1504, 1232 }, { 1160, 1184 },
+	{ 1568, 728 }, { 1624, 752 }, { 1752, 1056 }, { 1768, 1008 }, { 1192, 728 }, { 1352, 1256 }, { 1688, 784 }, { 1304, 688 },
+	{ 1568, 1232 }, { 1016, 1056 }, { 1080, 792 }, { 1736, 1120 }, { 1288, 1264 }, { 1240, 688 }, { 1800, 968 }, { 1176, 1232 },
+	{ 984, 1000 }, { 1368, 656 }, { 1624, 704 }, { 1568, 680 }, { 1008, 1112 }, { 1688, 736 }, { 1384, 1296 }, { 952, 960 },
+	{ 1160, 688 }, { 1272, 648 }, { 952, 1040 }, { 1320, 1304 }, { 1616, 1264 }, { 1016, 784 }, { 1424, 632 }, { 1112, 1240 },
+	{ 1488, 632 }, { 1752, 752 }, { 952, 1088 }, { 920, 1000 }, { 1336, 616 }, { 1688, 688 }, { 1144, 1280 }, { 1264, 1328 },
+}
+-- SPOTS END
+
+-- the n-th place (0-based): a T.SPOTS entry when they were made for this camp map, else rings round the fire
+-- (120 px, then every 70 px, 8 more each ring), away from the camp's people
 local function place(n)
+	local sp = T.SPOTS
+	if sp and #sp > 0 and T.SPOTS_FIRE and T.SPOTS_FIRE[1] == T.FIRE[1] and T.SPOTS_FIRE[2] == T.FIRE[2] then
+		local q = sp[n % #sp + 1]
+		return q[1], q[2]
+	end
 	local k = 0
-	for ring = 1, 3 do
+	for ring = 1, 6 do
 		local r = 50 + 70 * ring
 		local count = 8 * ring
 		for i = 0, count - 1 do
@@ -81,6 +115,44 @@ local function place(n)
 	return T.FIRE[1], T.FIRE[2] + 140
 end
 T.place = place   -- (the camp's old-save migration, M_SQCAMP.lua, seats waiting ex-members with it)
+local function placeCount()
+	if T.SPOTS and T.SPOTS_FIRE and T.SPOTS_FIRE[1] == T.FIRE[1] and T.SPOTS_FIRE[2] == T.FIRE[2] then return #T.SPOTS end
+	return 120
+end
+
+-- Places taken, saved in the game: SQWAITS0..3, bit b of SQWAITS<i> = place 30 i + b.
+local SLOT_VARS, SLOT_BITS = 4, 30
+local function slotVar(n) return 'SQWAITS' .. math.floor(n / SLOT_BITS) end
+local function slotTaken(n)
+	local v = EEex_GameState_GetGlobalInt(slotVar(n))
+	return math.floor(v / 2 ^ (n % SLOT_BITS)) % 2 == 1
+end
+local function setSlot(n, on)
+	if n < 0 or n >= SLOT_VARS * SLOT_BITS then return end
+	local v, bit = EEex_GameState_GetGlobalInt(slotVar(n)), 2 ^ (n % SLOT_BITS)
+	local was = math.floor(v / bit) % 2 == 1
+	if on and not was then v = v + bit elseif not on and was then v = v - bit end
+	EEex_GameState_SetGlobalInt(slotVar(n), math.floor(v))
+end
+-- the first free place (all taken: places are shared, from the first one again)
+local function takeSlot()
+	local count = math.min(placeCount(), SLOT_VARS * SLOT_BITS)
+	for n = 0, count - 1 do
+		if not slotTaken(n) then setSlot(n, true) return n end
+	end
+	T.overflow = (T.overflow or -1) + 1
+	return T.overflow % count
+end
+local function slotOf(sp)
+	local s = EEex_Sprite_GetLocalInt(sp, 'SQWAITSLOT')
+	return s > 0 and s - 1 or nil
+end
+local function freeSlotOf(sp)
+	local s = slotOf(sp)
+	if s then setSlot(s, false) end
+	EEex_Sprite_SetLocalInt(sp, 'SQWAITSLOT', 0)
+end
+T.takeSlot, T.slotTaken = takeSlot, slotTaken   -- (tests)
 
 -- A player-created character has no dialogue: SQKICK becomes his (the old one is kept to be restored).
 local function keepDialog(sp)
@@ -89,6 +161,30 @@ local function keepDialog(sp)
 	if string.upper(cur) ~= 'SQKICK' then EEex_Sprite_SetLocalString(sp, 'SQWAITDLG', cur) end
 	EEex_Action_QueueResponseStringOnAIBase('SetDialog("SQKICK")', sp)
 end
+
+-- The party AI script (DPLAYER2 / DPLAYER3, default slot) of a player-created ex-member makes him walk up to Player1
+-- to talk as soon as he is out of the party: at the camp, every waiting one came to the party on its arrival and they
+-- piled up there (v1.0.18). While he waits it is set aside (local SQWAITDEF) and given back when he rejoins.
+local function defaultScript(sp)
+	local ok, r = pcall(function() local sc = sp.m_defaultScript return sc and sc.cResRef:get() or '' end)
+	return ok and r or ''
+end
+local function quietScript(sp, stopWalk)
+	local def = string.upper(defaultScript(sp))
+	if def:sub(1, 7) ~= 'DPLAYER' then return end
+	EEex_Sprite_SetLocalString(sp, 'SQWAITDEF', def)
+	-- at once when the engine allows it, else in his queue; a walk to Player1 already started stops
+	pcall(EEex_Action_ExecuteResponseStringOnAIBaseInstantly, 'ChangeAIScript("",DEFAULT)', sp)
+	if stopWalk and sp.m_curAction.m_actionID == 8 then EEex_Action_ExecuteResponseStringOnAIBaseInstantly('ClearActions(Myself)', sp) end
+	EEex_Action_QueueResponseStringOnAIBase('ChangeAIScript("",DEFAULT)', sp)
+end
+local function restoreScript(sp)
+	local def = EEex_Sprite_GetLocalString(sp, 'SQWAITDEF')
+	if def == '' then return end
+	EEex_Sprite_SetLocalString(sp, 'SQWAITDEF', '')
+	EEex_Action_QueueResponseStringOnAIBase('ChangeAIScript("' .. def .. '",DEFAULT)', sp)
+end
+T.defaultScript = defaultScript   -- (tests)
 
 -- dialogue SQKICK (EEex_LuaTrigger / EEex_LuaAction run with the ex-member as their object)
 function SQWait_Asking()
@@ -101,10 +197,14 @@ function SQWait_ToCamp()
 	local sp = EEex_LuaAction_Object
 	T.asking = nil
 	if not sp then return end
-	T.slot = (T.slot or -1) + 1
-	local x, y = place(T.slot % 48)
+	T.pending[sp.m_id], T.tries[sp.m_id] = nil, nil   -- sent already: never asked again (when the party reaches the camp)
+	if slotOf(sp) then freeSlotOf(sp) end
+	local n = takeSlot()
+	local x, y = place(n)
+	EEex_Sprite_SetLocalInt(sp, 'SQWAITSLOT', n + 1)
 	EEex_Sprite_SetLocalInt(sp, 'SQWAITCAMP', 1)
 	keepDialog(sp)
+	quietScript(sp)
 	EEex_Action_QueueResponseStringOnAIBase(string.format('MoveGlobal("%s",Myself,[%d.%d])', T.CAMP, x, y), sp)
 end
 
@@ -119,9 +219,98 @@ function SQWait_Join()
 	local sp = EEex_LuaAction_Object
 	if not sp then return end
 	EEex_Sprite_SetLocalInt(sp, 'SQWAITCAMP', 0)
+	freeSlotOf(sp)
 	local old = EEex_Sprite_GetLocalString(sp, 'SQWAITDLG')
 	EEex_Action_QueueResponseStringOnAIBase('SetDialog("' .. (old ~= '' and old or 'NONE') .. '")', sp)
+	restoreScript(sp)
 	EEex_Action_QueueResponseStringOnAIBase('JoinParty()', sp)
+end
+
+-- The camp on screen: seat the waiting ex-members (see the header). Every RESPACE_MS; at the first pass after the camp
+-- was loaded, the saved list of places is rebuilt from who is there (deaths, old saves, places never freed).
+T.RESPACE_MS = T.RESPACE_MS or 2000
+T.MIN_GAP = T.MIN_GAP or 34   -- px (vertical distances 4/3): closer than this, two waiting ex-members overlap
+T.FAR_GAP = T.FAR_GAP or 64   -- px (vertical 4/3): an idle one farther than this from his place goes back to it
+local function jumpTo(sp, x, y)
+	EEex_Action_ExecuteResponseStringOnAIBaseInstantly('ClearActions(Myself)', sp)
+	EEex_Action_ExecuteResponseStringOnAIBaseInstantly(string.format('JumpToPoint([%d.%d])', x, y), sp)
+end
+function T.respace(party, now)
+	local area = EEex_Area_GetVisible()
+	if not area or string.upper(area.m_resref:get()) ~= T.CAMP then T.campSeen = nil return end
+	if T.campSeen and now - T.campSeen < T.RESPACE_MS then return end
+	local first = T.campSeen == nil
+	T.campSeen = now
+	local list = {}
+	EEex_Utility_IterateCPtrList(area.m_lVertSort, function(id)
+		local o = EEex_GameObject_Get(id)
+		if o and o.m_objectType == 49 and not party[id] then
+			local sp = EEex_GameObject_CastUserType(o)
+			if alive(sp) and EEex_Sprite_GetLocalInt(sp, 'SQWAITCAMP') == 1 then list[#list + 1] = sp end
+		end
+	end)
+	table.sort(list, function(a, b) return a.m_id < b.m_id end)
+	for _, sp in ipairs(list) do   -- waiting since before v1.0.18 (old saves): the party AI script set aside now
+		if EEex_Sprite_GetLocalString(sp, 'SQWAITDEF') == '' then quietScript(sp, true) end
+	end
+	local need = {}
+	if first then
+		for i = 0, SLOT_VARS - 1 do EEex_GameState_SetGlobalInt('SQWAITS' .. i, 0) end
+		local owner = {}
+		for _, sp in ipairs(list) do
+			local s = slotOf(sp)
+			if s and s < placeCount() and not owner[s] then owner[s] = sp setSlot(s, true)
+			else need[#need + 1] = sp end
+		end
+	else
+		for _, sp in ipairs(list) do if not slotOf(sp) then need[#need + 1] = sp end end
+	end
+	local moved = {}
+	for _, sp in ipairs(need) do   -- no place, or one shared after a reload: a free one
+		local n = takeSlot()
+		EEex_Sprite_SetLocalInt(sp, 'SQWAITSLOT', n + 1)
+		local x, y = place(n)
+		jumpTo(sp, x, y)
+		moved[sp.m_id] = true
+	end
+	-- two idle waiting ex-members on top of each other: the one farther from his place goes back to it
+	local gap2 = T.MIN_GAP * T.MIN_GAP
+	for i = 1, #list do
+		local a = list[i]
+		for j = i + 1, #list do
+			local b = list[j]
+			local dx, dy = a.m_pos.x - b.m_pos.x, (a.m_pos.y - b.m_pos.y) * 4 / 3
+			if dx * dx + dy * dy < gap2 and not moved[a.m_id] and not moved[b.m_id] then
+				local function off(sp)
+					local x, y = place(slotOf(sp) or 0)
+					return (sp.m_pos.x - x) ^ 2 + (sp.m_pos.y - y) ^ 2, x, y
+				end
+				local da, ax, ay = off(a)
+				local db, bx, by = off(b)
+				local sp, x, y = b, bx, by
+				if da > db then sp, x, y = a, ax, ay end
+				if sp.m_curAction.m_actionID == 0 then
+					jumpTo(sp, x, y)   -- (JumpToPoint takes the nearest free square when the place is taken)
+					moved[sp.m_id] = true
+				end
+			end
+		end
+	end
+	-- an idle waiting ex-member far from his place (pushed away, walked off): back to it (not during a dialogue: he
+	-- may be the one talking)
+	local far2 = T.FAR_GAP * T.FAR_GAP
+	for _, sp in ipairs(inDialog() and {} or list) do
+		local s = slotOf(sp)
+		if s and not moved[sp.m_id] and sp.m_curAction.m_actionID == 0 then
+			local x, y = place(s)
+			if (sp.m_pos.x - x) ^ 2 + ((sp.m_pos.y - y) * 4 / 3) ^ 2 > far2 then
+				jumpTo(sp, x, y)
+				moved[sp.m_id] = true
+			end
+		end
+	end
+	T.lastRespace = { waiting = #list, seated = #need, moved = 0 }
+	for _ in pairs(moved) do T.lastRespace.moved = T.lastRespace.moved + 1 end
 end
 
 local function tick()
@@ -144,7 +333,20 @@ local function tick()
 			end
 		end
 	end
+	-- a waiting ex-member back in the party (a recruited NPC rejoins through his own dialogue): his place is free
+	for id in pairs(party) do
+		if not (T.last and T.last[id]) then
+			local o = EEex_GameObject_Get(id)
+			local sp = o and o.m_objectType == 49 and EEex_GameObject_CastUserType(o)
+			if sp and EEex_Sprite_GetLocalInt(sp, 'SQWAITCAMP') == 1 then
+				EEex_Sprite_SetLocalInt(sp, 'SQWAITCAMP', 0)
+				freeSlotOf(sp)
+			end
+			if sp then restoreScript(sp) end
+		end
+	end
 	T.last = party
+	pcall(T.respace, party, now)
 	-- While a dialogue runs (the ex-members' own leaving dialogues, another one being asked) the 60 s don't count:
 	-- with two members sent away together (Tweaks Anthology's separate NPC pairs: Jaheira and Khalid), the second one
 	-- waited through both dialogues and was forgotten before his turn (Jarno, G3, 2026-10-27).
@@ -199,5 +401,5 @@ if not T.listenersAdded then
 	EEex_GameState_AddInitializedListener(pushTick)
 	EEex_Menu_AddAfterMainFileReloadedListener(pushTick)
 	-- a reload: the party seen last belongs to the old session
-	EEex_Sprite_AddLoadedListener(function() T.last, T.pending, T.tries, T.asking = nil, {}, {}, nil end)
+	EEex_Sprite_AddLoadedListener(function() T.last, T.pending, T.tries, T.asking, T.campSeen = nil, {}, {}, nil, nil end)
 end

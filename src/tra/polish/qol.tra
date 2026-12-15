@@ -3,7 +3,7 @@
 @1002 = ~Wymaga EEex.~
 @1003 = ~Wykryto pułapkę~
 @1004 = ~Cenne pojemniki: pojemniki z czymś cennym (wysoka wartość/waga, magia, biżuteria, klejnot, zwój) mają stały złoty obrys (wymaga EEex)~
-@1020 = ~Automatyczne rozbrajanie pułapek: poza walką każdy bezczynny złodziej z włączonym wykrywaniem pułapek rozbraja wykryte pułapki, z którymi sobie poradzi (wymaga EEex)~
+@1020 = ~Automatyczne rozbrajanie pułapek: poza walką każdy bezczynny złodziej rozbraja wykryte pułapki, z którymi sobie poradzi (wymaga EEex)~
 @1021 = ~Zajmę się tą pułapką~
 @1030 = ~Posortowane łupy: na ziemi, w pojemnikach i na pasku szybkich łupów najpierw przedmioty fabularne, potem przedmioty bez wagi, a reszta według wartości/wagi (wymaga EEex)~
 @1040 = ~Połowa przestrzeni osobistej: każda istota zajmuje o połowę mniej miejsca, drużyna nie blokuje się już w korytarzach (wymaga EEex)~
@@ -13,7 +13,7 @@
 @1070 = ~Mniejsze rozmiary drużyny: drużyna nie blokuje się już w korytarzach, zasięg walki wręcz bez zmian (wymaga EEex)~
 @1071 = ~1 pole na postać~
 @1072 = ~Brak pola: drużyna przechodzi przez wszystkich, a wszyscy przez nią~
-@1090 = ~Trwałe tryby: pieśń barda, odpędzanie nieumarłych, skradanie się i taniec szamana pozostają aktywne, gdy postać działa; przycisk Wykrywanie pułapek włącza lub wyłącza pasywne wykrywanie pułapek (wymaga EEex)~
+@1090 = ~Trwałe tryby: pieśń barda, odpędzanie nieumarłych, skradanie się i taniec szamana pozostają aktywne, gdy postać działa; Wykrywanie pułapek / iluzji działa jak w grze (wymaga EEex)~
 @1091 = ~Wykrywanie pułapek: włączone~
 @1092 = ~Wykrywanie pułapek: wyłączone~
 @1100 = ~Obóz odpoczynku: pergamin nad przyciskiem Podróż na mapie świata prowadzi do spokojnego obozu (0 godz. w obie strony, odpoczynek bez zasadzek) (wymaga EEex)~

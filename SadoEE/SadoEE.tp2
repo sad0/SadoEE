@@ -2260,18 +2260,15 @@ COPY ~SadoEE/qol/M_SQFOOT.lua~ ~override~
 	REPLACE_TEXTUALLY EXACT_MATCH ~SQ_FOOT_MODE~ ~0~
 
 // Lasting modes: bard song, turn undead, stealth and shaman dance are no longer cancelled by other actions; the
-// Find Traps button toggles #0's passive detection for that thief instead. M_SQMODE.lua patches the engine.
+// Find Traps button keeps the game's mode (traps + Detect Illusions, ended by acting, v1.0.18). M_SQMODE.lua patches
+// the engine.
 BEGIN @1090 DESIGNATED 27
 GROUP @2002
 LABEL ~SADOEE-QOL-LASTING-MODES~
 REQUIRE_PREDICATE MOD_IS_INSTALLED ~EEex.tp2~ (ID_OF_LABEL ~EEex.tp2~ ~B3-EEex-Main~) @1002
 
-OUTER_SET on = RESOLVE_STR_REF (@1091)
-OUTER_SET off = RESOLVE_STR_REF (@1092)
 COPY ~SadoEE/qol/M_SQ0BLD.lua~ ~override~   // engine build address table (v2.7.3 / v2.6.6)
-COPY ~SadoEE/qol/M_SQMODE.lua~ ~override~
-	REPLACE_TEXTUALLY EXACT_MATCH ~SQ_MODE_TRAP_ON_STRREF~ ~%on%~
-	REPLACE_TEXTUALLY EXACT_MATCH ~SQ_MODE_TRAP_OFF_STRREF~ ~%off%~
+COPY ~SadoEE/qol/M_SQMODE.lua~ ~override~   // (@1091 / @1092, "Trap detection: on / off", unused since v1.0.18)
 // the SadoEE options page (M_SQOPT.lua + SQOPT.menu): this feature's switch; SQ_OPT_TXT_<n> = @n (@1540-@1597)
 COPY ~SadoEE/qol/M_SQOPT.lua~ ~override~
 	REPLACE_EVALUATE ~SQ_OPT_TXT_\([0-9]+\)~ BEGIN SPRINT sq_opt_t (AT ~%MATCH1%~) END ~%sq_opt_t%~

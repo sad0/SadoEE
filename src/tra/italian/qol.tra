@@ -3,7 +3,7 @@
 @1002 = ~Richiede EEex.~
 @1003 = ~Trappola individuata~
 @1004 = ~Contenitori preziosi: i contenitori con qualcosa di valore (alto valore/peso, magico, gioiello, gemma, pergamena) hanno un contorno dorato permanente (richiede EEex)~
-@1020 = ~Disinnesco automatico: fuori dal combattimento, ogni ladro inattivo con il rilevamento delle trappole attivo disinnesca le trappole individuate che è in grado di disinnescare (richiede EEex)~
+@1020 = ~Disinnesco automatico: fuori dal combattimento, ogni ladro inattivo disinnesca le trappole individuate che è in grado di disinnescare (richiede EEex)~
 @1021 = ~Ci penso io alla trappola~
 @1030 = ~Bottino ordinato: a terra, nei contenitori e nella barra del bottino, prima gli oggetti di missione, poi gli oggetti senza peso, poi il resto per valore/peso (richiede EEex)~
 @1040 = ~Metà spazio personale: ogni creatura occupa metà dello spazio, il gruppo non si blocca più nei corridoi (richiede EEex)~
@@ -13,7 +13,7 @@
 @1070 = ~Ingombro ridotto del gruppo: il gruppo non si blocca più nei corridoi, la portata in mischia non cambia (richiede EEex)~
 @1071 = ~1 casella per personaggio~
 @1072 = ~Nessuna casella: il gruppo attraversa tutti, e tutti attraversano il gruppo~
-@1090 = ~Modalità persistenti: canzone del bardo, scacciare non morti, furtività e danza dello sciamano restano attive mentre il personaggio agisce; il pulsante Trova trappole attiva o disattiva il rilevamento passivo delle trappole (richiede EEex)~
+@1090 = ~Modalità persistenti: canzone del bardo, scacciare non morti, furtività e danza dello sciamano restano attive mentre il personaggio agisce; Trova trappole / Individuare illusioni resta come nel gioco (richiede EEex)~
 @1091 = ~Rilevamento trappole: attivo~
 @1092 = ~Rilevamento trappole: disattivo~
 @1100 = ~Campo di riposo: una pergamena sopra il pulsante Viaggia della mappa del mondo porta a un accampamento tranquillo (0 h andata e ritorno, riposo senza imboscate) (richiede EEex)~

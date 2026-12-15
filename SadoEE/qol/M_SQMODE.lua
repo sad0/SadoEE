@@ -4,18 +4,25 @@ SadoQoL component #9 - Lasting modes (John 2026-10-23).
 Bard song, turn undead, stealth and shaman dance stay on while the character attacks, casts, uses an item, talks or
 moves: the action-bar button still toggles them, they just stop being cancelled by everything else. The engine keeps
 applying their per-round effects (CGameSprite::CheckModal never looks at the current action). Everyone benefits,
-enemies too (John's choice). The Find Traps button no longer starts the engine mode: it toggles SadoQoL's passive
-trap detection (#0) for that thief, so a thief can stay in stealth and keep detecting traps.
+enemies too (John's choice).
+Find Traps (engine "detect traps" mode) is left as the game has it (v1.0.18, Discord 2026-12-15): the button starts the
+engine mode for everyone, and any action other than walking or waiting ends it, as without SadoEE. The mode is also
+Detect Illusions: every round it dispels illusions (opcode 220, school 5) on the non-allies in sight and destroys
+illusionary creatures, with the DETECTILLUSIONS stat (136) as the chance; the shaman's Detect Illusion button, the
+monk's and kits that give button type 4 all run it. Up to v1.0.17 patch 5 below sent the button to #0's passive
+detection toggle instead, for every character: Detect Illusions was lost (Exhalus). Keeping the cancel for this mode
+only means dispelling illusions costs the thief's actions (twicetested): it is not free and permanent in a fight.
+#0's passive detection does not need the button: party thieves keep spotting traps on their own.
 
 Engine patches (bytes checked first; another build is left untouched, SQMode.status says why):
  1. CGameSprite::SetCurrAction: a new action other than walking/waiting called SetModalState(0) at 0x1403B3AA0.
-    That call is NOPed. Stealth's "already hidden" flag (+0x4E50, lets the re-roll ignore visible enemies) is left
+    That call now goes to a stub that cancels only the detect traps mode (byte +0x3A29 == 2) and keeps the others. Stealth's "already hidden" flag (+0x4E50, lets the re-roll ignore visible enemies) is left
     alone: clearing it on every action made the thief fail every re-roll near enemies and stay visible.
  2. CInfButtonArray / CScreenWorld: 13 calls SetModalState(0) on a button click (attack, spell, item, quick slots,
-    talk, guard, thieving, special abilities, spell hotkey, picking up an item) -> NOPed.
+    talk, guard, thieving, special abilities, spell hotkey, picking up an item) -> the same stub.
  3. CheckModal stealth re-roll failure: no cancel, the thief rolls again 3 rounds later (0x14038DBBA).
  4. Movement-rate modal effect (opcode 363, shaman dance): no cancel when moving (0x1401BA85F je -> jmp).
- 5. Find Traps button handler 0x140264916 -> SQMode_ToggleTraps(sprite) then the handler's normal exit.
+ 5. (up to v1.0.17) Find Traps button handler 0x140264916 -> SQMode_ToggleTraps. Gone: the button is the game's.
  5b. CheckModal's per-round feedback "Singing Bard Song" (0x14038E6AA, song and dance) and "Turning Undead"
     (0x14038D2B4) -> NOPed. In vanilla a bard stops singing as soon as he acts, so it was barely seen; with lasting
     modes it filled the log every round (Garrick, 2026-10-28). The portrait icon and the action bar still show it.
@@ -24,9 +31,6 @@ Patches apply once per game run, at engine start or when this file is first run.
 
 SQMode = SQMode or {}
 local T = SQMode
-
-T.TRAP_ON = tonumber("SQ_MODE_TRAP_ON_STRREF")    -- "Trap detection: on" (SadoQoL.tp2)
-T.TRAP_OFF = tonumber("SQ_MODE_TRAP_OFF_STRREF")  -- "Trap detection: off"
 
 local SET_MODAL = SQ_Addr(0x140374940)
 local CURR_ACTION_CALL = SQ_Addr(0x1403B3AA0)
@@ -39,9 +43,7 @@ local STEALTH_FAIL_BYTES = { 0x48, 0x8D, 0x15, false, false, false, false, 0x44,
 local STEALTH_FAIL_PATCH = { 0x44, 0x89, 0xA6, 0x50, 0x4E, 0x00, 0x00, 0xE9, 0x05, 0x11, 0x00, 0x00 }
 local DANCE_JE = SQ_Addr(0x1401BA85F)
 local DANCE_JE_BYTES = { 0x0F, 0x84, 0xB9, 0x00, 0x00, 0x00 }
-local TRAP_BUTTON = SQ_Addr(0x140264916)
-local TRAP_BUTTON_BYTES = { 0x48, 0x8B, 0x4C, 0x24, 0x48 }   -- mov rcx, qword ptr [rsp+0x48] (the sprite)
-local TRAP_BUTTON_EXIT = SQ_Addr(0x140264AF7)                         -- selected = 100, update buttons, return 1
+local MODAL_OFF, MODAL_DETECTTRAPS = 0x3A29, 2                      -- CGameSprite::m_nModalState (byte)
 local MODAL_FEEDBACK = SQ_Addr(0x140398B70)                           -- CGameSprite feedback (message id in edx)
 local FEEDBACK_CALLS = { SQ_Addr(0x14038E6AA), SQ_Addr(0x14038D2B4) }   -- song / dance (0x39), turn undead (0x36)
 
@@ -67,21 +69,17 @@ local function writeRel(at, opcode, target)
 end
 local function isSetModalCall(at) return byteAt(at) == 0xE8 and relTarget(at) == SET_MODAL end
 
--- Find Traps button: toggles SadoQoL's passive trap detection for this thief (saved as a creature variable).
-function SQMode_ToggleTraps(sprite)
-	if not sprite then return end
-	local off = EEex_Sprite_GetLocalInt(sprite, 'SQTRAPOFF') ~= 1
-	EEex_Sprite_SetLocalInt(sprite, 'SQTRAPOFF', off and 1 or 0)
-	local strref = off and T.TRAP_OFF or T.TRAP_ON
-	-- a message, not a queued DisplayStringHead action: an action would take the thief out of stealth
-	if strref then EEex_Sprite_DisplayTextRef(sprite, strref, { overHead = true }) end
-end
+-- Up to v1.0.17 the Find Traps button toggled #0's passive detection per thief (creature variable SQTRAPOFF, now
+-- ignored everywhere). Kept as a name only: IEX's SadoEE bridge (IEX_NativeHooks.lua, IEX 0.6.x) installs lasting
+-- modes when this function exists, and adds a findTrapsButton listener calling it that answers "handled", which
+-- would skip the game's own handler. That listener is taken out again below (unbridgeTrapButton).
+function SQMode_ToggleTraps() return false end
 
 local function patch()
 	if T.status then return end
-	if SQ_Missing(SET_MODAL, CURR_ACTION_CALL, STEALTH_FAIL, DANCE_JE, TRAP_BUTTON, TRAP_BUTTON_EXIT, MODAL_FEEDBACK) or SQ_MissingIn(UI_CALLS, 13) or SQ_MissingIn(FEEDBACK_CALLS, 2) then T.status = SQ_UNKNOWN_BUILD print('[SadoQoL] lasting modes: ' .. T.status) return end
+	if SQ_Missing(SET_MODAL, CURR_ACTION_CALL, STEALTH_FAIL, DANCE_JE, MODAL_FEEDBACK) or SQ_MissingIn(UI_CALLS, 13) or SQ_MissingIn(FEEDBACK_CALLS, 2) then T.status = SQ_UNKNOWN_BUILD print('[SadoQoL] lasting modes: ' .. T.status) return end
 	local ok = isSetModalCall(CURR_ACTION_CALL) and bytesAre(STEALTH_FAIL, STEALTH_FAIL_BYTES)
-		and bytesAre(DANCE_JE, DANCE_JE_BYTES) and bytesAre(TRAP_BUTTON, TRAP_BUTTON_BYTES)
+		and bytesAre(DANCE_JE, DANCE_JE_BYTES)
 	for _, a in ipairs(UI_CALLS) do ok = ok and isSetModalCall(a) end
 	if not ok then
 		T.status = 'skipped: unexpected engine code'
@@ -89,44 +87,27 @@ local function patch()
 		return
 	end
 
-
-	-- 5. Find Traps button -> Lua, then the handler's own exit
-	local cell = EEex_Malloc(8)
-	local trapStub = EEex_JITNear(EEex_FlattenTable({
-		{[[
-			mov rcx, qword ptr ss:[rsp+0x48]
-			mov rax, ]], cell, [[ #ENDL
-			mov qword ptr ds:[rax], rcx
-			#MAKE_SHADOW_SPACE(40)
-		]]},
-		EEex_GenLuaCall("SQMode_ToggleTraps", {
-			["args"] = {
-				function(rspOffset) return {[[
-					mov rax, #$(1) #ENDL
-					mov rax, qword ptr ds:[rax]
-					mov qword ptr ss:[rsp+#$(2)], rax #ENDL
-				]], {cell, rspOffset}}, "CGameSprite" end,
-			},
-		}),
-		{[[
-			call_error:
-			#DESTROY_SHADOW_SPACE
-			jmp ]], TRAP_BUTTON_EXIT, [[ #ENDL
-		]]},
-	}))
+	-- 1. / 2. SetModalState(0) callers: rcx = the sprite, edx = 0, r8d = update the buttons. Only the detect traps
+	-- mode goes on to SetModalState (a tail jump, same arguments); every other mode stays on.
+	local cancelStub = EEex_JITNear({[[
+		cmp byte ptr ds:[rcx+0x3A29], 2
+		jne sq_keep
+		jmp ]], SET_MODAL, [[ #ENDL
+		sq_keep:
+		ret
+	]]})
 
 	EEex_DisableCodeProtection()
-	writeBytes(CURR_ACTION_CALL, { 0x0F, 0x1F, 0x44, 0x00, 0x00 })   -- 1. a new action keeps the modal
-	for _, a in ipairs(UI_CALLS) do writeBytes(a, { 0x0F, 0x1F, 0x44, 0x00, 0x00 }) end
+	writeRel(CURR_ACTION_CALL, 0xE8, cancelStub)   -- 1. a new action keeps the modal (detect traps excepted)
+	for _, a in ipairs(UI_CALLS) do writeRel(a, 0xE8, cancelStub) end
 	writeBytes(STEALTH_FAIL, STEALTH_FAIL_PATCH)
 	writeBytes(DANCE_JE, { 0x90, 0xE9 })
-	if SQTrap then writeRel(TRAP_BUTTON, 0xE9, trapStub) end   -- only with the passive trap detection (#0)
 	-- 5b. no per-round "Singing Bard Song" / "Turning Undead" (checked on their own: the rest does not depend on it)
 	for _, a in ipairs(FEEDBACK_CALLS) do
 		if byteAt(a) == 0xE8 and relTarget(a) == MODAL_FEEDBACK then writeBytes(a, { 0x0F, 0x1F, 0x44, 0x00, 0x00 }) end
 	end
 	EEex_EnableCodeProtection()
-	T.status = SQTrap and 'patched' or 'patched (no #0: Find Traps button unchanged)'
+	T.status = 'patched'
 end
 
 --[[
@@ -222,27 +203,25 @@ local function run()
 	if not ok then T.stealthStatus = 'error: ' .. tostring(err) print('[SadoQoL] lasting modes, stealth: ' .. T.stealthStatus) end
 end
 
--- Orange frame on the Find Traps button while the selected thief's trap detection is on. CInfButtonArray::
--- UpdateButtons sets each button's "selected modal" dword (button + 0x28C, buttons 0x2A0 bytes apart) from the
--- engine modal; this runs right after it (EEex buttons-updated listener; the button handler calls UpdateButtons).
-local BUTTON_FIND_TRAPS, BUTTON_SIZE, BUTTON_SELECTED = 4, 0x2A0, 0x28C
-local CLASS_SHAMAN = 21
-local function frameTrapButton()
-	if not SQTrap or not T.status or T.status:sub(1, 7) ~= 'patched' then return end
-	local sprite = EEex_Sprite_GetSelected()
-	-- members with a Find Traps skill (any class, as M_SQTRAP.lua); the shaman reuses button type 4 for his dance
-	if not sprite or sprite.m_typeAI.m_Class == CLASS_SHAMAN or (EEex_Sprite_GetStat(sprite, 28) or 0) <= 0
-			or EEex_Sprite_GetLocalInt(sprite, 'SQTRAPOFF') == 1 then return end
-	local bar = EEex_Actionbar_GetArray()
-	local base = EEex_UDToPtr(bar)
-	for i = 0, 11 do
-		if bar.m_buttonTypes:get(i) == BUTTON_FIND_TRAPS then
-			EEex_WriteU32(base + i * BUTTON_SIZE + BUTTON_SELECTED, 1)
+-- IEX: take out the findTrapsButton listener its SadoEE bridge added (see SQMode_ToggleTraps): the button runs the
+-- game's own handler again. Only listeners defined in IEX_NativeHooks.lua are removed (another mod's stay). Run on
+-- every action bar update (cheap once the list is empty): the bridge runs at GameStateInitialized, in IEX's order.
+local function unbridgeTrapButton()
+	local H = rawget(_G, 'IEX_NativeHooks')
+	local list = type(H) == 'table' and type(H.listeners) == 'table' and H.listeners.findTrapsButton
+	if type(list) ~= 'table' or #list == 0 or type(IEX_NativeHook_RemoveListener) ~= 'function' then return end
+	for i = #list, 1, -1 do
+		local info = debug and debug.getinfo and debug.getinfo(list[i], 'S')
+		if info and tostring(info.source):find('IEX_NativeHooks', 1, true) then
+			IEX_NativeHook_RemoveListener('findTrapsButton', list[i])
+			T.unbridged = (T.unbridged or 0) + 1
+			print('[SadoQoL] lasting modes: IEX Find Traps button listener removed (the game handles the button)')
 		end
 	end
 end
--- registered once; a reload of this file swaps the function it calls (hot reload while testing)
-local function onButtonsUpdated() pcall(frameTrapButton) end
+-- registered once; a reload of this file swaps the function it calls (hot reload while testing). The v1.0.17 orange
+-- frame listener (T.frameListener) is replaced by this one.
+local function onButtonsUpdated() pcall(unbridgeTrapButton) end
 local list = EEex_Actionbar_Private_ButtonsUpdatedListeners
 local replaced = false
 for i, f in ipairs(list or {}) do
@@ -251,8 +230,9 @@ end
 if not replaced then EEex_Actionbar_AddButtonsUpdatedListener(onButtonsUpdated) end
 T.frameListener = onButtonsUpdated
 
--- M_SQMODE.lua loads before M_SQTRAP.lua (alphabetical): patch once every M_ file has run
-if SQTrap then run()
+-- patched once the game state is initialized, as before (v1.0.17 also waited there for M_SQTRAP.lua, which patch 5
+-- needed; a hot reload of this file after that patches nothing twice: T.status is set)
+if T.status then run()
 elseif not T.listenerAdded then
 	T.listenerAdded = true
 	EEex_GameState_AddInitializedListener(run)
@@ -262,7 +242,6 @@ end
 -- while the mode is already on, and the action prints its feedback line ("Singing Bard Song") every time. Such an
 -- action is dropped when the sprite is already in that modal state (byte +0x3A29: 1 song, 4 turn undead, 5 dance).
 local A_BATTLESONG, A_TURN = 296, 33
-local MODAL_OFF = 0x3A29
 T.SPAM = T.SPAM ~= false -- the filter on (SadoEE options panel: SQMode.SPAM)
 function SQMode_OnStartedAction(sp, a)
 	if not T.SPAM then return end
@@ -271,7 +250,25 @@ function SQMode_OnStartedAction(sp, a)
 	local m = EEex_ReadU8(EEex_UDToPtr(sp) + MODAL_OFF)
 	if (id == A_BATTLESONG and (m == 1 or m == 5)) or (id == A_TURN and m == 4) then a.m_actionID = 0 end
 end
+-- Under IEX its own lastingModes hook keeps every mode (it does not run the stub above): the detect traps mode is
+-- ended here when an action other than walking / waiting starts, the engine's SetCurrAction list (ee-decomp
+-- CGameSprite11.cpp) plus FindTraps() itself.
+local KEEPS_MODAL = { [0] = true, [13] = true, [18] = true, [22] = true, [23] = true, [63] = true, [83] = true,
+	[84] = true, [89] = true, [90] = true, [93] = true, [99] = true, [215] = true }
+function SQMode_DetectTrapsAction(sp, a)
+	if not (IEX_Features and IEX_Features.sadoModes) or KEEPS_MODAL[a.m_actionID] then return end
+	if sp.m_nModalState ~= MODAL_DETECTTRAPS then return end
+	sp.m_nModalState = 0
+	T.iexCancels = (T.iexCancels or 0) + 1
+	-- the button's frame follows at the next action bar update (the leader's bar is rebuilt on every selection)
+	if EEex_Actionbar_GetArray and EEex_UDEqual(sp, EEex_Sprite_GetSelected() or sp) then
+		pcall(function() EEex_Actionbar_GetArray():UpdateButtons() end)
+	end
+end
 if not T.spamListener then
 	T.spamListener = true
-	EEex_Action_AddSpriteStartedActionListener(function(sp, a) pcall(SQMode_OnStartedAction, sp, a) end)
+	EEex_Action_AddSpriteStartedActionListener(function(sp, a)
+		pcall(SQMode_OnStartedAction, sp, a)
+		pcall(SQMode_DetectTrapsAction, sp, a)
+	end)
 end

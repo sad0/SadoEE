@@ -3,7 +3,7 @@
 @1002 = ~Nécessite EEex.~
 @1003 = ~Piège repéré~
 @1004 = ~Contenants précieux : les contenants qui renferment un objet de valeur (valeur/poids élevé, magique, bijou, gemme, parchemin) ont un contour doré permanent (nécessite EEex)~
-@1020 = ~Désamorçage automatique : hors combat, chaque voleur inactif dont la détection est active désamorce les pièges repérés qu'il peut désamorcer ; un clic sur un contenant piégé ou verrouillé envoie le meilleur désamorceur, crocheteur ou forceur (nécessite EEex)~
+@1020 = ~Désamorçage automatique : hors combat, chaque voleur inactif désamorce les pièges repérés qu'il peut désamorcer ; un clic sur un contenant piégé ou verrouillé envoie le meilleur désamorceur, crocheteur ou forceur (nécessite EEex)~
 @1021 = ~Je m'occupe du piège~
 @1022 = ~Je crochète la serrure~
 @1023 = ~Je force la serrure~
@@ -17,7 +17,7 @@
 @1070 = ~Empreinte réduite du groupe : le groupe ne se bloque plus dans les couloirs, la portée de mêlée ne change pas (nécessite EEex)~
 @1071 = ~1 case par personnage~
 @1072 = ~Aucune case : le groupe traverse tout le monde, et tout le monde le traverse~
-@1090 = ~Modes durables : chant du barde, renvoi des morts-vivants, furtivité et danse du chaman restent actifs pendant que le personnage agit ; le bouton Détection des pièges active ou coupe la détection passive (nécessite EEex)~
+@1090 = ~Modes durables : chant du barde, renvoi des morts-vivants, furtivité et danse du chaman restent actifs pendant que le personnage agit (Détection des pièges / des illusions garde le comportement du jeu) (nécessite EEex)~
 @1091 = ~Détection des pièges : activée~
 @1092 = ~Détection des pièges : désactivée~
 @1100 = ~Camp de repos : un parchemin au-dessus du bouton Voyager de la carte du monde mène à un campement paisible (0 h aller-retour, repos sans embuscade) (nécessite EEex)~

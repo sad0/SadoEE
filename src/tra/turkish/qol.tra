@@ -3,7 +3,7 @@
 @1002 = ~EEex gerekir.~
 @1003 = ~Tuzak bulundu~
 @1004 = ~Değerli kaplar: değerli bir şey içeren kaplar (yüksek değer/ağırlık, büyülü, mücevher, değerli taş, parşömen) kalıcı altın renkli bir dış hat kazanır (EEex gerekir)~
-@1020 = ~Otomatik tuzak etkisizleştirme: savaş dışında, tuzak tespiti açık olan her boştaki hırsız, tespit edilen tuzaklardan gücünün yettiklerini etkisiz hâle getirir (EEex gerekir)~
+@1020 = ~Otomatik tuzak etkisizleştirme: savaş dışında, her boştaki hırsız, tespit edilen tuzaklardan gücünün yettiklerini etkisiz hâle getirir (EEex gerekir)~
 @1021 = ~Tuzağı ben hallederim~
 @1030 = ~Sıralı ganimet: yerde, kaplarda ve ganimet çubuğunda önce görev eşyaları, sonra ağırlıksız eşyalar, sonra geri kalanı değer/ağırlığa göre (EEex gerekir)~
 @1040 = ~Yarı kişisel alan: her yaratık yarısı kadar yer kaplar, grup artık koridorlarda sıkışmaz (EEex gerekir)~
@@ -13,7 +13,7 @@
 @1070 = ~Küçük grup ayak izi: grup artık koridorlarda sıkışmaz, yakın dövüş menzili değişmez (EEex gerekir)~
 @1071 = ~Karakter başına 1 kare~
 @1072 = ~Kare yok: grup herkesin içinden geçer, herkes de grubun içinden geçer~
-@1090 = ~Kalıcı modlar: Ozan Şarkısı, Ölümsüzleri Kov, gizlilik ve şaman dansı karakter hareket ederken açık kalır; Tuzak Bul düğmesi pasif tuzak tespitini açar veya kapatır (EEex gerekir)~
+@1090 = ~Kalıcı modlar: Ozan Şarkısı, Ölümsüzleri Kov, gizlilik ve şaman dansı karakter hareket ederken açık kalır; Tuzak Bul / illüzyon tespiti oyundaki gibi çalışır (EEex gerekir)~
 @1091 = ~Tuzak tespiti: açık~
 @1092 = ~Tuzak tespiti: kapalı~
 @1100 = ~Dinlenme kampı: dünya haritasındaki Seyahat düğmesinin üstündeki bir parşömen sakin bir kampa götürür (gidiş-dönüş 0 saat, pusuya düşmeden dinlenme) (EEex gerekir)~

@@ -3,7 +3,7 @@
 @1002 = ~Requiere EEex.~
 @1003 = ~Trampa descubierta~
 @1004 = ~Contenedores valiosos: los contenedores con algo valioso (mucho valor/peso, mágico, joya, gema, pergamino) tienen un contorno dorado permanente (requiere EEex)~
-@1020 = ~Desactivación automática de trampas: fuera de combate, cada ladrón inactivo con la detección de trampas activa desactiva las trampas descubiertas que pueda (requiere EEex)~
+@1020 = ~Desactivación automática de trampas: fuera de combate, cada ladrón inactivo desactiva las trampas descubiertas que pueda (requiere EEex)~
 @1021 = ~Yo me encargo de la trampa~
 @1022 = ~Yo abro la cerradura~
 @1023 = ~Yo la fuerzo~
@@ -17,7 +17,7 @@
 @1070 = ~Huella reducida del grupo: el grupo ya no se atasca en los pasillos, el alcance cuerpo a cuerpo no cambia (requiere EEex)~
 @1071 = ~1 casilla por personaje~
 @1072 = ~Sin casilla: el grupo atraviesa a todo el mundo, y todo el mundo lo atraviesa~
-@1090 = ~Modos duraderos: canción de bardo, expulsar muertos vivientes, sigilo y danza del chamán siguen activos mientras el personaje actúa; el botón Buscar trampas activa o desactiva la detección pasiva de trampas (requiere EEex)~
+@1090 = ~Modos duraderos: canción de bardo, expulsar muertos vivientes, sigilo y danza del chamán siguen activos mientras el personaje actúa; Buscar trampas / Detectar ilusiones funciona como en el juego (requiere EEex)~
 @1091 = ~Detección de trampas: activada~
 @1092 = ~Detección de trampas: desactivada~
 @1100 = ~Campamento de descanso: un pergamino sobre el botón Viajar del mapa del mundo lleva a un campamento tranquilo (0 h de ida y vuelta, descanso sin emboscadas) (requiere EEex)~

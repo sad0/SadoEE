@@ -629,7 +629,8 @@ None. No scan.
 After a member leaves the party ("Modify party" screen), if he is still alive, idle and within 600 px of the leader,
 he asks (dialogue `SQKICK`) whether to wait at the camp. Yes: `MoveGlobal` to `SQCAMP`, standing on a ring around the
 fire. A recruited NPC rejoins with his own dialogue; a player-created character keeps `SQKICK`, whose second state
-brings him back.
+brings him back. Since v1.0.18 each waiting ex-member has his own walkable place, also after a save / reload, and
+the camp spreads out any who stand on top of each other when it comes on screen.
 
 ##### Files added to override
 | Resource | What it is |
@@ -646,7 +647,25 @@ None. No scan.
   alive (`m_generalState & 0xFC0 == 0`) is pending for 60 s; dialogue `''`, `NONE` or SoD's `MULTIG` marks him as
   player-created. When no dialogue runs and he is idle (action 0) 800 ms later, near the leader in the same area:
   `StartDialogOverride("SQKICK",Player1)` on him. A question that never opened is dropped after 10 s.
-- Places: rings of radius 120 / 190 / 260 px (8, 16, 24 spots, y scaled 0.75) around `T.FIRE` (`SQCampSite.FIRE`), at least 60 px from the camp people (`T.KEEP_CLEAR`); slot counter modulo 48.
+- Places (v1.0.18): `T.SPOTS`, 120 walkable spots round the fire, written into `M_SQWAIT.lua` between `-- SPOTS BEGIN`
+  / `-- SPOTS END` by `SadoQoL/tools/wait_spots.py` from the camp's search map `SQCAMPSR.BMP` (cells within 2 all
+  walkable, reachable from the fire, 60 px apart, away from the fire, the residents, the necromancer's dummies and
+  the exit). Rerun it after changing the camp map. If `SQCampSite.FIRE` differs from `T.SPOTS_FIRE`, the old rings
+  (radius 120 to 470 px, y scaled 0.75, 60 px from `T.KEEP_CLEAR`) are used instead.
+- Place taken: the first free one in the bitmaps `SQWAITS0..3` (globals, 30 bits each); the creature keeps it in
+  `SQWAITSLOT` (place + 1). Freed when he rejoins (`SQWait_Join`, or seen back in the party). All 120 taken: places
+  are shared from the first one again.
+- Respace pass, area `SQCAMP` on screen, every 2 s (`T.RESPACE_MS`): the first pass rebuilds `SQWAITS0..3` from the
+  waiting ex-members really present (fixes old saves and stale bits); any one without a place or sharing one gets a
+  free place (`ClearActions` + `JumpToPoint`); two idle ones closer than 34 px (`T.MIN_GAP`, vertical 4/3): the one
+  farther from his place jumps back to it; an idle one more than 64 px (`T.FAR_GAP`) from his place jumps back to it
+  (not while a dialogue is up). Old saves (v1.0.17 waiting ex-members, no `SQWAITSLOT`) are seated by it.
+- Party AI script (v1.0.18): a player-created ex-member keeps DPLAYER2 / DPLAYER3 in his default slot, whose
+  `!InParty(Myself)` block makes him walk to Player1 to talk; at the camp every waiting one walked to the arriving
+  party and they piled up there. While he waits it is set aside (`ChangeAIScript("",DEFAULT)`, name kept in
+  `SQWAITDEF`) and given back when he rejoins (`SQWait_Join`, or seen back in the party). The respace pass does the
+  same for ex-members already waiting in old saves (and stops a walk to Player1 already started).
+- `SQWait_ToCamp` also drops the ex-member from the pending list (never asked again when the party reaches him).
 - Player-created characters: `SetDialog("SQKICK")`, old dialogue kept in a local; on rejoin `SetDialog(<old or
   NONE>)` + `JoinParty()`.
 - Listeners: main file loaded (loads `SQWAIT.menu`), sprite loaded / game state initialised / after reload (push the
@@ -654,9 +673,11 @@ None. No scan.
 
 ##### Data stored in saves
 - Creature locals: `SQWAITCAMP` (1 while waiting at the camp, 0 after rejoining), `SQWAITDLG` (old dialogue,
-  player-created characters only). The waiting creatures themselves are in the `SQCAMP` area.
+  player-created characters only), `SQWAITSLOT` (place + 1, v1.0.18), `SQWAITDEF` (party AI script set aside while
+  waiting, v1.0.18). Globals `SQWAITS0`..`SQWAITS3` (places
+  taken, v1.0.18). The waiting creatures themselves are in the `SQCAMP` area.
 - Uninstall: waiting ex-members stay in the saved camp area; a player-created one keeps dialogue `SQKICK`, which no
-  longer exists.
+  longer exists, and may have no party AI script once back (pick one in the record screen, Customize > Script).
 
 ##### Install-time options / predicates
 - Requires #10 (`@2011`). Big-party aware (`PSXP7_LastPortrait`). `SQWait.ENABLED` can be set false from the
@@ -1348,8 +1369,9 @@ None. The only change to `dialog.tlk` is the "Trap found" string appended throug
 - No subcomponents.
 - #22 relies on the detection made here (or by the game's own Find Traps) and on the `SQND_*` variables. Without #20,
   #22 falls back to the region's original `0x8` flag.
-- #27 (Lasting modes) only redirects the Find Traps button if the `SQTrap` table exists (#20 installed). The button
-  then toggles `SQTRAPOFF` for that thief instead of starting the mode.
+- #27 (Lasting modes) leaves the Find Traps button to the game since v1.0.18 (up to v1.0.17 it toggled `SQTRAPOFF`
+  for that thief instead of starting the mode, which also took Detect Illusions away). `SQTRAPOFF` left in old saves
+  is ignored: every party member with a Find Traps skill above 0 detects passively.
 - No conflict with BGBot is documented: this component only reads and sets `m_trapDetected`.
 
 ---
@@ -1553,14 +1575,13 @@ There are no memory patches. Everything is Lua, run from the tick menu and from 
 Errors are kept in `SQAuto.lastError`.
 
 ##### Data stored in saves
-None written by this component. It reads the `SQND_*` area variables (from #20) and the sprite local `SQTRAPOFF`
-(from #27). Disarmed traps, picked locks and bashed locks are normal engine results and are saved as usual. Uninstall
+None written by this component. It reads the `SQND_*` area variables (from #20). (Up to v1.0.17 it also skipped thieves
+whose `SQTRAPOFF` local, set by #27's Find Traps button, was 1; ignored since v1.0.18.) Disarmed traps, picked locks and bashed locks are normal engine results and are saved as usual. Uninstall
 leaves nothing of its own behind.
 
 ##### Install-time options / interactions
 - No subcomponents and no `REQUIRE_PREDICATE` on #20. Without #20, it only acts on traps found by the game's Find
   Traps mode, and treats regions without flag `0x8` as undisarmable.
-- With #27, the Find Traps button toggles `SQTRAPOFF`, which also excludes that thief from auto-disarm.
 - With BGBot: the `BGBot.cmb.busy` flag, plus the `SQAuto_Request` / `SQAuto_Status` API.
 - The >6-party component: portraits up to `PSXP7_LastPortrait()`.
 
@@ -1812,7 +1833,12 @@ Common points for #27, #28, #30 and #31:
 **What it does.**
 - Bard song, turn undead, stealth and shaman dance stay on while the character attacks, casts, uses an item, talks or moves. The action-bar button still toggles them; other actions no longer cancel them.
 - This applies to every creature, enemies included (John's choice in the header).
-- If #20 is installed, the Find Traps button no longer starts the engine's detect-traps mode. It toggles #20's passive detection for that thief instead.
+- The Find Traps button keeps the game's behaviour (v1.0.18): it starts the engine's detect-traps mode, which also detects illusions (see below), and any action other than walking or waiting ends that mode, as in the unmodded game. Only this mode keeps the cancel: dispelling illusions costs the character's actions, it does not run for free through a fight. #20's passive detection works without the button.
+- Up to v1.0.17 the button toggled #20's passive detection per thief (`SQTRAPOFF`) for every character: shamans, monks and mod kits whose type-4 button is Detect Illusions lost it, and thieves could no longer dispel illusions (Discord, 2026-12-15).
+
+**Detect traps = detect illusions (engine, ee-decomp `CGameSprite::CheckModal`, `CInfButtonArray::OnLButtonPressed`).**
+- Button type 4 is on the class bars of thieves (and thief multiclasses), monks and shamans (`BAR_*` tables); mods can put it on other bars (opcode 279). It does not depend on any stat.
+- The handler toggles modal state 2 (`MODAL_DETECTTRAPS`). Once per 100 AI ticks, `CheckModal` then finds traps whose detection difficulty is at most the TRAPS stat (28), and sends every non-allied creature in sight an opcode 220 (dispel school 5 illusion, up to level 9) and an opcode 177 `destself` on gender 7 (illusionary creatures), both with DETECTILLUSIONS (136) as the chance. A character with TRAPS 0 and DETECTILLUSIONS above 0 (shaman) only detects illusions; a pure thief with DETECTILLUSIONS 0 only finds traps.
 - Stealth is broken only by hostile acts (see patches 6-8).
 
 **Files added to override.**
@@ -1820,13 +1846,12 @@ Common points for #27, #28, #30 and #31:
 - `M_SQMODE.lua`
 
 **Existing game files modified.**
-- None.
-- `dialog.tlk` gets two strings through `RESOLVE_STR_REF`: @1091 "Trap detection: on" and @1092 "Trap detection: off". Their strrefs are written into `M_SQMODE.lua` in place of `SQ_MODE_TRAP_ON_STRREF` / `SQ_MODE_TRAP_OFF_STRREF`.
+- None. (Up to v1.0.17, @1091 "Trap detection: on" / @1092 "Trap detection: off" went into `dialog.tlk` for the button's overhead text; unused since v1.0.18, the strings stay in the .tra.)
 
 **Engine / runtime changes.** All addresses are v2.7.3; v2.6.6 goes through `SQ_Addr`. `SQMode.status` and `SQMode.stealthStatus` report the outcome.
 
-1. **`CGameSprite::SetCurrAction`.** The `call SetModalState(0)` at `0x1403B3AA0`, made on any new action other than walking or waiting, is NOPed (`0F 1F 44 00 00`). The stealth "already hidden" flag at sprite `+0x4E50` is not touched here.
-2. **13 UI calls to `SetModalState(0)`.** They run on button clicks: attack, spell, item, quick slots, talk, guard, thieving, special abilities, spell hotkey and picking up an item. All are NOPed. Addresses:
+1. **`CGameSprite::SetCurrAction`.** The `call SetModalState(0)` at `0x1403B3AA0`, made on any new action other than walking or waiting, now calls a JIT stub: `cmp byte [rcx+0x3A29], 2 ; jne keep ; jmp SetModalState ; keep: ret`. Only the detect-traps mode (2) is still ended; every other mode stays. (Up to v1.0.17 the call was NOPed.) The stealth "already hidden" flag at sprite `+0x4E50` is not touched here.
+2. **13 UI calls to `SetModalState(0)`.** They run on button clicks: attack, spell, item, quick slots, talk, guard, thieving, special abilities, spell hotkey and picking up an item. All call the same stub. Addresses:
    - `0x140264113`, `0x140264186`, `0x1402641DF`, `0x140264219`, `0x140264292`, `0x140264373`, `0x1402644C8`
    - `0x140264657`, `0x140264757`, `0x14026480B`, `0x140265371`
    - `0x1402F4CDD`, `0x1402F3460`
@@ -1837,10 +1862,7 @@ Common points for #27, #28, #30 and #31:
    - Replaced by `mov [rsi+0x4E50], r12d` followed by `jmp` to the end of CheckModal (`0x14038ECCB`).
    - Result: a failed roll no longer cancels stealth. The thief rolls again 3 rounds later.
 4. **Movement-rate modal effect (opcode 363, shaman dance).** The `je` at `0x1401BA85F` (`0F 84 B9 00 00 00`) becomes `90 E9` (jmp). Moving no longer cancels the dance.
-5. **Find Traps button handler** (`0x140264916`).
-   - Expected bytes: `48 8B 4C 24 48` (`mov rcx,[rsp+0x48]`, the sprite).
-   - Replaced by a jmp to a JIT stub. The stub calls Lua `SQMode_ToggleTraps(sprite)`, then jumps to the handler's normal exit at `0x140264AF7`.
-   - This patch is written only when `SQTrap` exists (#20 installed). Otherwise the status is `'patched (no #0: Find Traps button unchanged)'`.
+5. **Find Traps button handler** (`0x140264916`): no patch since v1.0.18. (Up to v1.0.17: a jmp to a stub calling Lua `SQMode_ToggleTraps(sprite)`, then the handler's exit at `0x140264AF7`, when #20 was installed.)
 6. **`CGameSprite::ForceVisible` entry** (`0x14039C510`, prologue `40 53 48 83 EC 70`).
    - Replaced by a jmp (plus one NOP) to a stub.
    - The stub clears `+0x4E50` when the modal byte `+0x3A29` is 3 (stealth), so re-hiding after a reveal is a real roll.
@@ -1855,29 +1877,25 @@ Common points for #27, #28, #30 and #31:
    - A null target still reveals. Attacks (Swing) and point or area casts are unchanged: they still reveal.
 
 **When the patches run.**
-- `M_SQMODE.lua` loads before `M_SQTRAP.lua`.
-- If `SQTrap` already exists, the patches run immediately.
-- Otherwise they run from `EEex_GameState_AddInitializedListener`.
+- From `EEex_GameState_AddInitializedListener`, once per game run (a hot reload of the file patches nothing twice).
+
+**IEX (Linux, and Windows under IEX).** IEX's SadoEE bridge (`IEX_NativeHooks.lua`, IEX 0.6.x) installs its own `lastingModes` hook when `SQMode_ToggleTraps` exists, and adds a `findTrapsButton` listener that calls it and answers "handled". Since v1.0.18:
+- `SQMode_ToggleTraps` is kept, as a function that does nothing, so the bridge still installs lasting modes;
+- the bridge's `findTrapsButton` listener (a function defined in `IEX_NativeHooks.lua`, found with `debug.getinfo`) is removed with `IEX_NativeHook_RemoveListener` on the next action bar update: the game's handler runs (`SQMode.unbridged` counts it);
+- IEX's `lastingModes` hook keeps every mode, so `SQMode_DetectTrapsAction` (started-action listener, only when `IEX_Features.sadoModes`) sets `m_nModalState` to 0 when a sprite in mode 2 starts an action outside the engine's walking / waiting list (`SQMode.iexCancels` counts it).
 
 **EEex listeners.**
-- `EEex_Actionbar_AddButtonsUpdatedListener`: draws the orange "selected" frame on the Find Traps button, but only when all of these hold:
-  - the selected creature is a thief (classes 4, 9, 10, 13, 15);
-  - its `SQTRAPOFF` is not 1;
-  - the main patch succeeded.
-  
-  It writes 1 at `button + 0x28C` for each action-bar button of type 4 (buttons are `0x2A0` bytes apart). The listener is registered once; reloading the file swaps the function it calls.
-- `EEex_Action_AddSpriteStartedActionListener`: drops `BattleSong()` (action 296) when the modal byte `+0x3A29` is already 1 (song) or 5 (dance), and `Turn()` (action 33) when it is already 4. This stops AI scripts from printing the feedback line over and over.
+- `EEex_Actionbar_AddButtonsUpdatedListener`: the IEX unbridge above (cheap once done). Up to v1.0.17 it drew the orange "selected" frame on the Find Traps button for thieves with passive detection on; the engine's own frame (selected while the leader is in mode 2) is back.
+- `EEex_Action_AddSpriteStartedActionListener`: drops `BattleSong()` (action 296) when the modal byte `+0x3A29` is already 1 (song) or 5 (dance), and `Turn()` (action 33) when it is already 4. This stops AI scripts from printing the feedback line over and over. Under IEX it also ends the detect-traps mode (above).
 
 **Data stored in saves.**
-- Creature local `SQTRAPOFF` (1 = passive detection off for that thief), set by `SQMode_ToggleTraps`.
-- Modal states are the engine's own creature data.
-- After uninstall the `SQTRAPOFF` locals stay in saves, unused. The engine patches vanish because nothing is written to disk.
+- Nothing new. Modal states are the engine's own creature data.
+- `SQTRAPOFF` creature locals written by v1.0.17 and older stay in saves, unused. The engine patches vanish because nothing is written to disk.
 
 **Options, interactions, limits.**
 - There are no install-time options.
-- Without #20, modes still last and stealth still changes, but the Find Traps button keeps its vanilla behaviour.
-- #29's "Trap aura" action calls `SQMode_ToggleTraps`, so it needs #27.
-- Overhead text uses `EEex_Sprite_DisplayTextRef`, not a queued action, so it does not break stealth.
+- With or without #20, the Find Traps button keeps its vanilla behaviour.
+- Detect traps and stealth are one modal state, as in the game: starting one ends the other.
 
 ---
 

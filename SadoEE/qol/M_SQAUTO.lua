@@ -1,8 +1,8 @@
 --[[
 SadoQoL component #2 - Automatic trap disarming (John 2026-10-18).
 
-Out of combat, every idle thief of the party whose trap detection is on (component #0; not turned off with the
-Find Traps button, #9) goes and disarms the nearest detected trap she can disarm (John 2026-10-23: all of them, not
+Out of combat, every idle thief of the party (a Find Traps skill above 0; up to v1.0.17 the Find Traps button of #9
+could leave one out) goes and disarms the nearest detected trap she can disarm (John 2026-10-23: all of them, not
 only the best one); two thieves never take the same trap:
   - only traps already detected (by component #0 or the game's own Find Traps), armed, within her sight;
   - only if her Find Traps skill >= the trap's disarm difficulty, and never the scripted undisarmable ones
@@ -53,13 +53,12 @@ local function lastPortrait()
 	return PSXP7_LastPortrait and PSXP7_LastPortrait() or 5
 end
 
--- living thieves of the area with a Find Traps skill and their detection on: { { sp, skill }, ... }
+-- living thieves of the area with a Find Traps skill: { { sp, skill }, ... }
 local function thieves(area)
 	local out = {}
 	for p = 0, lastPortrait() do
 		local sp = EEex_Sprite_GetInPortrait(p)
-		if sp and EEex_UDEqual(sp.m_pArea, area) and alive(sp)
-				and EEex_Sprite_GetLocalInt(sp, 'SQTRAPOFF') ~= 1 then
+		if sp and EEex_UDEqual(sp.m_pArea, area) and alive(sp) then   -- (SQTRAPOFF ignored since v1.0.18, see M_SQTRAP)
 			local s = EEex_Sprite_GetStat(sp, 28) or 0
 			if s > 0 then out[#out + 1] = { sp, s } end
 		end
