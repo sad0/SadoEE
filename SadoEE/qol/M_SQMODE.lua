@@ -265,10 +265,52 @@ function SQMode_DetectTrapsAction(sp, a)
 		pcall(function() EEex_Actionbar_GetArray():UpdateButtons() end)
 	end
 end
+-- A mode that ends itself (issue #36, TobiBerserk 2026-12-15, Bardic Wonders "Bard Song Mechanics Tweak"): the song
+-- spell the engine fires every round (CheckModal: the kit's song resource, else BARDSONG.SPL) holds an opcode 146 with
+-- parameter 2 = 0, which inserts a ForceSpell action on the singer itself (ee-decomp opcodes_e01.cpp). In the game
+-- that action ends the song (SetCurrAction -> SetModalState(0)): the song is a one-shot buff, and the same spell
+-- disables the Bard Song button (opcode 144) for a cooldown. With lasting modes the song never ended: the spell was
+-- fired again every round ("Singing Bard Song" spam) and the disabled button could not stop it. A player's click or a
+-- party script's Spell() is never such an action, so ending the mode on a forced cast at oneself gives back the
+-- game's own behaviour for mods that end their song this way, and keeps lasting modes for everything else. Song and
+-- shaman dance only (byte 1 / 5): they are the modes that fire a spell of their own each round (the kit's song
+-- resource serves both). Turn undead and stealth fire none, so their mode cannot end itself this way; stealth keeps
+-- SadoEE's own rule (a potion or a buff on oneself does not end hiding).
+local SELF_ENDING = { [1] = true, [5] = true }
+local A_FORCESPELL, A_REALLYFORCESPELL = 113, 181
+local function modalOf(sp)
+	local ok, m = pcall(function() return sp.m_nModalState end)
+	if ok and type(m) == 'number' then return m end
+	if T.status == 'patched' then return EEex_ReadU8(EEex_UDToPtr(sp) + MODAL_OFF) % 256 end
+	return nil
+end
+local function endModal(sp)
+	local ok = pcall(function() sp.m_nModalState = 0 end)
+	if not ok or modalOf(sp) ~= 0 then
+		if T.status ~= 'patched' then return false end
+		EEex_WriteU8(EEex_UDToPtr(sp) + MODAL_OFF, 0)
+	end
+	if EEex_Actionbar_GetArray and EEex_UDEqual(sp, EEex_Sprite_GetSelected() or sp) then
+		pcall(function() EEex_Actionbar_GetArray():UpdateButtons() end)
+	end
+	return true
+end
+T.SELF_END = T.SELF_END ~= false
+function SQMode_SelfEndAction(sp, a)
+	if not T.SELF_END then return end
+	if not (T.status == 'patched' or (IEX_Features and IEX_Features.sadoModes)) then return end   -- modes are the game's
+	local id = a.m_actionID
+	if id ~= A_FORCESPELL and id ~= A_REALLYFORCESPELL then return end
+	if a.m_acteeID.m_Instance ~= sp.m_id then return end   -- a forced cast at someone else keeps the mode
+	local m = modalOf(sp)
+	if not (m and SELF_ENDING[m]) then return end
+	if endModal(sp) then T.selfEnds = (T.selfEnds or 0) + 1 end
+end
 if not T.spamListener then
 	T.spamListener = true
 	EEex_Action_AddSpriteStartedActionListener(function(sp, a)
 		pcall(SQMode_OnStartedAction, sp, a)
 		pcall(SQMode_DetectTrapsAction, sp, a)
+		pcall(SQMode_SelfEndAction, sp, a)
 	end)
 end
