@@ -381,7 +381,7 @@ BEGIN
 	         (INDEX (CASE_SENSITIVE ~Global("ME_Spipol","GLOBAL",0)~ ~%baf%~) >= 0) BEGIN
 		SPRINT xp ~~
 		INNER_PATCH ~%baf%~ BEGIN
-			SET p = INDEX_BUFFER (CASE_SENSITIVE EVALUATE_REGEXP ~[A-Za-z]+(Player1,[0-9]+)~)
+			SET p = INDEX_BUFFER (CASE_SENSITIVE EVALUATE_REGEXP ~XPGT(Player1,[0-9]+)~)
 			PATCH_IF p >= 0 BEGIN
 				SET e = INDEX_BUFFER (EXACT_MATCH ~)~ p)
 				READ_ASCII p xp (e + 1 - p)
