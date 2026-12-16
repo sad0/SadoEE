@@ -114,6 +114,75 @@ COPY_EXISTING_REGEXP GLOB ~^.+\.DLG$~ ~override~
 	END
 BUT_ONLY_IF_IT_CHANGES
 
+// ---------- other mods' Lua and spells vs members 7+ (issue #38, Endarire 2026-12-16) ----------
+
+// Lua: other mods' party loops "for i = 0, 5 do" (or 1, 5) whose next line reads a party slot with the loop variable
+// (EEex_Sprite_GetInPortrait / EEex_Sprite_GetInPortraitID, Olvyn's EEex_GetActorIDPortrait / EEex_GetActorIDCharacter)
+// go to the last member instead (PSXP7_LastPortrait / PSXP7_LastCharacter of M_PSXP7.lua, 5 when the engine patch is
+// off). Seen 2026-12-16: Olvyn's M__MEFUN.LUA (OlvynSpells, High Power, Better HoF: EEex_IsPartyMember, so Spirit of
+// Power ignored casters 7+), Tweaks Anthology's m_gt*.lua (party member test, smite, parry, rest limit, AI). Left
+// alone: EEex's own files, B3 timers and Buffbot (their UI has 6 portrait slots), SadoEE's files; a loop whose next
+// line does something else (per-portrait UI tables).
+// Olvyn's EEex_GetActorIDCharacter(slot) reads the game's 6-entry array itself: slots 6+ ask PSXP7_CharacterID.
+COPY_EXISTING_REGEXP GLOB ~^.+\.lua$~ ~override~
+	PATCH_IF (INDEX (EVALUATE_REGEXP ~^\(EEex\|B3\|BfBot\|IEX\|M_PSX\|M_PST\|M_SQ\)~ ~%SOURCE_RES%~) < 0) AND
+	         (INDEX_BUFFER (CASE_SENSITIVE EVALUATE_REGEXP ~for[ %TAB%]+[A-Za-z_][A-Za-z0-9_]*[ %TAB%]*=[ %TAB%]*[01][ %TAB%]*,[ %TAB%]*5[^0-9]~) >= 0) BEGIN
+		SET psxp7_loops = 0
+		REPLACE_EVALUATE CASE_SENSITIVE
+			~\bfor[ %TAB%]+\([A-Za-z_][A-Za-z0-9_]*\)[ %TAB%]*=[ %TAB%]*\([01]\)[ %TAB%]*,[ %TAB%]*5\(\([ %TAB%]*,[ %TAB%]*1\)*\)[ %TAB%]+do\([ %TAB%%MNL%]*%LNL%[ %TAB%%MNL%%LNL%]*\)\([^%LNL%]*\)~
+		BEGIN
+			SPRINT v ~%MATCH1%~
+			SPRINT last ~~
+			PATCH_IF INDEX (CASE_SENSITIVE EVALUATE_REGEXP ~\(EEex_Sprite_GetInPortrait\|EEex_Sprite_GetInPortraitID\|EEex_GetActorIDPortrait\)([ %TAB%]*%v%[ %TAB%]*)~ ~%MATCH6%~) >= 0 BEGIN
+				SPRINT last ~PSXP7_LastPortrait~
+			END ELSE PATCH_IF INDEX (CASE_SENSITIVE EVALUATE_REGEXP ~EEex_GetActorIDCharacter([ %TAB%]*%v%[ %TAB%]*)~ ~%MATCH6%~) >= 0 BEGIN
+				SPRINT last ~PSXP7_LastCharacter~
+			END
+			PATCH_IF STRING_LENGTH ~%last%~ > 0 BEGIN
+				SET psxp7_loops += 1
+				SPRINT psxp7_new ~for %MATCH1% = %MATCH2%, (%last% and %last%() or 5)%MATCH3% do%MATCH5%%MATCH6%~
+			END ELSE BEGIN
+				SPRINT psxp7_new ~%MATCH0%~
+			END
+		END
+		~%psxp7_new%~
+		PATCH_IF INDEX_BUFFER (CASE_SENSITIVE ~function EEex_GetActorIDCharacter(slot)~) >= 0 AND INDEX_BUFFER (CASE_SENSITIVE ~PSXP7_CharacterID~) < 0 BEGIN
+			REPLACE_TEXTUALLY CASE_SENSITIVE EXACT_MATCH ~function EEex_GetActorIDCharacter(slot)~
+				~function EEex_GetActorIDCharacter(slot)%LNL%	if type(slot) == 'number' and slot > 5 and PSXP7_CharacterID then return PSXP7_CharacterID(slot) end -- SadoEE #40~
+			SET psxp7_loops += 1
+		END
+		PATCH_IF psxp7_loops > 0 BEGIN
+			PATCH_PRINT ~SadoEE #40: %SOURCE_FILE%: %psxp7_loops% party loop(s) / helper(s) now see members 7+~
+		END
+	END
+BUT_ONLY_IF_IT_CHANGES
+
+// Spirit of Power (OlvynSpells / High Power, MEPR765, issue #38): their block in baldur.bcs / baldur25.bcs gives the
+// spell when Player1..Player6 all exist and are clerics (one-time, ME_Spipol). The series copies above gave it to every
+// Player7..Player32 too, clerics or not: those copies become one Lua call that gives it to the clerics 7+ only. A new
+// block after it covers a 7+ party whose first 6 are not all clerics: at least 6 clerics in the party (same XP test
+// on Player1), every cleric gets it. Needs EEex_LuaTrigger / EEex_LuaAction (EEex or IEX), as the mod itself.
+ACTION_IF (FILE_CONTAINS_EVALUATED (~TRIGGER.IDS~ ~EEex_LuaTrigger(~)) AND (FILE_CONTAINS_EVALUATED (~ACTION.IDS~ ~EEex_LuaAction(~)) BEGIN
+	ACTION_FOR_EACH psxp7_gs IN ~baldur~ ~baldur25~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%psxp7_gs%.bcs~ BEGIN
+			COPY_EXISTING ~%psxp7_gs%.bcs~ ~override~
+				PATCH_IF (INDEX_BUFFER (CASE_SENSITIVE ~"MEPR765"~) >= 0) AND (INDEX_BUFFER (CASE_SENSITIVE ~PSXP7_MESpipol~) < 0) BEGIN
+					READ_ASCII 0 bcs (BUFFER_LENGTH)
+					INNER_PATCH_SAVE baf ~%bcs%~ BEGIN DECOMPILE_BCS_TO_BAF END
+					LPF PSXP7_MESPIPOL STR_VAR baf = EVAL ~%baf%~ RET baf done END
+					PATCH_IF done BEGIN
+						DELETE_BYTES 0 BUFFER_LENGTH
+						INSERT_BYTES 0 STRING_LENGTH ~%baf%~
+						WRITE_ASCIIE 0 ~%baf%~
+						COMPILE_BAF_TO_BCS
+						PATCH_PRINT ~SadoEE #40: %SOURCE_FILE%: Spirit of Power (OlvynSpells) now counts members 7+~
+					END
+				END
+			BUT_ONLY_IF_IT_CHANGES
+		END
+	END
+END
+
 // Lua + menus
 COPY ~SadoEE/M_PSXENG.lua~ ~override~
      ~SadoEE/PSXENG.menu~ ~override~
