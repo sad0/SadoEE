@@ -367,3 +367,34 @@ BEGIN
 	SET added = (~%t2%~ STRING_COMPARE_CASE ~%t%~) ? 1 : 0
 	TEXT_SPRINT t ~%t2%~
 END
+
+// ---------- Spirit of Power (OlvynSpells / High Power, issue #38) ----------
+// The decompiled baldur(25).bcs: the mod's block (all Player1..Player6 clerics -> ActionOverride(PlayerK,
+// AddSpecialAbility("MEPR765")) for K = 1..6, plus the series copies 7..32) gives the copies' place to one Lua call
+// for the clerics 7+, and a block for a 7+ party with at least 6 clerics anywhere is added after it.
+DEFINE_PATCH_FUNCTION PSXP7_MESPIPOL
+	STR_VAR baf = ~~
+	RET baf done
+BEGIN
+	SET done = 0
+	PATCH_IF (INDEX (CASE_SENSITIVE ~ActionOverride(Player6,AddSpecialAbility("MEPR765"))~ ~%baf%~) >= 0) AND
+	         (INDEX (CASE_SENSITIVE ~Global("ME_Spipol","GLOBAL",0)~ ~%baf%~) >= 0) BEGIN
+		SPRINT xp ~~
+		INNER_PATCH ~%baf%~ BEGIN
+			SET p = INDEX_BUFFER (CASE_SENSITIVE EVALUATE_REGEXP ~XPGT(Player1,[0-9]+)~)
+			PATCH_IF p >= 0 BEGIN
+				SET e = INDEX_BUFFER (EXACT_MATCH ~)~ p)
+				READ_ASCII p xp (e + 1 - p)
+			END
+		END
+		INNER_PATCH_SAVE baf ~%baf%~ BEGIN
+			REPLACE_TEXTUALLY CASE_SENSITIVE ~%LNL%[ %TAB%]*ActionOverride(Player\([7-9]\|[12][0-9]\|3[0-2]\),AddSpecialAbility("MEPR765"))[ %TAB%%MNL%]*~ ~~
+			REPLACE_TEXTUALLY CASE_SENSITIVE ~\(ActionOverride(Player6,AddSpecialAbility("MEPR765"))\)~
+				~\1%LNL%		EEex_LuaAction("PSXP7_MESpipolGrant(6)")~
+		END
+		PATCH_IF STRING_LENGTH ~%xp%~ > 0 BEGIN
+			SPRINT baf ~%baf%%LNL%IF%LNL%	Global("ME_Spipol","GLOBAL",0)%LNL%	%xp%%LNL%	EEex_LuaTrigger("return PSXP7_MESpipolReady()")%LNL%THEN%LNL%	RESPONSE #100%LNL%		SetGlobal("ME_Spipol","GLOBAL",1)%LNL%		EEex_LuaAction("PSXP7_MESpipolGrant(0)")%LNL%END%LNL%~
+		END
+		SET done = 1
+	END
+END
