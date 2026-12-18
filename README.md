@@ -73,3 +73,7 @@ MIT. Author: sad0.
 
 Thanks to Endarire and 11jo for their feedback and testing, and for showing there was an audience for these features.
 Thanks also to Argent77, lynx, jmerry, AvA, Jarno Mikkola and MephistoSatanDevil for their reports and feedback on the forums.
+
+## Support
+
+Everything here is free and stays free. If you want to say thanks, you can [buy me a coffee on Ko-fi](https://ko-fi.com/johnsad0) ☕ A tip gives no perks: no early access, no exclusive builds or features.
