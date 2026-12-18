@@ -20,6 +20,9 @@ each), so a reload no longer starts again at the first place (the old counter wa
 its ex-member rejoins. Once the camp is on screen, a pass (every 2 s) seats each waiting ex-member without a place
 or sharing one, rebuilds the saved list from who is really there, moves apart any two idle ones that overlap and
 sends back to his place an idle one that stands far from it.
+
+Quiet while waiting (v1.0.19, GitHub issue #33): his default and override scripts are set aside, KickedOut = 1, and a
+talk or leave action of his own is cleared at the camp; all given back when he rejoins (see quietScript).
 --]]
 
 SQWait = SQWait or {}
@@ -39,6 +42,7 @@ end
 T.created = T.created or {}            -- [id] = true: no dialogue of his own when he left (player-created)
 T.pending = T.pending or {}            -- [id] = time he left the party (refreshed while a dialogue runs)
 T.tries = T.tries or {}                -- [id] = questions sent that did not open yet
+T.loaded = T.loaded or {}              -- [id] = true: sprites loaded since the last tick (waiting ones get quieted)
 
 local function partyIds()
 	local out = {}
@@ -162,29 +166,83 @@ local function keepDialog(sp)
 	EEex_Action_QueueResponseStringOnAIBase('SetDialog("SQKICK")', sp)
 end
 
--- The party AI script (DPLAYER2 / DPLAYER3, default slot) of a player-created ex-member makes him walk up to Player1
--- to talk as soon as he is out of the party: at the camp, every waiting one came to the party on its arrival and they
--- piled up there (v1.0.18). While he waits it is set aside (local SQWAITDEF) and given back when he rejoins.
-local function defaultScript(sp)
-	local ok, r = pcall(function() local sc = sp.m_defaultScript return sc and sc.cResRef:get() or '' end)
-	return ok and r or ''
+-- Nothing of his own makes a waiting ex-member talk to the party or walk away (v1.0.19, GitHub issue #33, Summer201D:
+-- back at the camp, Dorn and Neera opened their "You want me to leave?" and, confirmed, went back to the Friendly Arm
+-- Inn; a separated pair's partner asked to rejoin). Cause: leaving the party (CGameSprite::LeaveParty) only sets the
+-- leaving dialogue (PDIALOG.2DA) and empties the area/specifics/class/race scripts; the one who opens that dialogue is
+-- the party AI script he keeps in his default slot: DPLAYER2 ("!InParty(Myself) -> Dialog(Player1)"; EET's BG1 part:
+-- by name for Neera, Dorn, Rasaad and Baeloth, an unhappy one EscapeArea()) or DPLAYER3. When the camp question came
+-- first he went away with it, and it fired once his area was active again: on the party's arrival at the camp.
+-- His own override script can do the same out of the party (EET's NEERA_: EscapeArea() when NEERAPARTY = 0; RASAAD_:
+-- EscapeAreaMove() when RASAAD_IN_PARTY = 0). So, while he waits:
+--  - his default script (SQWAITDEF) and override script (SQWAITOVR) are set aside, given back when he rejoins (only
+--    into an empty slot: JoinParty() gives the party script, a rejoin dialogue may give its own override script);
+--  - KickedOut = 1 (SQWAITKO = 1 when set here, back to 0 when he rejoins), as his own "wait here" answer does: talking
+--    to him opens his "do you want me back?" state, not "you want me to leave?"; with no such state (EET's BG1 Dorn,
+--    Neera...), the leaving one, whose "no, stay" brings him back;
+--  - at the camp, a talk or leave action of his own that started anyway is cleared (not one a dialogue just gave him).
+-- Saves with ex-members already waiting: done as soon as they are loaded (sprite loaded listener, then the tick).
+local function scriptOf(sp, field)
+	local ok, r = pcall(function() local sc = sp[field] return sc and sc.cResRef:get() or '' end)
+	r = ok and string.upper(r or '') or ''
+	return r == 'NONE' and '' or r
 end
-local function quietScript(sp, stopWalk)
-	local def = string.upper(defaultScript(sp))
-	if def:sub(1, 7) ~= 'DPLAYER' then return end
-	EEex_Sprite_SetLocalString(sp, 'SQWAITDEF', def)
-	-- at once when the engine allows it, else in his queue; a walk to Player1 already started stops
-	pcall(EEex_Action_ExecuteResponseStringOnAIBaseInstantly, 'ChangeAIScript("",DEFAULT)', sp)
-	if stopWalk and sp.m_curAction.m_actionID == 8 then EEex_Action_ExecuteResponseStringOnAIBaseInstantly('ClearActions(Myself)', sp) end
-	EEex_Action_QueueResponseStringOnAIBase('ChangeAIScript("",DEFAULT)', sp)
+local function defaultScript(sp) return scriptOf(sp, 'm_defaultScript') end
+local function clearScript(sp, level)
+	-- at once (a queued action runs after his scripts on the area's next AI pass: too late), the queue as well
+	local s = 'ChangeAIScript("",' .. level .. ')'
+	pcall(EEex_Action_ExecuteResponseStringOnAIBaseInstantly, s, sp)
+	EEex_Action_QueueResponseStringOnAIBase(s, sp)
+end
+local function kickedOut(sp)
+	local ok, v = pcall(EEex_Sprite_GetLocalInt, sp, 'KickedOut')
+	return ok and v or 0
+end
+-- actions that make him talk to someone or leave the area (ACTION.IDS)
+T.TALK_OR_LEAVE = T.TALK_OR_LEAVE or { [8] = true, [137] = true, [139] = true, [168] = true, [198] = true, [265] = true,
+	[266] = true, [267] = true, [293] = true, [294] = true, [334] = true,   -- Dialog .. StartDialogNoName
+	[91] = true, [108] = true, [110] = true, [176] = true, [189] = true, [276] = true, [277] = true, [350] = true,
+	[351] = true }   -- LeaveArea, EscapeArea(Move), LeaveAreaLUA(Panic)(Entry), EscapeAreaDestroy / NoSee / Object(Move)
+local function quietScript(sp, stopTalk)
+	local def = defaultScript(sp)
+	if def ~= '' then
+		if EEex_Sprite_GetLocalString(sp, 'SQWAITDEF') == '' then EEex_Sprite_SetLocalString(sp, 'SQWAITDEF', def) end
+		clearScript(sp, 'DEFAULT')
+	end
+	local ovr = scriptOf(sp, 'm_overrideScript')
+	if ovr ~= '' then
+		if EEex_Sprite_GetLocalString(sp, 'SQWAITOVR') == '' then EEex_Sprite_SetLocalString(sp, 'SQWAITOVR', ovr) end
+		clearScript(sp, 'OVERRIDE')
+	end
+	if not T.created[sp.m_id] and string.upper(dialogOf(sp)) ~= 'SQKICK' and kickedOut(sp) == 0 then
+		pcall(EEex_Action_ExecuteResponseStringOnAIBaseInstantly, 'SetGlobal("KickedOut","LOCALS",1)', sp)
+		EEex_Sprite_SetLocalInt(sp, 'SQWAITKO', 1)
+	end
+	-- a walk to Player1 or a leave already started stops
+	if stopTalk and T.TALK_OR_LEAVE[sp.m_curAction.m_actionID] then
+		EEex_Action_ExecuteResponseStringOnAIBaseInstantly('ClearActions(Myself)', sp)
+	end
+	EEex_Sprite_SetLocalInt(sp, 'SQWAITQ', 1)
 end
 local function restoreScript(sp)
-	local def = EEex_Sprite_GetLocalString(sp, 'SQWAITDEF')
-	if def == '' then return end
+	local def, ovr = EEex_Sprite_GetLocalString(sp, 'SQWAITDEF'), EEex_Sprite_GetLocalString(sp, 'SQWAITOVR')
+	local ko = EEex_Sprite_GetLocalInt(sp, 'SQWAITKO') == 1
+	if def == '' and ovr == '' and not ko and EEex_Sprite_GetLocalInt(sp, 'SQWAITQ') == 0 then return end
 	EEex_Sprite_SetLocalString(sp, 'SQWAITDEF', '')
-	EEex_Action_QueueResponseStringOnAIBase('ChangeAIScript("' .. def .. '",DEFAULT)', sp)
+	EEex_Sprite_SetLocalString(sp, 'SQWAITOVR', '')
+	EEex_Sprite_SetLocalInt(sp, 'SQWAITQ', 0)
+	EEex_Sprite_SetLocalInt(sp, 'SQWAITKO', 0)
+	if def ~= '' and defaultScript(sp) == '' then
+		EEex_Action_QueueResponseStringOnAIBase('ChangeAIScript("' .. def .. '",DEFAULT)', sp)
+	end
+	if ovr ~= '' and scriptOf(sp, 'm_overrideScript') == '' then
+		EEex_Action_QueueResponseStringOnAIBase('ChangeAIScript("' .. ovr .. '",OVERRIDE)', sp)
+	end
+	if ko and kickedOut(sp) == 1 then
+		pcall(EEex_Action_ExecuteResponseStringOnAIBaseInstantly, 'SetGlobal("KickedOut","LOCALS",0)', sp)
+	end
 end
-T.defaultScript = defaultScript   -- (tests)
+T.defaultScript, T.scriptOf, T.quietScript = defaultScript, scriptOf, quietScript   -- (tests)
 
 -- dialogue SQKICK (EEex_LuaTrigger / EEex_LuaAction run with the ex-member as their object)
 function SQWait_Asking()
@@ -229,6 +287,7 @@ end
 -- The camp on screen: seat the waiting ex-members (see the header). Every RESPACE_MS; at the first pass after the camp
 -- was loaded, the saved list of places is rebuilt from who is there (deaths, old saves, places never freed).
 T.RESPACE_MS = T.RESPACE_MS or 2000
+T.AFTER_DIALOG_MS = T.AFTER_DIALOG_MS or 3000   -- after a dialogue, the actions it gave are left alone this long
 T.MIN_GAP = T.MIN_GAP or 34   -- px (vertical distances 4/3): closer than this, two waiting ex-members overlap
 T.FAR_GAP = T.FAR_GAP or 64   -- px (vertical 4/3): an idle one farther than this from his place goes back to it
 local function jumpTo(sp, x, y)
@@ -250,8 +309,15 @@ function T.respace(party, now)
 		end
 	end)
 	table.sort(list, function(a, b) return a.m_id < b.m_id end)
-	for _, sp in ipairs(list) do   -- waiting since before v1.0.18 (old saves): the party AI script set aside now
-		if EEex_Sprite_GetLocalString(sp, 'SQWAITDEF') == '' then quietScript(sp, true) end
+	-- waiting since before v1.0.19 (old saves; the loaded listener missed him): quieted now. A talk or leave action of
+	-- his own is cleared, but not one a dialogue gave him (he was told to go, or to wait elsewhere) nor during one.
+	local talkOk = inDialog() or now - (T.lastDialog or -1e9) < T.AFTER_DIALOG_MS
+	for _, sp in ipairs(list) do
+		if EEex_Sprite_GetLocalInt(sp, 'SQWAITQ') == 0 then quietScript(sp, not talkOk)
+		elseif not talkOk and T.TALK_OR_LEAVE[sp.m_curAction.m_actionID] then
+			EEex_Action_ExecuteResponseStringOnAIBaseInstantly('ClearActions(Myself)', sp)
+			T.cleared = (T.cleared or 0) + 1
+		end
 	end
 	local need = {}
 	if first then
@@ -346,6 +412,20 @@ local function tick()
 		end
 	end
 	T.last = party
+	if inDialog() then T.lastDialog = now end
+	-- loaded sprites (a save, an area): an ex-member waiting at the camp, wherever the party is, quieted before his
+	-- area runs his scripts (old saves: nothing was set aside, or only the party script)
+	if next(T.loaded) then
+		local ids = T.loaded
+		T.loaded = {}
+		for id in pairs(ids) do
+			local o = not party[id] and EEex_GameObject_Get(id)
+			local sp = o and o.m_objectType == 49 and EEex_GameObject_CastUserType(o)
+			if sp and EEex_Sprite_GetLocalInt(sp, 'SQWAITCAMP') == 1 and EEex_Sprite_GetLocalInt(sp, 'SQWAITQ') == 0 and alive(sp) then
+				pcall(quietScript, sp, false)
+			end
+		end
+	end
 	pcall(T.respace, party, now)
 	-- While a dialogue runs (the ex-members' own leaving dialogues, another one being asked) the 60 s don't count:
 	-- with two members sent away together (Tweaks Anthology's separate NPC pairs: Jaheira and Khalid), the second one
@@ -402,4 +482,6 @@ if not T.listenersAdded then
 	EEex_Menu_AddAfterMainFileReloadedListener(pushTick)
 	-- a reload: the party seen last belongs to the old session
 	EEex_Sprite_AddLoadedListener(function() T.last, T.pending, T.tries, T.asking, T.campSeen = nil, {}, {}, nil, nil end)
+	-- (each loaded sprite: the tick quiets the waiting ex-members among them)
+	EEex_Sprite_AddLoadedListener(function(sp) pcall(function() T.loaded[sp.m_id] = true end) end)
 end
