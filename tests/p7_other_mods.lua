@@ -19,6 +19,8 @@ function EEex_Sprite_GetInPortrait(i) return nil end -- EEex's own (6 entries): 
 function EEex_Sprite_GetInPortraitID(i) return -1 end
 function EEex_Sprite_GetPortraitIndex(s) return -1 end
 function EEex_Sprite_GetCharacterIndex(s) return -1 end
+local KITS = {}
+function EEex_Sprite_GetStat(sp, stat) return stat == 152 and (KITS[sp.m_id] or 0) or 0 end
 function EEex_Action_QueueResponseStringOnAIBase(text, sp) queued[#queued + 1] = { text = text, id = sp.m_id } end
 local numChars = 6
 function Infinity_GetNumCharacters() return numChars end
@@ -68,6 +70,44 @@ for _, q in ipairs(queued) do
 	local c = CLASSES[q.id - 2000 + 1]
 	check(c ~= 1 and c ~= 2 and c ~= 5, 'Grant(0): a non-cleric was given it')
 end
+
+-- kits (Endarire 2026-12-16): one deity = unkitted (0 / 0x4000) + one kit
+KITS[2000], KITS[2002], KITS[2003] = 0x4000, 0x4001, 0x4001  -- 0x4000 = unkitted
+KITS[2005], KITS[2006], KITS[2007], KITS[2008] = 0x4001, 0x4002, 0x4002, 0x4002
+-- unkitted 1 + kit 4001 x3 = 4, + kit 4002 x3 = 4: no group of 6
+check(PSXP7_MESpipolReady() == false, 'kits: two deities of 4 must not be ready')
+KITS[2006], KITS[2007] = 0x4001, 0
+-- unkitted 2000, 2007 + kit 4001: 2002, 2003, 2005, 2006 = 6; 2008 (kit 4002) left out
+check(PSXP7_MESpipolReady() == true, 'kits: unkitted + one kit = 6 must be ready')
+queued = {}
+PSXP7_MESpipolGrant(0)
+check(#queued == 6, 'kits: Grant(0) gives the 6 of one deity, got ' .. #queued)
+for _, q in ipairs(queued) do check(q.id ~= 2008, 'kits: the cleric of another deity got it') end
+queued = {}
+PSXP7_MESpipolGrant(6)
+check(#queued == 2, 'kits: Grant(6) gives clerics 7+ of the deity only (2006, 2007), got ' .. #queued)
+for k in pairs(KITS) do KITS[k] = nil end
+
+-- teleports: members 7+ follow (portraits 6..9)
+queued = {}
+PSXP7_LeaveAreaRest('AR0602', 100, 200)
+check(#queued == 4, 'teleport: 4 members 7+ must leave, got ' .. #queued)
+for _, q in ipairs(queued) do
+	check(q.text == 'LeaveAreaLUA("AR0602","",[100.200],0)', 'teleport: action ' .. q.text)
+	check(q.id >= 2006, 'teleport: a member of the first 6 was moved twice')
+end
+queued = {}
+PSXP7_LeaveAreaRest('AR0602', 100, 200, 50, 40)
+for _, q in ipairs(queued) do
+	local x, y = q.text:match('%[(%d+)%.(%d+)%]')
+	check(tonumber(x) < 50 and tonumber(y) < 40, 'teleport scatter: point outside the area')
+end
+queued = {}
+PSXP7_LeaveAreaRest('', 1, 1)
+check(#queued == 0, 'teleport: no area, nothing')
+-- Effect Menu: stat 659 on member 9
+function EEex_Sprite_GetExtendedStat(sp, stat) return (sp.m_id == 2008 and stat == 659) and 1 or 0 end
+check(PSXP7_AnyExtStat(659) == true and PSXP7_AnyExtStat(660) == false, 'AnyExtStat')
 
 -- only 5 clerics: not ready
 sprites[2006].m_typeAI.m_Class = 2

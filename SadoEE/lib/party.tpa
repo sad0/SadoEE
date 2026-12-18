@@ -151,6 +151,22 @@ COPY_EXISTING_REGEXP GLOB ~^.+\.lua$~ ~override~
 				~function EEex_GetActorIDCharacter(slot)%LNL%	if type(slot) == 'number' and slot > 5 and PSXP7_CharacterID then return PSXP7_CharacterID(slot) end -- SadoEE #40~
 			SET psxp7_loops += 1
 		END
+		// Olvyn's other first-6-only spots (Endarire 2026-12-16): the two party teleports (Teleportation Circle METELCIT,
+		// Chaos teleport MECHAOT2) move portraits 0-5 one by one: members 7+ follow right after Player6 (PSXP7_LeaveAreaRest);
+		// ME_Match's "party only" test lists the 6 join-order slots; the Effect Menu's "a member has stat 659" names 6 portraits.
+		PATCH_IF INDEX_BUFFER (CASE_SENSITIVE ~PSXP7_LeaveAreaRest~) < 0 BEGIN
+			REPLACE_TEXTUALLY CASE_SENSITIVE EXACT_MATCH ~[" .. destinationX .. "." .. destinationY .. "],0)", 5)~
+				~[" .. destinationX .. "." .. destinationY .. "],0)", 5)%LNL%				if PSXP7_LeaveAreaRest then PSXP7_LeaveAreaRest(destinationArea, destinationX, destinationY) end -- SadoEE #40~
+			REPLACE_TEXTUALLY CASE_SENSITIVE EXACT_MATCH ~[" .. destination6X .. "." .. destination6Y .. "],0)", 5)~
+				~[" .. destination6X .. "." .. destination6Y .. "],0)", 5)%LNL%			if PSXP7_LeaveAreaRest then PSXP7_LeaveAreaRest(destinationArea, destination1X, destination1Y, (scatterPartyRoll <= scatterChance) and areaX or 0, areaY) end -- SadoEE #40~
+			REPLACE_TEXTUALLY CASE_SENSITIVE EXACT_MATCH "currentID ~= EEex_GetActorIDCharacter(0) and currentID ~= EEex_GetActorIDCharacter(1) and currentID ~= EEex_GetActorIDCharacter(2) and currentID ~= EEex_GetActorIDCharacter(3) and currentID ~= EEex_GetActorIDCharacter(4) and currentID ~= EEex_GetActorIDCharacter(5)"
+				"not EEex_IsPartyMember(currentID)"
+			REPLACE_TEXTUALLY CASE_SENSITIVE EXACT_MATCH ~or EEex_Sprite_GetExtendedStat(EEex_Sprite_GetInPortrait(5), 659) > 0)~
+				~or EEex_Sprite_GetExtendedStat(EEex_Sprite_GetInPortrait(5), 659) > 0 or (PSXP7_AnyExtStat and PSXP7_AnyExtStat(659)))~
+			PATCH_IF INDEX_BUFFER (CASE_SENSITIVE ~PSXP7_LeaveAreaRest~) >= 0 OR INDEX_BUFFER (CASE_SENSITIVE "not EEex_IsPartyMember(currentID)") >= 0 BEGIN
+				SET psxp7_loops += 1
+			END
+		END
 		PATCH_IF psxp7_loops > 0 BEGIN
 			PATCH_PRINT ~SadoEE #40: %SOURCE_FILE%: %psxp7_loops% party loop(s) / helper(s) now see members 7+~
 		END

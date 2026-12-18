@@ -1527,23 +1527,72 @@ end
 ---------------------------------------
 -- Spirit of Power (OlvynSpells / High Power, MEPR765; issue #38, Endarire 2026-12-16): the mod gives the spell from
 -- baldur.bcs when Player1..Player6 all exist and are clerics, and its casting test (EEex_IsPartyMember) only knew the
--- first 6. With 7+ members (lib/party.tpa patches both): at least 6 clerics in the party, and every cleric gets it;
--- the casting rules stay the mod's (6 casts, one deity).
+-- first 6. With 7+ members (lib/party.tpa patches both), the party qualifies when at least 6 clerics share one deity,
+-- as the spell's text says: unkitted clerics (kit 0 / 0x4000) plus clerics of a single kit (Endarire 2026-12-16: the
+-- kits of members 7+ were not checked). Those clerics get the spell; the casting rules stay the mod's (6 casts).
 local CLERIC_ALL = { [3] = true, [8] = true, [14] = true, [15] = true, [17] = true, [18] = true } -- CLASS.IDS CLERIC_ALL
+local function clericKit(sp)
+	local ok, kit = pcall(EEex_Sprite_GetStat, sp, 152) -- STATS.IDS KIT
+	kit = ok and tonumber(kit) or 0
+	if kit == 0x4000 then kit = 0 end -- the class's true kit = unkitted, as Olvyn's MESPIPOW
+	return kit
+end
 local function clericMembers()
 	local list = {}
 	for i = 0, PSXP7_LastPortrait() do
 		local sp = EEex_Sprite_GetInPortrait(i)
-		if sp and CLERIC_ALL[sp.m_typeAI.m_Class] then list[#list + 1] = { index = i, sprite = sp } end
+		if sp and CLERIC_ALL[sp.m_typeAI.m_Class] then list[#list + 1] = { index = i, sprite = sp, kit = clericKit(sp) } end
 	end
 	return list
 end
-function PSXP7_MESpipolReady() return #clericMembers() >= 6 end
--- Gives the spell to every cleric from portrait index `from` on (0 = all, 6 = members 7+ after the mod's own block).
+-- The clerics of the largest "one deity" group: unkitted + the most common kit (nil when fewer than 6).
+local function spiritGroup()
+	local list, count, bestKit, best = clericMembers(), {}, 0, -1
+	for _, c in ipairs(list) do if c.kit ~= 0 then count[c.kit] = (count[c.kit] or 0) + 1 end end
+	for kit, n in pairs(count) do if n > best or (n == best and kit < bestKit) then bestKit, best = kit, n end end
+	local group = {}
+	for _, c in ipairs(list) do if c.kit == 0 or c.kit == bestKit then group[#group + 1] = c end end
+	if #group < 6 then return nil end
+	return group
+end
+function PSXP7_MESpipolReady() return spiritGroup() ~= nil end
+-- Gives the spell to the group's clerics from portrait index `from` on (0 = all, 6 = members 7+ after the mod's own
+-- block, which already checked Player1..6). Members 7+ of another kit than the first 6's deity do not get it.
 function PSXP7_MESpipolGrant(from)
 	from = tonumber(from) or 0
-	for _, c in ipairs(clericMembers()) do
+	local group = spiritGroup()
+	if not group then return end
+	for _, c in ipairs(group) do
 		if c.index >= from then EEex_Action_QueueResponseStringOnAIBase('AddSpecialAbility("MEPR765")', c.sprite) end
+	end
+end
+
+-- True when a member 7+ has extended stat `stat` > 0 (Olvyn's Effect Menu shows only if a party member has stat 659:
+-- its test names portraits 0-5; lib/party.tpa adds this call).
+function PSXP7_AnyExtStat(stat)
+	for i = 6, PSXP7_LastPortrait() do
+		local sp = EEex_Sprite_GetInPortrait(i)
+		if sp then
+			local ok, v = pcall(EEex_Sprite_GetExtendedStat, sp, stat)
+			if ok and (tonumber(v) or 0) > 0 then return true end
+		end
+	end
+	return false
+end
+
+-- Party teleports in other mods' Lua (Olvyn's Teleportation Circle METELCIT and Chaos teleport MECHAOT2; Endarire
+-- 2026-12-16): they move portraits 0-5 one by one; lib/party.tpa adds this call after them so members 7+ go too, to
+-- the same point, or each to a random point of the area (w, h > 0, Chaos teleport's scatter) instead of being
+-- gathered later by the stray net.
+function PSXP7_LeaveAreaRest(area, x, y, w, h)
+	if type(area) ~= 'string' or area == '' then return end
+	for i = 6, PSXP7_LastPortrait() do
+		local sp = EEex_Sprite_GetInPortrait(i)
+		if sp then
+			local px, py = x, y
+			if (tonumber(w) or 0) > 0 and (tonumber(h) or 0) > 0 then px, py = math.random(w) - 1, math.random(h) - 1 end
+			EEex_Action_QueueResponseStringOnAIBase(string.format('LeaveAreaLUA("%s","",[%d.%d],0)', area, px, py), sp)
+		end
 	end
 end
 
