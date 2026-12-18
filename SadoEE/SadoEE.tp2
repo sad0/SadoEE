@@ -50,6 +50,9 @@ ALWAYS
 	ACTION_IF MOD_IS_INSTALLED ~SadoQoL.tp2~ ~27~ BEGIN FAIL @2010 END
 	ACTION_IF MOD_IS_INSTALLED ~SadoQoL.tp2~ ~28~ BEGIN FAIL @2010 END
 	ACTION_IF MOD_IS_INSTALLED ~SadoQoL.tp2~ ~29~ BEGIN FAIL @2010 END
+	// Engine crash guards (SadoEE #43: rest crash on a spell effect the engine gets as NULL). Copied by every
+	// component so they work without the party patch (#40); EEex loads M_*.lua, nothing happens without it.
+	COPY ~SadoEE/M_SADOFX.lua~ ~override~
 END
 
 LANGUAGE ~English~ ~english~ ~SadoEE/tra/english/setup.tra~ ~SadoEE/tra/english/qol.tra~ ~SadoEE/tra/english/sadoee.tra~
