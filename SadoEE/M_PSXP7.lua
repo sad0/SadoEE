@@ -1230,6 +1230,16 @@ function PSXP7_BottomLayout()
 	end
 	return true
 end
+-- The cursor in screen coordinates (the space of our placed areas). Not Infinity_GetMousePosition: the engine gives it
+-- relative to the menu on top of the stack as if that menu were centred, wrong whenever it is not full screen
+-- (same bug as IEX issue #3).
+local function mouseScreen()
+	if EEex_Menu_GetMousePos then
+		local ok, x, y = pcall(EEex_Menu_GetMousePos)
+		if ok and type(x) == 'number' then return x, y end
+	end
+	return Infinity_GetMousePosition()
+end
 -- The portrait (0-based) of our bars under the mouse, or nil: the 7+ columns and the bottom bar (their placed areas).
 local function ourPortraitAt(mx, my)
 	if not mx then return nil end
@@ -1270,7 +1280,7 @@ if not Z.wheelHooked and EEex_Key_Hook_AfterEventsPoll then
 				and Z.enabled == true then
 				local src = draggedPortrait
 				local dest = type(mouseOverPortrait) == 'number' and mouseOverPortrait >= 0 and mouseOverPortrait or nil
-				if dest == nil then dest = ourPortraitAt(Infinity_GetMousePosition()) end
+				if dest == nil then dest = ourPortraitAt(mouseScreen()) end
 				dragLog(string.format('drop %s on %s (hover %s)', tostring(src), tostring(dest), tostring(mouseOverPortrait)))
 				if dest ~= nil then
 					draggedPortrait = nil
@@ -1283,7 +1293,7 @@ if not Z.wheelHooked and EEex_Key_Hook_AfterEventsPoll then
 			-- __report_gsfailure, test BGEE 2.7.3): never add an item path here.
 			if event.type ~= SDL_EventType.SDL_MOUSEWHEEL or event.wheel.y == 0 or not Z.botRect then return false end
 			if not PSXP7_BottomVisible() then return false end
-			local mx, my = Infinity_GetMousePosition()
+			local mx, my = mouseScreen()
 			local r = Z.botRect
 			if not mx or mx < r[1] or mx > r[1] + r[3] or my < r[2] or my > r[2] + r[4] then return false end
 			PSXP7_BottomScroll(event.wheel.y > 0 and -1 or 1)
@@ -1499,6 +1509,43 @@ end
 -- For other mods' party loops (they say `for p = 0, 5`): `for p = 0, PSXP7_LastPortrait() do` covers every member
 -- (6 without this patch, nil members skipped by EEex_Sprite_GetInPortrait as usual).
 function PSXP7_LastPortrait() return math.max(5, (Infinity_GetNumCharacters() or 6) - 1) end
+
+-- Same for loops over the join-order array (m_characters, holes = -1): every entry of the new array.
+function PSXP7_LastCharacter() return (Z.enabled and Z.n) and math.max(5, Z.n - 1) or 5 end
+
+-- Object id of join-order entry i (-1 = none), every member: for other mods' helpers that read the game's 6-entry
+-- array themselves (Olvyn's M__MEFUN.LUA EEex_GetActorIDCharacter reads game + 0x6600, slots 0-5 only).
+function PSXP7_CharacterID(i)
+	if type(i) ~= 'number' then return -1 end
+	if Z.enabled then return slotId(0, i) end
+	if i < 0 or i > 5 then return -1 end
+	return EEex_Read32(gamePtr() + OFF_CHARS + i * 4)
+end
+
+---------------------------------------
+-- Other mods' spells vs members 7+  --
+---------------------------------------
+-- Spirit of Power (OlvynSpells / High Power, MEPR765; issue #38, Endarire 2026-12-16): the mod gives the spell from
+-- baldur.bcs when Player1..Player6 all exist and are clerics, and its casting test (EEex_IsPartyMember) only knew the
+-- first 6. With 7+ members (lib/party.tpa patches both): at least 6 clerics in the party, and every cleric gets it;
+-- the casting rules stay the mod's (6 casts, one deity).
+local CLERIC_ALL = { [3] = true, [8] = true, [14] = true, [15] = true, [17] = true, [18] = true } -- CLASS.IDS CLERIC_ALL
+local function clericMembers()
+	local list = {}
+	for i = 0, PSXP7_LastPortrait() do
+		local sp = EEex_Sprite_GetInPortrait(i)
+		if sp and CLERIC_ALL[sp.m_typeAI.m_Class] then list[#list + 1] = { index = i, sprite = sp } end
+	end
+	return list
+end
+function PSXP7_MESpipolReady() return #clericMembers() >= 6 end
+-- Gives the spell to every cleric from portrait index `from` on (0 = all, 6 = members 7+ after the mod's own block).
+function PSXP7_MESpipolGrant(from)
+	from = tonumber(from) or 0
+	for _, c in ipairs(clericMembers()) do
+		if c.index >= from then EEex_Action_QueueResponseStringOnAIBase('AddSpecialAbility("MEPR765")', c.sprite) end
+	end
+end
 
 -- Extra portraits of the "party full" panel (PSXP7_PICK, over WORLD_PICKPARTY which shows entries 0-6).
 function PSXP7_PickVisible(i)

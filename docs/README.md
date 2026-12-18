@@ -1834,12 +1834,18 @@ Common points for #27, #28, #30 and #31:
 - Bard song, turn undead, stealth and shaman dance stay on while the character attacks, casts, uses an item, talks or moves. The action-bar button still toggles them; other actions no longer cancel them.
 - This applies to every creature, enemies included (John's choice in the header).
 - The Find Traps button keeps the game's behaviour (v1.0.18): it starts the engine's detect-traps mode, which also detects illusions (see below), and any action other than walking or waiting ends that mode, as in the unmodded game. Only this mode keeps the cancel: dispelling illusions costs the character's actions, it does not run for free through a fight. #20's passive detection works without the button.
+- A song or shaman dance that ends itself still ends (v1.0.19, issue #36): when the character starts a forced cast at itself (`ForceSpell` / `ReallyForceSpell` on itself, actions 113 / 181), the song or dance ends, as in the game. Mods that make the song a one-shot buff rely on it, such as Bardic Wonders' "Bard Song Mechanics Tweak" (see below). A click or a party script's `Spell()` is never such an action, so every other action keeps the mode.
 - Up to v1.0.17 the button toggled #20's passive detection per thief (`SQTRAPOFF`) for every character: shamans, monks and mod kits whose type-4 button is Detect Illusions lost it, and thieves could no longer dispel illusions (Discord, 2026-12-15).
 
 **Detect traps = detect illusions (engine, ee-decomp `CGameSprite::CheckModal`, `CInfButtonArray::OnLButtonPressed`).**
 - Button type 4 is on the class bars of thieves (and thief multiclasses), monks and shamans (`BAR_*` tables); mods can put it on other bars (opcode 279). It does not depend on any stat.
 - The handler toggles modal state 2 (`MODAL_DETECTTRAPS`). Once per 100 AI ticks, `CheckModal` then finds traps whose detection difficulty is at most the TRAPS stat (28), and sends every non-allied creature in sight an opcode 220 (dispel school 5 illusion, up to level 9) and an opcode 177 `destself` on gender 7 (illusionary creatures), both with DETECTILLUSIONS (136) as the chance. A character with TRAPS 0 and DETECTILLUSIONS above 0 (shaman) only detects illusions; a pure thief with DETECTILLUSIONS 0 only finds traps.
 - Stealth is broken only by hostile acts (see patches 6-8).
+
+**Modes that end themselves (issue #36, TobiBerserk 2026-12-15).**
+- Each round `CheckModal` fires the song spell (the kit's song resource, opcode 251, else `BARDSONG.SPL`) while the mode is 1 (song) or 5 (dance). Opcode 146 with parameter 2 = 0 in that spell inserts a `ForceSpell` action on the singer (ee-decomp `opcodes_e01.cpp`, `CGameEffectCastSpell::ApplyEffect`), and in the game that action ends the mode (`SetCurrAction`).
+- Bardic Wonders #2004 replaces every song with `C0BARDSO.SPL`: a timed buff, a `ForceSpell` of `C0BARDSX` (opcode 146 mode 0) and an opcode 144 that disables the Bard Song button for a cooldown. With lasting modes the song never ended: the spell fired again every round ("Singing Bard Song" over and over) and the disabled button could not stop it.
+- `SQMode_SelfEndAction` (started-action listener, when lasting modes are on: `SQMode.status == 'patched'` or `IEX_Features.sadoModes`) sets the mode to 0 when a sprite in mode 1 or 5 starts action 113 or 181 aimed at itself (`SQMode.selfEnds` counts it, `SQMode.SELF_END = false` turns it off). Turn undead and stealth fire no spell each round, so they are left out: stealth keeps its own rule (a buff on oneself does not end hiding). Test: `tests/mode_self_end.lua`.
 
 **Files added to override.**
 - `M_SQ0BLD.lua`
@@ -1886,7 +1892,7 @@ Common points for #27, #28, #30 and #31:
 
 **EEex listeners.**
 - `EEex_Actionbar_AddButtonsUpdatedListener`: the IEX unbridge above (cheap once done). Up to v1.0.17 it drew the orange "selected" frame on the Find Traps button for thieves with passive detection on; the engine's own frame (selected while the leader is in mode 2) is back.
-- `EEex_Action_AddSpriteStartedActionListener`: drops `BattleSong()` (action 296) when the modal byte `+0x3A29` is already 1 (song) or 5 (dance), and `Turn()` (action 33) when it is already 4. This stops AI scripts from printing the feedback line over and over. Under IEX it also ends the detect-traps mode (above).
+- `EEex_Action_AddSpriteStartedActionListener`: drops `BattleSong()` (action 296) when the modal byte `+0x3A29` is already 1 (song) or 5 (dance), and `Turn()` (action 33) when it is already 4. This stops AI scripts from printing the feedback line over and over. Under IEX it also ends the detect-traps mode (above). It also ends a song or dance that ends itself (above).
 
 **Data stored in saves.**
 - Nothing new. Modal states are the engine's own creature data.
