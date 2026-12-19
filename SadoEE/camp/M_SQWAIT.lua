@@ -182,6 +182,23 @@ end
 --    Neera...), the leaving one, whose "no, stay" brings him back;
 --  - at the camp, a talk or leave action of his own that started anyway is cleared (not one a dialogue just gave him).
 -- Saves with ex-members already waiting: done as soon as they are loaded (sprite loaded listener, then the tick).
+-- Other scripts pull him back too (v1.0.23, issue #33, Summer201D: Baeloth sent to the camp was found again outside
+-- the Friendly Arm Inn; dismissed there again, he blinked away and back): EET's BG2300 area script MoveGlobal()s him
+-- to his spot whenever the party is there and he is not; quest creatures fetch Neera or Rasaad, SoD moves the ex-members
+-- at each chapter. At install, every script block that moves, sends away, makes talk or re-scripts a creature it
+-- checks out of the party (!InParty / !InPartyAllowDead "X") also needs !Global("SQWAIT_X","GLOBAL",1): this global
+-- is 1 while X waits (SQWAIT_ + his script name).
+local function waitVar(sp)
+	local ok, n = pcall(function() return sp.m_scriptName:get() end)
+	n = ok and string.upper(n or '') or ''
+	if n == '' or n == 'NONE' or #n > 25 or not string.find(n, '^[%w_#]+$') then return nil end
+	return 'SQWAIT_' .. n
+end
+local function setWaitVar(sp, v)
+	local n = waitVar(sp)
+	-- with the game's own SetGlobal action, as KickedOut (from the tick, never while a save is loading)
+	if n then pcall(EEex_Action_ExecuteResponseStringOnAIBaseInstantly, string.format('SetGlobal("%s","GLOBAL",%d)', n, v), sp) end
+end
 local function scriptOf(sp, field)
 	local ok, r = pcall(function() local sc = sp[field] return sc and sc.cResRef:get() or '' end)
 	r = ok and string.upper(r or '') or ''
@@ -223,8 +240,10 @@ local function quietScript(sp, stopTalk)
 		EEex_Action_ExecuteResponseStringOnAIBaseInstantly('ClearActions(Myself)', sp)
 	end
 	EEex_Sprite_SetLocalInt(sp, 'SQWAITQ', 1)
+	setWaitVar(sp, 1)
 end
 local function restoreScript(sp)
+	setWaitVar(sp, 0)
 	local def, ovr = EEex_Sprite_GetLocalString(sp, 'SQWAITDEF'), EEex_Sprite_GetLocalString(sp, 'SQWAITOVR')
 	local ko = EEex_Sprite_GetLocalInt(sp, 'SQWAITKO') == 1
 	if def == '' and ovr == '' and not ko and EEex_Sprite_GetLocalInt(sp, 'SQWAITQ') == 0 then return end
@@ -242,7 +261,7 @@ local function restoreScript(sp)
 		pcall(EEex_Action_ExecuteResponseStringOnAIBaseInstantly, 'SetGlobal("KickedOut","LOCALS",0)', sp)
 	end
 end
-T.defaultScript, T.scriptOf, T.quietScript = defaultScript, scriptOf, quietScript   -- (tests)
+T.defaultScript, T.scriptOf, T.quietScript, T.waitVar = defaultScript, scriptOf, quietScript, waitVar   -- (tests)
 
 -- dialogue SQKICK (EEex_LuaTrigger / EEex_LuaAction run with the ex-member as their object)
 function SQWait_Asking()
@@ -421,8 +440,9 @@ local function tick()
 		for id in pairs(ids) do
 			local o = not party[id] and EEex_GameObject_Get(id)
 			local sp = o and o.m_objectType == 49 and EEex_GameObject_CastUserType(o)
-			if sp and EEex_Sprite_GetLocalInt(sp, 'SQWAITCAMP') == 1 and EEex_Sprite_GetLocalInt(sp, 'SQWAITQ') == 0 and alive(sp) then
-				pcall(quietScript, sp, false)
+			if sp and EEex_Sprite_GetLocalInt(sp, 'SQWAITCAMP') == 1 and alive(sp) then
+				if EEex_Sprite_GetLocalInt(sp, 'SQWAITQ') == 0 then pcall(quietScript, sp, false)
+				else pcall(setWaitVar, sp, 1) end   -- saves of v1.0.21-22: his scripts were set aside, not this global
 			end
 		end
 	end
