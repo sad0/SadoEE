@@ -242,3 +242,45 @@ BUT_ONLY
 ACTION_IF FILE_EXISTS ~SadoEE/lib/strings.tpa~ BEGIN
 	INCLUDE ~SadoEE/lib/strings.tpa~
 END
+
+// Find Familiar "advice" fallback (issue #49, gamerk2 2026-12-18): the SoA familiars' dialogues (FAMIL1/2/3, state 4)
+// only answer in chapters 13..19 and have no fallback, so outside them the game shows "NO VALID REPLIES OR LINKS".
+// EET's own Find Familiar (SPWI123 -> K#FAMSUM) summons them only in SoA, but Spell Revisions replaces SPWI123 with the
+// engine's opcode 192, which summons the SoA familiar (famxxx) in BG1 / SoD / ToB too. Same fallback as the ToB
+// dialogues (FAMIL125/225/325: True() EXIT as the first transition = the lowest priority, links are evaluated from the
+// last one up). Not related to the party size. Skipped when state 4 is not the chapter list (BGEE's FAMIL*, another
+// mod's rewrite) or already has a transition without a trigger.
+<<<<<<<< .../sadoee-inlined/sq_fam49.d
+EXTEND_TOP ~%sq_fam%~ 4 IF ~True()~ THEN EXIT END
+>>>>>>>>
+ACTION_IF GAME_IS ~bg2ee eet~ BEGIN
+	ACTION_FOR_EACH sq_fam IN ~FAMIL1~ ~FAMIL2~ ~FAMIL3~ BEGIN
+		OUTER_SET sq_fam_add = 0
+		ACTION_IF FILE_EXISTS_IN_GAME ~%sq_fam%.DLG~ BEGIN
+			COPY_EXISTING ~%sq_fam%.DLG~ ~override~
+				PATCH_IF (BUFFER_LENGTH >= 0x30) AND ((LONG_AT 0x08) > 4) BEGIN
+					READ_LONG 0x0c so
+					READ_LONG 0x14 to
+					READ_LONG 0x20 tto
+					READ_LONG (so + 4 * 16 + 4) ft
+					READ_LONG (so + 4 * 16 + 8) nt
+					SET sq_fam_add = (nt > 0)
+					FOR (i = 0; i < nt; ++i) BEGIN
+						READ_LONG (to + (ft + i) * 32) fl
+						PATCH_IF (fl BAND 2) = 0 BEGIN SET sq_fam_add = 0 END
+					END
+					PATCH_IF sq_fam_add BEGIN
+						READ_LONG (to + ft * 32 + 12) ti
+						READ_LONG (tto + ti * 8) tso
+						READ_LONG (tto + ti * 8 + 4) tsl
+						READ_ASCII tso t (tsl)
+						PATCH_IF (INDEX (CASE_INSENSITIVE ~"chapter"~ ~%t%~) < 0) BEGIN SET sq_fam_add = 0 END
+					END
+				END
+			BUT_ONLY_IF_IT_CHANGES
+			ACTION_IF sq_fam_add BEGIN
+				COMPILE EVALUATE_BUFFER ~.../sadoee-inlined/sq_fam49.d~
+			END
+		END
+	END
+END
