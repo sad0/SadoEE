@@ -1536,12 +1536,14 @@ END
 COPY ~SadoEE/camp/SQWAIT.menu~ ~override~
 COMPILE ~SadoEE/camp/dlg/SQKICK.d~ USING ~SadoEE/tra/%LANGUAGE%/qol.tra~
 // Scripts that pull an ex-member back to his own spot (EET's BG2300: Baeloth to the Friendly Arm Inn whenever the
-// party is there; Neera's and Rasaad's quest creatures; SoD's chapter moves) leave him at the camp: every block that
-// moves, sends away, makes talk or re-scripts a creature it checks out of the party (!InParty("X") or
-// !InPartyAllowDead("X")) gets !Global("SQWAIT_X","GLOBAL",1), 1 while X waits (M_SQWAIT.lua). Only scripts holding
-// InParty (0x4043) or InPartyAllowDead (0x40D3) are decompiled (250 of 3000 on EET; a compiled ActionOverride(X,A) is
-// action A with X as its actor, so the actions can't narrow it down).
-OUTER_TEXT_SPRINT sq_wmove ~\(EscapeArea\|LeaveArea\|MoveBetweenAreas\|JumpToPoint\|JumpToObject\|MoveToPoint\|MoveToObject\|MoveToOffset\|DestroySelf\|Dialog\|StartDialog\|PlayerDialog\|Interact\|RandomWalk\|ChangeAIScript\|SetDialogue\)~
+// party is there and he is not) leave him at the camp: a block that checks a creature out of the party (!InParty("X")
+// or !InPartyAllowDead("X")) and does nothing but move him (MoveGlobal..., Face, Wait, Continue) gets
+// !Global("SQWAIT_X","GLOBAL",1), 1 while X waits (M_SQWAIT.lua). Story blocks (SoD's chapter moves, a plot exit or
+// death, a quest that needs him somewhere: they also set globals, scripts, cutscenes...) still run: moved away from
+// the camp that way, he is no longer waiting there (M_SQWAIT.lua). Only scripts holding InParty (0x4043) or
+// InPartyAllowDead (0x40D3) are decompiled (250 of 3000 on EET).
+OUTER_TEXT_SPRINT sq_wmove ~\(JumpToPoint\|JumpToObject\|MoveToPoint\|MoveToObject\)~
+OUTER_TEXT_SPRINT sq_wonly ~^[ %TAB%]*\(THEN\|RESPONSE #[0-9]+\|Continue()\|Wait([0-9]+)\|SmallWait([0-9]+)\|MoveGlobal\(Object\|ObjectOffScreen\)?(.*)\|ActionOverride("[^"]*",[ %TAB%]*\(Face\|SetSequence\|%sq_wmove%\)(.*))\)[ %TAB%]*\(//[^%MNL%%LNL%]*\)?[%MNL%]*$~
 COPY_EXISTING_REGEXP GLOB ~^.+\.bcs$~ ~override~
 	PATCH_IF INDEX_BUFFER (CASE_SENSITIVE EXACT_MATCH ~TR%LNL%16451 ~) >= 0 OR INDEX_BUFFER (CASE_SENSITIVE EXACT_MATCH ~TR%LNL%16595 ~) >= 0 BEGIN
 		DECOMPILE_AND_PATCH BEGIN
@@ -1558,7 +1560,8 @@ COPY_EXISTING_REGEXP GLOB ~^.+\.bcs$~ ~override~
 					READ_ASCII sq_if sq_trig (sq_then - sq_if)
 					READ_ASCII sq_then sq_resp (sq_end - sq_then)
 					TEXT_SPRINT sq_add ~~
-					PATCH_IF INDEX (CASE_INSENSITIVE ~SQWAIT_~ ~%sq_trig%~) < 0 BEGIN
+					INNER_PATCH_SAVE sq_rest ~%sq_resp%~ BEGIN REPLACE_TEXTUALLY CASE_INSENSITIVE EVALUATE_REGEXP ~%sq_wonly%~ ~~ END
+					PATCH_IF INDEX (CASE_INSENSITIVE ~SQWAIT_~ ~%sq_trig%~) < 0 AND INDEX (~[^ %TAB%%MNL%%LNL%]~ ~%sq_rest%~) < 0 BEGIN
 						CLEAR_ARRAY sq_wnames
 						INNER_PATCH ~%sq_trig%~ BEGIN
 							REPLACE_EVALUATE CASE_INSENSITIVE ~!InParty\(AllowDead\)?("\([^"]+\)")~ BEGIN
