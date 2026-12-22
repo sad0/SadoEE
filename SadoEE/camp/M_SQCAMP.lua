@@ -13,7 +13,9 @@ edges no travel: the ARE has travel regions (cursor only, no destination: the so
 ends); a party member stopping in one gets the engine's own map-edge action, LeaveArea("", point, direction) (action 91,
 what CGameArea::OnActionButtonClickTravel queues): the engine then checks the party is gathered and opens the world map. (Opening it from Lua,
 worldMapScreen:StartWorldMap + SelectEngine inside a menu tick, left the interface dead.)
-The parchment shows only when the world map was opened to travel (same rule as the Travel button).
+The parchment shows whenever the world map is open. The trip to the camp starts only from a map opened to travel
+(same rule as the Travel button); on a map opened with the map button it says how to get there (G3 2026-12-22: a
+player looked for it on that map, where it was hidden). From the camp, Back works from both.
 --]]
 
 SQCamp = SQCamp or {}
@@ -27,6 +29,8 @@ T.ENTRY_X, T.ENTRY_Y = 634, 520        -- south of the campfire
 if SITE.ENTRY then T.ENTRY_X, T.ENTRY_Y = SITE.ENTRY[1], SITE.ENTRY[2] end
 T.STR_CAMP = tonumber("SQ_CAMP_STR_CAMP")
 T.STR_BACK = tonumber("SQ_CAMP_STR_BACK")
+T.STR_HOWTO = tonumber("SQ_CAMP_STR_HOWTO")       -- map opened with the map button: how to reach the camp
+T.STR_NOWAY = tonumber("SQ_CAMP_STR_NOWAY")       -- the current place is on no world map: no trip from here
 -- parchment over the Travel button (WORLD_MAP: Travel button at 783,715 230x40): the spot used when no Travel button
 -- is found (IWD:EE's has none: its tp2 sets the spot there)
 local X, Y, W, H = 832, 593, 132, 118
@@ -144,9 +148,20 @@ local function onWorldMap(res)
 	return found
 end
 T.onWorldMap = onWorldMap
+-- the tooltip asks each frame: the answer for the current area is kept until the area changes
+function T.hereOnMap()
+	local res = currentArea()
+	if T.hereRes ~= res then T.hereRes, T.hereOk = res, onWorldMap(res) end
+	return T.hereOk
+end
+
+-- opened to travel (walking to an area edge or an exit), not with the map button
+local function travelMode()
+	return worldMapScreen ~= nil and worldMapScreen:IsTravelButtonVisible() and true or false
+end
 
 function SQCamp_Visible()
-	local shown = worldMapScreen ~= nil and worldMapScreen:IsTravelButtonVisible() and leader() ~= nil
+	local shown = worldMapScreen ~= nil and leader() ~= nil
 	if shown then pcall(place) end
 	return shown
 end
@@ -175,7 +190,9 @@ end
 
 -- in the camp the parchment leads back to the origin: its tooltip says so (the label stays "Camp", John)
 function SQCamp_Tooltip()
-	if inCamp() and T.STR_BACK then return Infinity_FetchString(T.STR_BACK) end
+	if inCamp() then return T.STR_BACK and Infinity_FetchString(T.STR_BACK) or 'Back' end
+	if not travelMode() then return T.STR_HOWTO and Infinity_FetchString(T.STR_HOWTO) or labelText() end
+	if not T.hereOnMap() then return T.STR_NOWAY and Infinity_FetchString(T.STR_NOWAY) or labelText() end
 	return labelText()
 end
 
@@ -209,7 +226,15 @@ function SQCamp_Click()
 		end
 		return
 	end
-	if not onWorldMap(currentArea()) then return end   -- no way back through the world map from there
+	-- not from a map opened with the map button (the trip is a travel, as the Travel button's), nor from a place
+	-- outside the world map (no way back through it): the tooltip says why, the click says it in the log too
+	local why
+	if not travelMode() then why = T.STR_HOWTO or -1
+	elseif not onWorldMap(currentArea()) then why = T.STR_NOWAY or -1 end
+	if why then
+		if why >= 0 then Infinity_DisplayString(Infinity_FetchString(why)) end
+		return
+	end
 	do
 		EEex_Sprite_SetLocalString(p, 'SQCAMPOR', currentArea())
 		EEex_Sprite_SetLocalInt(p, 'SQCAMPX', p.m_pos.x)

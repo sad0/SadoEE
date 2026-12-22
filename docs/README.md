@@ -422,7 +422,11 @@ World map parchment (`M_SQCAMP.lua`):
   injects three template instances into `WORLD_MAP` with `EEex_Menu_InjectTemplateInstance`: button at 832,593
   (132x118) over the Travel button (783,715 230x40), label at 832,683 (132x24), party marker `WMDAG` at 873,607
   (50x50).
-- Shown only when `worldMapScreen:IsTravelButtonVisible()` (the map was opened to travel) and Player1 exists.
+- Shown whenever the world map is open and Player1 exists. The trip to the camp starts only when
+  `worldMapScreen:IsTravelButtonVisible()` (the map was opened to travel): on a map opened with the map button the
+  tooltip, and a click (combat log), say how to get there (`@1671`); from a place on no world map, `@1672`. From the
+  camp, Back works on both maps. (Until 1.0.23 the parchment was hidden on the map-button map: a G3 player looked for
+  it there, 2026-12-22.)
 - Click outside the camp: stores the origin on Player1 (`SQCAMPOR`, `SQCAMPX`, `SQCAMPY`), closes the map
   (`OnCancelButtonClick`), and queues `LeaveAreaLUA("SQCAMP","",[x.y],0)` on every party member (portraits 0-5, or
   up to `PSXP7_LastPortrait()` with the big-party component).
