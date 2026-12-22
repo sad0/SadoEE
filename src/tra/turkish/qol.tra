@@ -296,3 +296,5 @@
 @1660 = ~%100~
 @1661 = ~NPC'ler gruba katılınca yetişir (seçenekler sayfası: Grup > Katılımda seviye)~
 @1668 = ~Görev eşyaları, çantalar, mühimmat ve tanımlanmamış eşyalar dışında her şey~
+@1671 = ~Kampa gitmek için bölgenin kenarına yürüyün: dünya haritası seyahat için açılır ve tıklanacak bu parşömen orada olur.~
+@1672 = ~Kampa buradan ulaşılamaz: bu yer dünya haritasında değil.~

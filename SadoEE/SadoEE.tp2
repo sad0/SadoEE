@@ -537,10 +537,14 @@ COPY ~SadoEE/qol/M_SQ0BLD.lua~ ~override~   // engine build address table (v2.7.
 COPY ~SadoEE/camp/area~ ~override~           // the map, its spots (M_SQ0CMP.lua: SQCampSite)
 OUTER_SET camp = RESOLVE_STR_REF (@1101)
 OUTER_SET back = RESOLVE_STR_REF (@1102)
+OUTER_SET howto = RESOLVE_STR_REF (@1671)   // map opened with the map button: how to reach the camp
+OUTER_SET noway = RESOLVE_STR_REF (@1672)   // the current place is on no world map
 COPY ~SadoEE/camp/M_SQCAMP.lua~ ~override~
 	REPLACE_TEXTUALLY EXACT_MATCH ~{ 'SQMERCH', 723, 301, 2 },~ ~-- SADOEE-MERCHANT { 'SQMERCH', 723, 301, 2 },~
 	REPLACE_TEXTUALLY EXACT_MATCH ~SQ_CAMP_STR_CAMP~ ~%camp%~
 	REPLACE_TEXTUALLY EXACT_MATCH ~SQ_CAMP_STR_BACK~ ~%back%~
+	REPLACE_TEXTUALLY EXACT_MATCH ~SQ_CAMP_STR_HOWTO~ ~%howto%~
+	REPLACE_TEXTUALLY EXACT_MATCH ~SQ_CAMP_STR_NOWAY~ ~%noway%~
 	// IWD:EE's world map has no Travel button (a click on a place travels) and fills the screen from y = 200 down:
 	// the parchment goes top left, between the title and the map, right of the Back button (MAPBUT 51,35 66x58: at
 	// x = 40 it covered that button's lower half, 2026-12-12)
