@@ -216,6 +216,8 @@ end
 function SQCamp_Click()
 	local p = leader()
 	if not p then return end
+	-- read before closing the map: OnCancelButtonClick clears the travel state (2026-12-22 test: the trip never left)
+	local travel = travelMode()
 	worldMapScreen:OnCancelButtonClick()
 	if inCamp() then
 		-- back to the origin. Clicking the origin on the map does it too, but a map opened from the exit corner
@@ -223,13 +225,16 @@ function SQCamp_Click()
 		local origin = EEex_Sprite_GetLocalString(p, 'SQCAMPOR')
 		if origin and origin ~= '' then
 			T.goBack = { origin, EEex_Sprite_GetLocalInt(p, 'SQCAMPX'), EEex_Sprite_GetLocalInt(p, 'SQCAMPY') }
+			-- a map opened with the map button goes back to the area map, where the trip waits (it runs on the
+			-- game screen): straight to the game screen (2026-12-22 test)
+			if not travel and e:GetActiveEngine() ~= worldScreen then e:SelectEngine(worldScreen) end
 		end
 		return
 	end
 	-- not from a map opened with the map button (the trip is a travel, as the Travel button's), nor from a place
 	-- outside the world map (no way back through it): the tooltip says why, the click says it in the log too
 	local why
-	if not travelMode() then why = T.STR_HOWTO or -1
+	if not travel then why = T.STR_HOWTO or -1
 	elseif not onWorldMap(currentArea()) then why = T.STR_NOWAY or -1 end
 	if why then
 		if why >= 0 then Infinity_DisplayString(Infinity_FetchString(why)) end
