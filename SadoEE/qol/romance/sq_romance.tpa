@@ -115,14 +115,16 @@ BEGIN
 		INNER_PATCH_SAVE sq_v ~%sq_list%~ BEGIN DELETE_BYTES sq_sp (BUFFER_LENGTH - sq_sp) END
 		INNER_PATCH_SAVE sq_list ~%sq_list%~ BEGIN DELETE_BYTES 0 (sq_sp + 1) END
 		PATCH_IF ~%sq_v%~ STRING_COMPARE_CASE ~%sq_owner%~ BEGIN
-			// tests (not SetGlobal: the character before Global must not be a letter)
+			// tests (not SetGlobal: the character before Global must not be a letter). No spaces or quotes ' in the
+			// chunks: the game drops them from dialogue triggers / actions before compiling (CAIUtil::RemoveAllWS,
+			// SadoEE #58), so the names go through SQRomV (M_SQROM.lua), which gives back the key as a string.
 			REPLACE_EVALUATE CASE_INSENSITIVE ~\([^A-Za-z]\)\(Global\|GlobalGT\|GlobalLT\)("%sq_v%","GLOBAL",\([0-9]+\))~ BEGIN
 				TEXT_SPRINT sq_op ~EQ~
 				PATCH_IF ~%MATCH2%~ STRING_EQUAL_CASE ~GlobalGT~ BEGIN TEXT_SPRINT sq_op ~GT~ END
 				PATCH_IF ~%MATCH2%~ STRING_EQUAL_CASE ~GlobalLT~ BEGIN TEXT_SPRINT sq_op ~LT~ END
-			END ~%MATCH1%EEex_LuaTrigger("return SQRom_Cmp('%sq_v%','%sq_op%',%MATCH3%)")~
+			END ~%MATCH1%EEex_LuaTrigger("return(SQRom_Cmp(SQRomV.%sq_v%,SQRomV.%sq_op%,%MATCH3%))")~
 			// the end of another romance
-			REPLACE_TEXTUALLY CASE_INSENSITIVE ~SetGlobal("%sq_v%","GLOBAL",3)~ ~EEex_LuaAction("SQRom_End('%sq_v%')")~
+			REPLACE_TEXTUALLY CASE_INSENSITIVE ~SetGlobal("%sq_v%","GLOBAL",3)~ ~EEex_LuaAction("SQRom_End(SQRomV.%sq_v%)")~
 		END
 	END
 END

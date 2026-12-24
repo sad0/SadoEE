@@ -393,7 +393,7 @@ local function near(x, y, pt, d) return (x - pt[1]) ^ 2 + (y - pt[2]) ^ 2 <= d *
 local function jump(sp, x, y, face)
 	EEex_Action_ExecuteResponseStringOnAIBaseInstantly('ClearActions(Myself)', sp)
 	EEex_Action_ExecuteResponseStringOnAIBaseInstantly(string.format('JumpToPoint([%d.%d])', x, y), sp)
-	if face then EEex_Action_ExecuteResponseStringOnAIBaseInstantly(string.format('SetSequence(SEQ_READY) Face(%d)', face), sp) end
+	if face then EEex_Action_ExecuteResponseStringOnAIBaseInstantly(string.format('SetSequence(SEQ_READY)\nFace(%d)', face), sp) end
 end
 -- the n-th place in rings round a point (the waiting ex-members', when Waiting at the camp #16 is not installed)
 local function ring(c, n)
