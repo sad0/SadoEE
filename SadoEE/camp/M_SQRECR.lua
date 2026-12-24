@@ -200,7 +200,9 @@ T.cleanGhosts = cleanGhosts
 local function destroy(sp)
 	if not sp then return end
 	pcall(function()
-		EEex_Action_QueueResponseStringOnAIBase('LeaveParty() DestroySelf()', sp)
+		-- one action per line: the engine's compiler reads one action a line (CAIScriptFile::ParseResponseString,
+		-- white space removed first), "LeaveParty() DestroySelf()" on one line ran neither (SadoEE #58, Endarire)
+		EEex_Action_QueueResponseStringOnAIBase('LeaveParty()\nDestroySelf()', sp)
 	end)
 end
 
@@ -660,7 +662,8 @@ local function dropItems(sp)
 		local it = sp.m_equipment.m_items:get(i)
 		if it and i ~= 10 then acts[#acts + 1] = string.format('DestroyItem("%s")', it.pRes.resref:get()) end
 	end
-	if #acts > 0 then EEex_Action_QueueResponseStringOnAIBase(table.concat(acts, ' '), sp) end
+	-- one action per line (SadoEE #58): on one line, only the first item went
+	if #acts > 0 then EEex_Action_QueueResponseStringOnAIBase(table.concat(acts, '\n'), sp) end
 end
 
 local function leaderXP()

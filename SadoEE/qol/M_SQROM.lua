@@ -28,6 +28,10 @@ function SQRom_SetMode(m)
 end
 function SQRom_Free() return SQRom_Mode() == 1 end
 
+-- SQRomV.Name == 'Name': lets the dialogue chunks name a variable without quotes (the game drops quotes ', spaces
+-- and "=" from dialogue triggers and actions before compiling them, SadoEE #58).
+SQRomV = SQRomV or setmetatable({}, { __index = function(_, k) return k end })
+
 -- A romanced NPC's test on another romance (#29): while free romances are on, a romance in progress (1 or 2)
 -- reads as not started (0), so no rivalry talk starts and no "the other one" branch is taken.
 function SQRom_Cmp(name, op, n)

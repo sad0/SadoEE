@@ -61,8 +61,8 @@ Dorn, Neera, Rasaad, Viconia and Safana sit in their BG2 J dialogues.
   from n to n + 1, as BGEE's Neera does up to 3) gets
   `OR(2) Gender(...) Global("SQ_ROM_VANILLA","GLOBAL",0)` (and one more choice in a race list).
 - #37 no conflicts: in each romanced NPC's own scripts and dialogues, tests on another romance become
-  `EEex_LuaTrigger("return SQRom_Cmp('<Var>','EQ'|'GT'|'LT',n)")` (a romance in progress reads as 0 while free),
-  and setting another romance to 3 becomes `EEex_LuaAction("SQRom_End('<Var>')")` (only with the switch off).
+  `EEex_LuaTrigger("return(SQRom_Cmp(SQRomV.<Var>,SQRomV.EQ|GT|LT,n))")` (a romance in progress reads as 0 while free),
+  and setting another romance to 3 becomes `EEex_LuaAction("SQRom_End(SQRomV.<Var>)")` (only with the switch off).
   SoD's BDROMnn / BDPORT01 hold several romances: the owner of each block is the first romance it tests.
 - ToB: Aerie gets the skip the other lovers already have when the wraith picked someone else (else her ToB
   lovetalks stop at ExpLoveTalk 5).
