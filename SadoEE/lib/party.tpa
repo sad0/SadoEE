@@ -155,10 +155,14 @@ COPY_EXISTING_REGEXP GLOB ~^.+\.lua$~ ~override~
 		// Chaos teleport MECHAOT2) move portraits 0-5 one by one: members 7+ follow right after Player6 (PSXP7_LeaveAreaRest);
 		// ME_Match's "party only" test lists the 6 join-order slots; the Effect Menu's "a member has stat 659" names 6 portraits.
 		PATCH_IF INDEX_BUFFER (CASE_SENSITIVE ~PSXP7_LeaveAreaRest~) < 0 BEGIN
-			REPLACE_TEXTUALLY CASE_SENSITIVE EXACT_MATCH ~[" .. destinationX .. "." .. destinationY .. "],0)", 5)~
-				~[" .. destinationX .. "." .. destinationY .. "],0)", 5)%LNL%				if PSXP7_LeaveAreaRest then PSXP7_LeaveAreaRest(destinationArea, destinationX, destinationY) end -- SadoEE #40~
-			REPLACE_TEXTUALLY CASE_SENSITIVE EXACT_MATCH ~[" .. destination6X .. "." .. destination6Y .. "],0)", 5)~
-				~[" .. destination6X .. "." .. destination6Y .. "],0)", 5)%LNL%			if PSXP7_LeaveAreaRest then PSXP7_LeaveAreaRest(destinationArea, destination1X, destination1Y, (scatterPartyRoll <= scatterChance) and areaX or 0, areaY) end -- SadoEE #40~
+			// OlvynSpells 2.17.0 and newer moves members 7+ itself (ME_BigPartyMove): a second move here would be queued on
+			// top, so members 7+ were teleported twice (Endarire's fork 1.0.25.2, issue #60).
+			PATCH_IF INDEX_BUFFER (CASE_SENSITIVE ~ME_BigPartyMove~) < 0 BEGIN
+				REPLACE_TEXTUALLY CASE_SENSITIVE EXACT_MATCH ~[" .. destinationX .. "." .. destinationY .. "],0)", 5)~
+					~[" .. destinationX .. "." .. destinationY .. "],0)", 5)%LNL%				if PSXP7_LeaveAreaRest then PSXP7_LeaveAreaRest(destinationArea, destinationX, destinationY) end -- SadoEE #40~
+				REPLACE_TEXTUALLY CASE_SENSITIVE EXACT_MATCH ~[" .. destination6X .. "." .. destination6Y .. "],0)", 5)~
+					~[" .. destination6X .. "." .. destination6Y .. "],0)", 5)%LNL%			if PSXP7_LeaveAreaRest then PSXP7_LeaveAreaRest(destinationArea, destination1X, destination1Y, (scatterPartyRoll <= scatterChance) and areaX or 0, areaY) end -- SadoEE #40~
+			END
 			REPLACE_TEXTUALLY CASE_SENSITIVE EXACT_MATCH "currentID ~= EEex_GetActorIDCharacter(0) and currentID ~= EEex_GetActorIDCharacter(1) and currentID ~= EEex_GetActorIDCharacter(2) and currentID ~= EEex_GetActorIDCharacter(3) and currentID ~= EEex_GetActorIDCharacter(4) and currentID ~= EEex_GetActorIDCharacter(5)"
 				"not EEex_IsPartyMember(currentID)"
 			REPLACE_TEXTUALLY CASE_SENSITIVE EXACT_MATCH ~or EEex_Sprite_GetExtendedStat(EEex_Sprite_GetInPortrait(5), 659) > 0)~

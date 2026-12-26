@@ -16,8 +16,8 @@ The SQRESP_TICK menu opens the next panel whenever none is open; SQRESPEC (a sma
 and where, with "Continue" (a panel closed with Back) and, at the end, "Finish".
 Engine patch (bytes checked): CompleteCharacterSkills hands out the starting weapon and gold; while a respec runs
 (flag byte), that block is skipped (the member keeps his own gear).
-Before the panels: RemoveAbilities(cc, sprite, 0, 1) (what dual-classing does to the old class: its spells,
-skills, special abilities), XP 0.
+Before the panels: RemoveAbilities(cc, sprite, 0, 0) (what dual-classing does to the old class: its spells and
+skills), then RemoveNewSpecialAbilities (its special abilities), XP 0.
 --]]
 
 SQRespec = SQRespec or {}
@@ -71,6 +71,16 @@ local function buildStub(name, target, nargs)
 end
 
 local REMOVE_ABILITIES = SQ_Addr(0x1402AC8D0)     -- CScreenCreateChar::RemoveAbilities(this, sprite, newClass, 1)
+-- CGameSprite::RemoveNewSpecialAbilities(sprite, const CDerivedStats* before): takes off the class and kit abilities
+-- (CLAB tables: GA_ innates, and every effect of the AP_ spells) of the levels between `before` and now. RemoveAbilities
+-- calls it too when its last argument is 1, but with no new class (0) it then GIVES the old class's abilities of all
+-- levels back (AddNewSpecialAbilities, 0x1402ACA4A). The panels take the innates off again; the AP_ spells are cast a
+-- moment later and nothing removed them: a Kensai recreated as a plain Fighter kept all the Kensai bonuses, and one
+-- recreated as a Kensai had them twice (1.0.25.1, measured on BG2EE 2.7.3). So we call it ourselves, from level 0.
+local REMOVE_CLASS_ABILITIES = SQ_Addr(0x14036A9B0)
+local REMOVE_CLASS_ABILITIES_BYTES = { 0x48, 0x89, 0x5C, 0x24, 0x08, 0x48, 0x89, 0x6C, 0x24, 0x10, 0x48, 0x89, 0x74,
+	0x24, 0x18, 0x48, 0x89, 0x7C, 0x24, 0x20, 0x41, 0x56, 0x48, 0x83, 0xEC, 0x20 }
+local STATS_SIZE = 0x1000     -- CDerivedStats is smaller than 0xCB0 bytes; only its three levels (+0x46) are read
 -- CInfGame::SwapItemPersonal(game, portrait, slot, CItem** hand, short* err, maxCount, bool, 0): the inventory screen's
 -- own slot swap, any slot (SwapItemPersonalInventory, Party Stash's, takes the backpack only: "bad slot number" on
 -- equipped slots, study copy 2026-10-28). Takes gear off without Party Stash.
@@ -117,6 +127,17 @@ local function patch()
 	local swapOk = SWAP_ITEM ~= nil
 	for i, b in ipairs(SWAP_ITEM_PROLOGUE) do swapOk = swapOk and byteAt(SWAP_ITEM + i - 1) == b end
 	if swapOk then buildStub('SwapItem', SWAP_ITEM, 8) end
+	local clabOk = REMOVE_CLASS_ABILITIES ~= nil
+	for i, b in ipairs(REMOVE_CLASS_ABILITIES_BYTES) do
+		clabOk = clabOk and byteAt(REMOVE_CLASS_ABILITIES + i - 1) == b
+	end
+	if clabOk then
+		T.levelZero = EEex_Malloc(STATS_SIZE)
+		for i = 0, STATS_SIZE - 8, 8 do EEex_Write64(T.levelZero + i, 0) end
+		buildStub('RemoveClassAbilities', REMOVE_CLASS_ABILITIES, 2)
+	else
+		print('[SadoQoL] respec: unexpected engine code, the old class abilities may stay')
+	end
 	T.status = 'patched'
 end
 
@@ -404,6 +425,317 @@ function SQRespec_DualNone()
 	if Infinity_IsMenuOnStack('SQRESP_DUAL') then Infinity_PopMenu('SQRESP_DUAL') end
 	local o = d and EEex_GameObject_Get(d.id)
 	if o then giveXP(EEex_GameObject_CastUserType(o), d.total) end
+end
+
+-- ---- XP he no longer holds (1.0.25.2) ----
+-- A member can hold less XP than his level needs: he traded some of it away (XP Exchange's wishes). Raised from that,
+-- he ended the respec at a lower level. The missing part is lent to him for the level-ups (local SQRESPLN) and taken
+-- back once he can't level up any more, so he ends at his old level (or the level the same XP gives the new class)
+-- with the XP he had.
+local function levelXP(sp)
+	local label = CLASS_LABELS[sp.m_typeAI.m_Class]
+	if not label then return 0 end
+	local parts = {}
+	for part in label:gmatch('[^_]+') do parts[#parts + 1] = part end
+	local b = sp.m_baseStats
+	local levels = { b.m_level1, b.m_level2, b.m_level3 }
+	local original = { FIGHTER = 0x8, MAGE = 0x10, CLERIC = 0x20, THIEF = 0x40, DRUID = 0x80, RANGER = 0x100 }
+	local dual = EEex_BAnd(b.m_flags, DUAL_ORIGINAL)
+	local need = 0
+	for i, part in ipairs(parts) do
+		-- a dual-class's XP is his new class's; a multi-class's is shared by all of them
+		if dual == 0 or dual ~= original[part] then
+			need = math.max(need, (xpFor(part, levels[i]) or 0) * (dual == 0 and #parts or 1))
+		end
+	end
+	return need
+end
+
+-- ---- Special abilities that are not the class's (1.0.25.3) ----
+-- The engine's RemoveAbilities takes every innate ability, also those of the story: the Bhaalspawn powers of the dreams,
+-- the Slayer change, the pocket plane, and those other mods add or replace (Ascension's pools, Imoen's Slayer). What he
+-- holds just before is noted, and what the story, his own creature file or XP Exchange gave comes back at the end. What
+-- the story gives is read from the game's scripts as installed, so another mod's powers count; one the story took away
+-- is not held. Not simply "all but the class's": kit mods give class abilities by script too (Warlock, Shadow Magic).
+local STORY_SCRIPTS = { 'AR0602', 'BD0120', 'AR3000', 'AR4000', 'AR4500', 'EXIT4500', 'HEXXAT', 'HEXXA25' }
+-- spells that give powers from a dialogue or a new-game script: Ascension's pools (Imoen's first) and Slayer change
+local STORY_SPELLS = { 'POOL1A', 'POOL2A', 'POOL3A', 'FINPLIM', 'FINSLGR', 'IMOSLAY1', 'IMOSLAY2' }
+local CLAB_BASE = { FIGHTER = 'CLABFI01', MAGE = 'CLABMA01', CLERIC = 'CLABPR01', THIEF = 'CLABTH01', BARD = 'CLABBA01',
+	PALADIN = 'CLABPA01', DRUID = 'CLABDR01', RANGER = 'CLABRN01', SORCERER = 'CLABSO01', MONK = 'CLABMO01',
+	SHAMAN = 'CLABSH01' }
+
+-- the GA_ and AP_ entries of a table: func(kind, RESREF, column from 0)
+local function eachAbility(tbl, func)
+	if not EEex_Resource_Fetch(tbl, '2DA') then return end
+	local a = EEex_Resource_Load2DA(tbl)
+	local w, h = EEex_Resource_Get2DADimensions(a)
+	for y = 0, h - 1 do
+		for x = 0, w - 1 do
+			local v = EEex_Resource_GetAt2DAPoint(a, x, y)
+			local kind, res = (v or ''):upper():match('^([GA][AP])_(.+)$')
+			if kind then func(kind, res, x) end
+		end
+	end
+	EEex_Resource_Free2DA(a)
+end
+
+-- adds to `out` the innate abilities a spell gives when it is cast (opcode 171), also through the spells it casts
+local SUBSPELL = { [146] = true, [148] = true, [326] = true }
+local function grantsOf(res, out, seen, depth)
+	res = res:upper()
+	if seen[res] or res == '' then return end
+	seen[res] = true
+	local h = EEex_Resource_Demand(res, 'SPL')
+	if not h then return end
+	local base = EEex_UDToPtr(h)
+	local count = EEex_ReadU16(base + 0x6E) + EEex_ReadU16(base + 0x70)
+	for i = 0, EEex_ReadU16(base + 0x68) - 1 do
+		local ab = base + EEex_ReadU32(base + 0x64) + 0x28 * i
+		count = math.max(count, EEex_ReadU16(ab + 0x20) + EEex_ReadU16(ab + 0x1E))
+	end
+	local effects = base + EEex_ReadU32(base + 0x6A)
+	local subs = {}
+	for i = 0, count - 1 do
+		local e = effects + 0x30 * i
+		local op = EEex_ReadU16(e)
+		if op == 171 or SUBSPELL[op] then
+			local name = {}
+			for k = 0, 7 do
+				local ch = EEex_ReadU8(e + 0x14 + k) % 256
+				if ch == 0 then break end
+				name[#name + 1] = string.char(ch)
+			end
+			name = table.concat(name):upper()
+			if op == 171 then out[name] = true else subs[#subs + 1] = name end
+		end
+	end
+	if depth < 4 then for _, n in ipairs(subs) do grantsOf(n, out, seen, depth + 1) end end
+end
+
+-- the innate abilities the story gives in this game (set): ABSTART.2DA (the dreams) and the scripts above
+local function storyInnates()
+	if T.story then return T.story end
+	local out, seen = { SPIN822 = true, SPIN649 = true }, {}
+	local function spell(res)
+		out[res] = true
+		grantsOf(res, out, seen, 1)
+	end
+	if EEex_Resource_Fetch('ABSTART', '2DA') then
+		local a = EEex_Resource_Load2DA('ABSTART')
+		local w, h = EEex_Resource_Get2DADimensions(a)
+		for y = 0, h - 1 do
+			for x = 0, w - 1 do
+				local v = (EEex_Resource_GetAt2DAPoint(a, x, y) or ''):upper()
+				if #v > 1 and #v <= 8 and EEex_Resource_Fetch(v, 'SPL') then out[v] = true end
+			end
+		end
+		EEex_Resource_Free2DA(a)
+	end
+	for _, name in ipairs(STORY_SCRIPTS) do
+		local res = EEex_Resource_Fetch(name, 'BCS')
+		local data = res and res:Demand()
+		if data then
+			local ptr, word = EEex_UDToPtr(data), nil
+			for i = 0, res.nSize - 1 do
+				local ch = EEex_ReadU8(ptr + i)
+				if ch == 34 then
+					local v = word and #word > 1 and #word <= 8 and table.concat(word):upper()
+					if v and not seen[v] and EEex_Resource_Fetch(v, 'SPL') then spell(v) end
+					word = {}
+				elseif word and #word <= 8 then
+					word[#word + 1] = string.char(ch)
+				end
+			end
+		end
+	end
+	for _, name in ipairs(STORY_SPELLS) do grantsOf(name, out, seen, 1) end
+	T.story = out
+	return out
+end
+
+-- The innate abilities in a companion's own creature file (set), such as Mazzy's or Minsc's. A saved game writes "*" over
+-- the first letter of the file's name: then every file with the rest of the name and his script name counts.
+local function text(ptr, max)
+	local v = {}
+	for k = 0, max - 1 do
+		local ch = EEex_ReadU8(ptr + k)
+		if ch == 0 then break end
+		v[#v + 1] = string.char(ch)
+	end
+	return table.concat(v):upper()
+end
+local function creatureInnates(sp)
+	local out = {}
+	local name, script = sp.m_resref:get():upper(), sp.m_scriptName:get():upper()
+	if name == '' then return out end
+	local files = { name }
+	if name:sub(1, 1) == '*' then
+		files = {}
+		for ch in ('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_#!$%-'):gmatch('.') do files[#files + 1] = ch .. name:sub(2) end
+	end
+	for _, f in ipairs(files) do
+		local res = EEex_Resource_Fetch(f, 'CRE')
+		local data = res and res:Demand()
+		local base = data and EEex_UDToPtr(data)
+		if base and text(base + 0x280, 32) == script then
+			local first = base + EEex_ReadU32(base + 0x2A0)
+			for i = 0, EEex_ReadU32(base + 0x2A4) - 1 do
+				local e = first + 12 * i
+				if EEex_ReadU16(e + 10) == 2 then out[text(e, 8)] = true end
+			end
+		end
+	end
+	return out
+end
+
+-- What his class and kit gave him up to his levels: ability -> times. And the set of all abilities that never count as
+-- his own: high-level abilities, and what the class's abilities and his spells give when used (a druid's "back to
+-- human").
+local function classInnates(sp, withSpells)
+	local times, never, seen = {}, {}, {}
+	local label = CLASS_LABELS[sp.m_typeAI.m_Class]
+	if not label then return times, never end
+	local b = sp.m_baseStats
+	local levels = { b.m_level1, b.m_level2, b.m_level3 }
+	local kit = kitRow(kitOf(sp))
+	local kitTable = kit and at2DA('KITLIST', 'ABILITIES', kit)
+	local kitClass = kit and CLASS_LABELS[tonumber(at2DA('KITLIST', 'CLASS', kit) or '') or 0]
+	if kitTable == '*' or kitTable == '' then kitTable = nil end
+	local tables, top, used = {}, 1, false
+	for part in label:gmatch('[^_]+') do
+		local lv = levels[#tables + 1] or 1
+		top = math.max(top, lv)
+		local own = kitTable and kitClass == part
+		used = used or own
+		tables[#tables + 1] = { own and kitTable or CLAB_BASE[part], lv }
+	end
+	if kitTable and not used then tables[#tables + 1] = { kitTable, top } end
+	for _, t in ipairs(tables) do
+		if t[1] then
+			eachAbility(t[1], function(kind, res, column)
+				if column >= t[2] then return end
+				if kind == 'GA' then times[res] = (times[res] or 0) + 1 end
+				grantsOf(res, never, seen, 1)
+			end)
+		end
+	end
+	if withSpells then
+		if not T.hla then
+			T.hla = {}
+			local a, done = EEex_Resource_Load2DA('LUABBR'), {}
+			local w, h = EEex_Resource_Get2DADimensions(a)
+			for y = 0, h - 1 do
+				local abbr = (EEex_Resource_GetAt2DAPoint(a, 0, y) or ''):upper()
+				if abbr ~= '' and abbr ~= '*' and not done[abbr] then
+					done[abbr] = true
+					eachAbility('LU' .. abbr, function(kind, res)
+						if kind == 'GA' then T.hla[res] = true end
+						grantsOf(res, T.hla, {}, 1)
+					end)
+				end
+			end
+			EEex_Resource_Free2DA(a)
+		end
+		for res in pairs(T.hla) do never[res] = true end
+		for _, _, res in EEex_Sprite_GetKnownMageSpellsIterator(sp) do grantsOf(res, never, seen, 1) end
+		for _, _, res in EEex_Sprite_GetKnownPriestSpellsIterator(sp) do grantsOf(res, never, seen, 1) end
+	end
+	return times, never
+end
+
+-- his innate abilities: ability -> { uses, uses left today }
+local function innateUses(sp)
+	local out = {}
+	EEex_Utility_IterateCPtrList(sp.m_memorizedSpellsInnate:getReference(0), function(m)
+		local r = m.m_spellId:get():upper()
+		local u = out[r] or { 0, 0 }
+		out[r] = u
+		u[1] = u[1] + 1
+		if m.m_flags % 2 == 1 then u[2] = u[2] + 1 end
+	end)
+	return out
+end
+
+-- Noted before the respec: ability -> { uses, uses spent today }. Those bought with XP are his own even when the class
+-- has the same one: XP Exchange 1.7.6 counts each on the buyer, in a local named like the ability.
+local function ownInnates(sp)
+	local out = {}
+	local times, never = classInnates(sp, true)
+	local story, file = storyInnates(), creatureInnates(sp)
+	local bought = EEex_Sprite_GetLocalInt(sp, 'SY#XPSPT') > 0
+	for res, u in pairs(innateUses(sp)) do
+		local own = (story[res] or file[res]) and not never[res] and u[1] - (times[res] or 0) or 0
+		if bought then own = math.max(own, math.min(u[1], EEex_Sprite_GetLocalInt(sp, res))) end
+		if own > 0 then out[res] = { own, math.min(own, u[1] - u[2]) } end
+	end
+	return out
+end
+
+-- At the end: those that are gone, as a list for giveInnates. What the new class has at level 1 is not one of them.
+local function missingInnates(sp, own)
+	local list, spent = {}, {}
+	local now, times = innateUses(sp), classInnates(sp, false)
+	for res, o in pairs(own or {}) do
+		local kept = math.max(0, (now[res] and now[res][1] or 0) - (times[res] or 0))
+		for _ = 1, o[1] - kept do list[#list + 1] = res end
+		if o[1] > kept and o[2] > 0 then
+			spent[res] = { total = (now[res] and now[res][1] or 0) + o[1] - kept, spent = math.min(o[2], o[1] - kept) }
+		end
+	end
+	table.sort(list)
+	return list, spent
+end
+
+-- A power already used today comes back used: the effects above give fresh uses a moment later.
+local function markSpent()
+	local s = T.spent
+	if not s then return end
+	local o = EEex_GameObject_Get(s.id)
+	s.tries = s.tries + 1
+	if not o or s.tries > 10 then T.spent = nil return end
+	local sp = EEex_GameObject_CastUserType(o)
+	local now, left = innateUses(sp), false
+	for res, e in pairs(s.list) do
+		if now[res] and now[res][1] >= e.total then
+			local n = e.spent
+			EEex_Utility_IterateCPtrList(sp.m_memorizedSpellsInnate:getReference(0), function(m)
+				if n > 0 and m.m_flags % 2 == 1 and m.m_spellId:get():upper() == res then
+					m.m_flags = m.m_flags - 1
+					n = n - 1
+				end
+			end)
+			s.list[res] = nil
+		else
+			left = true
+		end
+	end
+	if not left then T.spent = nil end
+end
+
+local function giveInnates(sp, list)
+	for _, r in ipairs(list or {}) do
+		EEex_GameObject_ApplyEffect(sp, { effectID = 171, durationType = 1, res = r,
+			sourceID = sp.m_id, sourceTarget = sp.m_id })
+	end
+end
+
+local function takeBackLoans()
+	if T.id or T.dual then return end
+	for p = 0, (PSXP7_LastPortrait and PSXP7_LastPortrait() or 5) do
+		local sp = EEex_Sprite_GetInPortrait(p)
+		local loan = sp and EEex_Sprite_GetLocalInt(sp, 'SQRESPLN') or 0
+		if loan > 0 and EEex_Sprite_GetLocalInt(sp, 'SQRESPXP') == 0 then
+			local b = sp.m_baseStats
+			-- stat 44 = the derived XP: until it has caught up with the base one, "no level-up" means nothing yet
+			-- (Infinity_CanLevelUp gives a number, and 0 is true in Lua)
+			local can = Infinity_CanLevelUp(p)
+			if b.m_hitPoints > 0 and EEex_Sprite_GetStat(sp, 44) == b.m_xp and (not can or can == 0) then
+				local take = math.min(loan, b.m_xp)
+				EEex_Sprite_SetLocalInt(sp, 'SQRESPLN', loan - take)
+				if take > 0 then giveXP(sp, -take) end
+			end
+		end
+	end
 end
 
 -- the kept XP comes back once he has dual-classed
@@ -705,6 +1037,24 @@ local function holdLevelOne(sp)
 	sp.m_baseStats.m_level3 = parts >= 2 and 1 or 0
 end
 
+-- the derived levels = the base ones (shared with M_SQRECR.lua)
+function T.derivedLevels(sp)
+	local b, d = sp.m_baseStats, sp.m_derivedStats
+	d.m_nLevel1, d.m_nLevel2, d.m_nLevel3 = b.m_level1, b.m_level2, b.m_level3
+end
+
+-- While the panels run: back to level 1 as soon as they gave START_XP. Every frame, and right after a panel opens:
+-- "Done" on the proficiency page gives the abilities of the level he has at that moment, so a quick click gave those
+-- of level 7 (EET), and the level-ups gave levels 2-7 a second time (1.0.25.1; every 200 ms before). The game reads
+-- that level from the derived stats, which only follow the base ones a moment later: they are set as well.
+local function holdDuringPanels()
+	local sp = sprite()
+	if not sp or sp.m_baseStats.m_xp <= 0 then return end
+	holdLevelOne(sp)
+	T.derivedLevels(sp)
+	pcall(refreshStats, sp)
+end
+
 -- opts.necro (monsters, and M_SQNECR.lua's joining creatures): re-created from the CLASS step (the race stays);
 -- the necromancer's joining creatures also get the protagonist's XP (opts.xp1).
 function SQRespec_Begin(sp, opts)
@@ -714,13 +1064,29 @@ function SQRespec_Begin(sp, opts)
 	if not p or p < 0 then return false end
 	T.id = sp.m_id
 	T.xp = sp.m_baseStats.m_xp
+	T.lend = 0
+	if not (opts and opts.xp1) then
+		local ok, need = pcall(levelXP, sp)         -- before the old class goes
+		if ok then T.lend = math.max(0, need - T.xp) else T.lastError = 'level XP: ' .. tostring(need) end
+		T.xp = T.xp + T.lend
+	end
+	T.own = nil
+	if not necro then          -- a creature's own abilities go: it becomes a character
+		local okInn, inn = pcall(ownInnates, sp)
+		if okInn then T.own = inn else T.lastError = 'own abilities: ' .. tostring(inn) end
+	end
 	T.old = { id = EEex_ReadU32(cc() + 0x770), step = step(), portrait = EEex_ReadU32(cc() + 0x48),
 		mode = EEex_ReadU32(cc() + CC_MODE) }
 	EEex_WriteU32(cc() + CC_MODE, 0)
 	EEex_WriteU8(T.flag, 1)
 	T.spells = knownMage(sp)          -- the book, before it goes (grimoire of lost spells)
 	-- the old class goes, as when dual-classing: its spells, skills and special abilities
-	pcall(SQRespec_Eng_RemoveAbilities, cc(), EEex_UDToPtr(sp), 0, 1)
+	if SQRespec_Eng_RemoveClassAbilities then
+		pcall(SQRespec_Eng_RemoveAbilities, cc(), EEex_UDToPtr(sp), 0, 0)
+		pcall(SQRespec_Eng_RemoveClassAbilities, EEex_UDToPtr(sp), T.levelZero)
+	else
+		pcall(SQRespec_Eng_RemoveAbilities, cc(), EEex_UDToPtr(sp), 0, 1)
+	end
 	sp.m_baseStats.m_xp = 0
 	-- level 1 now, in the derived stats too: the engine takes the Constitution HP of the lost levels off the base
 	-- max HP when it sees the level drop (8 -> 1, CON 18: -28). Seen first at the end, it took the new level-1 HP
@@ -785,6 +1151,7 @@ function SQRespec_Continue()
 	local ok, err = pcall(function() createCharScreen:OnMenuButtonClick() end)
 	if not ok then T.lastError = tostring(err) end
 	if list then chargen.class = list end
+	holdDuringPanels()
 end
 
 -- The end: level-1 hit points, XP back (the game's level-up takes it from there), the screen as it was.
@@ -806,6 +1173,15 @@ function SQRespec_Finish()
 		if not ok then T.lastError = 'unequip: ' .. tostring(err) end
 		ok, err = pcall(settleSpells, sp)
 		if not ok then T.lastError = 'spells: ' .. tostring(err) end
+		ok, err = pcall(function()
+			local list, spent = missingInnates(sp, T.own)
+			giveInnates(sp, list)
+			if next(spent) then T.spent = { id = sp.m_id, list = spent, tries = 0 } end
+		end)
+		if not ok then T.lastError = 'own abilities: ' .. tostring(err) end
+		if (T.lend or 0) > 0 then
+			EEex_Sprite_SetLocalInt(sp, 'SQRESPLN', EEex_Sprite_GetLocalInt(sp, 'SQRESPLN') + T.lend)
+		end
 		-- a human in one class that can be dual-classed: choose the level of the first class first (John 2026-10-23)
 		ok, err = pcall(function()
 			if dualLabel(sp) and (T.xp or 0) > 0 then
@@ -828,6 +1204,7 @@ function SQRespec_Finish()
 		EEex_WriteU32(cc() + 0x48, T.old.portrait)
 		if T.old.mode then EEex_WriteU32(cc() + CC_MODE, T.old.mode) end
 	end
+	T.lend, T.own = nil, nil
 	T.id, T.old, T.xp, T.necro, T.lastStep, T.wantOpen = nil, nil, nil, nil, nil, nil
 	if Infinity_IsMenuOnStack('SQRESPEC') then Infinity_PopMenu('SQRESPEC') end
 	if Infinity_IsMenuOnStack('SQRESP_BACK') then Infinity_PopMenu('SQRESP_BACK') end
@@ -843,6 +1220,7 @@ function SQRespec_Tick()
 		local ok, err = pcall(watchClassPick)
 		if not ok then T.lastError = 'class pick: ' .. tostring(err) end
 	end
+	if T.id then holdDuringPanels() end
 	if T.next and now < T.next then return false end
 	T.next = now + 200
 	if not T.id then
@@ -850,11 +1228,14 @@ function SQRespec_Tick()
 			T.nextBank = now + 1000
 			local ok, err = pcall(checkBankedXP)
 			if not ok then T.lastError = 'bank: ' .. tostring(err) end
+			ok, err = pcall(markSpent)
+			if not ok then T.lastError = 'used abilities: ' .. tostring(err) end
+			ok, err = pcall(takeBackLoans)
+			if not ok then T.lastError = 'loan: ' .. tostring(err) end
 		end
 		return false
 	end
 	if not sprite() then SQRespec_Finish() return false end
-	if sprite().m_baseStats.m_xp > 0 then pcall(holdLevelOne, sprite()) pcall(refreshStats, sprite()) end
 	local s = step()
 	if panelOpen() then return false end
 	if Infinity_IsMenuOnStack('WORLD_DIALOG') then return false end

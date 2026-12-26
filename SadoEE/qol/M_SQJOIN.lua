@@ -9,6 +9,9 @@ portrait, so reordering the portraits changes nothing.
 Setting: the SadoEE options page, section Party, Join level (Off / 90 % / 100 %, Off by default: Baldur.lua
 [SadoQoL] 'Join Level'). The page writes it into SQJoin.MODE; read again on each join.
 
+XP a member traded away stays traded (1.0.25.2): XP Exchange 1.7.6 counts it on the member (local SY#XPSPT; all of
+his XP given up for a new class: local SY#XPRST), and it is left out of the XP he is raised to.
+
 Members already in the party when a game is loaded (or an area is read) are only noted: an NPC is raised when he
 joins, not on load.
 EEex only (no engine patch). Tuning live from the EEex console, e.g.  SQJoin.MODE = 2   SQJoin.EVERY = 250
@@ -22,6 +25,7 @@ T.EVERY = T.EVERY or 500        -- ms between two looks at the party
 T.SHARE = { [1] = 0.9, [2] = 1.0 }
 T.known = T.known or nil        -- ids of the members seen at the last look (nil = not looked yet since the load)
 T.last = T.last or 0
+T.xp = T.xp or {}               -- id -> XP at the last look (what a member held before he gave it all up)
 
 local function sprite(id)
 	if not id or id == -1 then return nil end
@@ -67,11 +71,24 @@ local function refreshStats(sp)
 		sourceID = sp.m_id, sourceTarget = sp.m_id })
 end
 
+local function traded(sp) return math.max(0, EEex_Sprite_GetLocalInt(sp, 'SY#XPSPT')) end
+
+-- All XP given up for a new class: the amount is what he held at the last look.
+local function noteGivenUp(sp)
+	if EEex_Sprite_GetLocalInt(sp, 'SY#XPRST') ~= 1 or not T.xp[sp.m_id] then return end
+	EEex_Sprite_SetLocalInt(sp, 'SY#XPSPT', traded(sp) + math.max(0, T.xp[sp.m_id] - sp.m_baseStats.m_xp))
+	EEex_Sprite_SetLocalInt(sp, 'SY#XPRST', 0)
+end
+
 local function catchUp(sp, hero, share)
 	if not sp or not hero or sp.m_id == hero.m_id then return end
-	local target = math.floor(hero.m_baseStats.m_xp * share)
-	if sp.m_baseStats.m_xp >= target then return end
-	sp.m_baseStats.m_xp = target
+	if EEex_Sprite_GetLocalInt(sp, 'SY#XPRST') == 1 then return end     -- gave up an unknown amount: stays as he is
+	local xp = hero.m_baseStats.m_xp
+	-- the share of all the protagonist earned, less what this member traded; never above the share of what he holds
+	local target = math.floor(math.min(xp * share, (xp + traded(hero)) * share - traded(sp)))
+	local loan = EEex_Sprite_GetLocalInt(sp, 'SQRESPLN')     -- lent by the respec, taken back later (M_SQRESP.lua)
+	if sp.m_baseStats.m_xp - loan >= target then return end
+	sp.m_baseStats.m_xp = target + loan
 	pcall(refreshStats, sp)
 end
 
@@ -90,6 +107,15 @@ function SQJoin_Tick()
 			if not T.known[id] then pcall(catchUp, sprite(id), hero, share) end
 		end
 	end
+	local xp = {}
+	for _, id in ipairs(ids) do
+		local sp = sprite(id)
+		if sp then
+			if T.known and T.known[id] then pcall(noteGivenUp, sp) end
+			xp[id] = sp.m_baseStats.m_xp
+		end
+	end
+	T.xp = xp
 	T.known = seen
 	return false
 end
