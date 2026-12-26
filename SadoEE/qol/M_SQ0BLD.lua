@@ -68,6 +68,7 @@ B.V266 = {
 	[0x140301F1A] = 0x1403018DA,
 	[0x140301F23] = 0x1403018E3,
 	[0x140302620] = 0x140301FE0,
+	[0x14036A9B0] = 0x14036A370,   -- CGameSprite::RemoveNewSpecialAbilities (Endarire's fork 1.0.25.1, EEex function_names.db)
 	[0x140374940] = 0x140374300,
 	[0x14038662E] = 0x140385FEE,
 	[0x140386638] = 0x140385FF8,

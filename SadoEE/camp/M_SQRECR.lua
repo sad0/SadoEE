@@ -290,6 +290,7 @@ function SQRecruit_Continue()
 	if T.wrapInGame then pcall(T.wrapInGame) end      -- (UI.MENU reloaded: CurrentlyInGame is new again)
 	local ok, err = pcall(function() createCharScreen:OnMenuButtonClick() end)
 	if not ok then T.lastError = tostring(err) end
+	pcall(T.hold)
 end
 
 -- ---- the gear screen (menu SQRECR_GEAR, John 2026-10-24) ----
@@ -935,6 +936,17 @@ function SQRecruit_Info()
 end
 
 -- ---- tick (menu SQRECR_TICK) ----
+-- Back to level 1 as soon as the panels gave START_XP, every frame: a quick "Done" on the proficiency page gave the
+-- abilities of level 7, and the level-ups gave levels 2-7 a second time (1.0.25.1, as in M_SQRESP.lua).
+function T.hold()
+	if T.phase ~= 'panels' or T.mode ~= 'create' then return end
+	local sp = sprite()
+	if not sp or sp.m_baseStats.m_xp <= 0 then return end
+	levelOne(sp)
+	if SQRespec and SQRespec.derivedLevels then SQRespec.derivedLevels(sp) end
+	refresh(sp)
+end
+
 local function tick()
 	local now = Infinity_GetClockTicks()
 	pcall(destroyLeft)
@@ -970,7 +982,7 @@ local function tick()
 	if T.mode == 'import' and T.imported and not panelOpen() then showMain() end
 	if not sprite() then SQRecruit_Abandon() return end
 	-- (the derived stats follow at once: a level drop seen later costs the HP written at the end, M_SQRESP.lua)
-	if T.mode == 'create' and sprite().m_baseStats.m_xp > 0 then levelOne(sprite()) refresh(sprite()) end
+	T.hold()
 	if rgGetCustomizedPortraitList and step() > STEP_COLORS + 1 and Infinity_IsMenuOnStack('CHARGEN_CUSTOMSOUNDS') then
 		Infinity_PopMenu('CHARGEN_CUSTOMSOUNDS')      -- IUI: its Done pops CHARACTER_COLOR, not its own page
 	end
@@ -1007,6 +1019,7 @@ end
 
 function SQRecruit_Tick()
 	local now = Infinity_GetClockTicks()
+	pcall(T.hold)
 	if T.next and now < T.next then return false end
 	T.next = now + 200
 	local ok, err = pcall(tick)
