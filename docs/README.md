@@ -2278,7 +2278,7 @@ Common points for #27, #28, #30 and #31:
 - **`PSXP7_Add(id)`.** Calls `CInfGame::AddCharacterToParty` (`0x14026D2D0` on v2.7.3, `0x14026D070` on v2.6.6) and needs `PStash.buildStub`.
 
 **`M_PSXENG.lua`** (tick menu `PSXENG_TICK`, world screen only, every `LOOT_MS` = 250 ms).
-- **Store buy list.** The global `store` becomes a proxy, so each engine rebuild of `store.storeItems` is sorted (`PSXEng.SORT` = `'type'` by default, or `'price'`, `'name'`, `false`).
+- **Store buy list.** The global `store` becomes a proxy, so each engine rebuild of `store.storeItems` goes through it. `PSXEng.SORT` = `false` by default keeps the game's own order, wishlisted items aside (issue #63: the old default `'type'` put armor first and bolts last in every store as soon as #40 was installed). `'type'`, `'price'` or `'name'` from the console sorts the rest. Test: `tests/store_order.lua`.
   - `CScreenStore:SelectStoreItem` / `SetStoreItemCount` are wrapped to map the shown row back to the engine row.
   - Ctrl + click toggles an item on the wishlist. Wishlisted items come first, with a `* ` name prefix.
 - **Loot API.** `PSXEng_AddLootListener(fn)`: backpack slots 18-33, scanned for portraits 0-5 only.
