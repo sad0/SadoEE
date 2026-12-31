@@ -5,7 +5,10 @@ Separate from M_PSTASH.lua on purpose: nothing here is wired into the installer 
 1. Merchant hook (store buy list, STORE_BUYSELL):
    The engine rebuilds the Lua table store.storeItems from scratch on every update (CScreenStore::UpdateBuySellPanel:
    lua_createtable + lua_settable on the global `store`). `store` is turned into a proxy whose raw table stays empty,
-   so each engine write goes through __newindex: the fresh list is sorted there, before anything draws it.
+   so each engine write goes through __newindex: the fresh list is reordered there, before anything draws it.
+   The game's own order is kept by default (issue #63, Cassius Jonus 2026-12-26: the old default 'type' put armor
+   first and bolts last in every store as soon as #40 was installed); only wishlisted items move to the top.
+   PSXEng.SORT = 'type' | 'price' | 'name' from the console sorts the rest too.
    Only the Lua view is reordered: the real store (CStore) and the screen's own item list are untouched. The two
    engine methods that take a row index (SelectStoreItem, SetStoreItemCount) are wrapped on the CScreenStore tolua
    class to translate the shown row back to the engine's row.
@@ -16,12 +19,12 @@ Separate from M_PSTASH.lua on purpose: nothing here is wired into the installer 
    in another member's backpack just before (a transfer inside the party, not loot). Polled from a tick menu on the
    world screen every PSXEng.LOOT_MS: an item bought or taken in another screen is reported on return to the world.
    The first scan after a load is a baseline (no events).
-Tuning from the EEex console: PSXEng.SORT = 'type' | 'price' | 'name' | false   PSXEng.DEBUG = true
+Tuning from the EEex console: PSXEng.SORT = false (default: the game's order) | 'type' | 'price' | 'name'   PSXEng.DEBUG = true
 --]]
 
 PSXEng = PSXEng or {}
 local X = PSXEng
-if X.SORT == nil then X.SORT = 'type' end
+if X.SORT == nil then X.SORT = false end -- the game's own store order (#63)
 X.LOOT_MS = X.LOOT_MS or 250
 X.DEBUG = X.DEBUG or false
 X.lootListeners = X.lootListeners or {}
@@ -125,7 +128,7 @@ local function hookStoreTable()
 		__psx = true,
 		__index = data,
 		__newindex = function(_, k, v)
-			if k == 'storeItems' and type(v) == 'table' and X.SORT then
+			if k == 'storeItems' and type(v) == 'table' then -- SORT false: wishlisted items first, the rest as the game lists them
 				local ok, err = pcall(sortStoreList, v)
 				if not ok then X.map = nil print('[PSXEng] store sort error: ' .. tostring(err)) end
 			end
