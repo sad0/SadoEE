@@ -820,9 +820,24 @@ local function knows(sp, res)
 	return false
 end
 
+-- Opcode 147 is the scroll's "write into the book": it rolls the learn chance (INTMOD.2DA) and, when the creature is
+-- on the party's side, gives party XP (XPBONUS.2DA LEARN_SPELL: 10 per spell level, shared by the party). A spell the
+-- character already had is given back, not learnt: no XP (only an EA past CONTROLCUTOFF gets none, so it is lifted
+-- for the call: the effect is applied at once, no frame passes) and no failed roll (tried again). True once known.
+local EA_NO_XP = 128   -- NEUTRAL, > CONTROLCUTOFF (30)
 local function learn(sp, res)
-	EEex_GameObject_ApplyEffect(sp, { effectID = 147, durationType = 1, res = res,
-		sourceID = sp.m_id, sourceTarget = sp.m_id })
+	local ea, live = sp.m_typeAI.m_EnemyAlly, sp.m_liveTypeAI.m_EnemyAlly
+	sp.m_typeAI.m_EnemyAlly, sp.m_liveTypeAI.m_EnemyAlly = EA_NO_XP, EA_NO_XP
+	local ok, err = pcall(function()
+		for _ = 1, 50 do
+			EEex_GameObject_ApplyEffect(sp, { effectID = 147, durationType = 1, res = res,
+				sourceID = sp.m_id, sourceTarget = sp.m_id })
+			if knows(sp, res) then return end
+		end
+	end)
+	sp.m_typeAI.m_EnemyAlly, sp.m_liveTypeAI.m_EnemyAlly = ea, live
+	if not ok then error(err, 0) end
+	return knows(sp, res)
 end
 
 local function partyHasGrimoire()
@@ -846,7 +861,7 @@ local function settleSpells(sp)
 	local lost = {}
 	for _, k in ipairs(old) do
 		if bookAllows(sp, k.res) then
-			if not knows(sp, k.res) then learn(sp, k.res) end
+			if not knows(sp, k.res) and not learn(sp, k.res) then lost[#lost + 1] = k.res end
 		else
 			lost[#lost + 1] = k.res
 		end
@@ -903,7 +918,7 @@ end
 function SQGrim_Learn(i)
 	if not SQGrim_CanLearn(i) then return end
 	local r, sp = row(i), reader()
-	learn(sp, r)
+	if not learn(sp, r) then return end      -- kept in the grimoire
 	local list = grimList()
 	for k = #list, 1, -1 do if list[k] == r then table.remove(list, k) end end
 	grimSave(list)
