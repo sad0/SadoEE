@@ -8,7 +8,8 @@ an optional component; plan: side-session-notes merge_plan_partystash_sadoqol.md
 
 The sources stay where they are edited (PartyStash\\ and SadoQoL\\ of the EET dev game); this script copies them, moves
 paths, renumbers components and strings, and writes SadoEE.tp2. Never edit <BGEE>\\SadoEE by hand: it is rebuilt.
-Hand-written SadoEE files: src/ (tra/<lang>/sadoee.tra: groups, guards, merged component names).
+Hand-written SadoEE files: src/ (tra/<lang>/sadoee.tra: groups, guards, merged component names; engine/M_SADOFX.lua:
+engine crash guards, copied by every component).
 
 Components: Party Stash keeps its numbers (#0-#7); camp block #10 camp, #11 grand merchant (was Party Stash #8, now
 needs the camp), #12 old scholar, #13 waiting at the camp, #16 quest chronicle (was Party Stash #9); quality of life #20-#31 (SadoQoL #0-#14 minus its sorted
@@ -328,6 +329,9 @@ README ~SadoEE/readme/readme-%%LANGUAGE%%.html~ ~SadoEE/readme/readme-english.ht
 // SadoEE replaces Party Stash and SadoQoL: same override files, so never both (uninstall theirs first).
 ALWAYS
 %s
+	// Engine crash guards (SadoEE #43: rest crash on a spell effect the engine gets as NULL). Copied by every
+	// component so they work without the party patch (#40); EEex loads M_*.lua, nothing happens without it.
+	COPY ~SadoEE/M_SADOFX.lua~ ~override~
 END
 
 %s
@@ -551,6 +555,7 @@ def main():
     os.makedirs(os.path.join(OUT, 'qol'))
     os.makedirs(os.path.join(OUT, 'camp'))
     copy_party_stash()
+    shutil.copy(os.path.join(SRC, 'engine', 'M_SADOFX.lua'), os.path.join(OUT, 'M_SADOFX.lua'))   # engine crash guards (#43)
     paths = copy_sadoqol()
     langs = languages()
     build_tra([d for _t, d in langs])
