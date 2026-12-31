@@ -1055,6 +1055,26 @@ local function holdDuringPanels()
 	pcall(refreshStats, sp)
 end
 
+-- The skills step (9) opens its panel in one of two ways (OnMenuButtonClick, Win 2.7.3 RVA 0x2BD497): XP at least
+-- the campaign's START_XP (EXPERIENCE_STARTING, or EXPERIENCE_STARTING25 in ToB) gives the creation page, the
+-- class's first-level points (PROFS FIRST_LEVEL) + those of the levels up to the derived ones; less XP is taken for
+-- an import to raise: OnLevelUp(START_XP), then the LEVEL-UP page (step 28), which counts only the levels gained and
+-- forgets the first level's. Held at 0 XP, a member re-created in SoD (64000), BG2 (89000) or ToB got that one: a
+-- Fighter with 2 points, a Sorcerer with no level-1 spells (issue #65, Summer201D 2026-12-30); BG1 (0) was fine.
+-- So for that one click his XP is above any START_XP; the levels stay at 1 and the creation page counts from them
+-- (it reads the derived levels, never the XP), and the XP he had comes back right after (shared with M_SQRECR.lua).
+local STEP_SKILLS = 9
+local ABOVE_START_XP = 0x7FFFFFFF
+function T.openStep(sp, open)
+	if not sp or step() ~= STEP_SKILLS then return open() end
+	local xp = sp.m_baseStats.m_xp
+	sp.m_baseStats.m_xp = ABOVE_START_XP
+	local ok, err = pcall(open)
+	sp.m_baseStats.m_xp = xp
+	if T.refreshStats then pcall(T.refreshStats, sp) end    -- the derived XP follows the base one again
+	if not ok then error(err, 0) end
+end
+
 -- opts.necro (monsters, and M_SQNECR.lua's joining creatures): re-created from the CLASS step (the race stays);
 -- the necromancer's joining creatures also get the protagonist's XP (opts.xp1).
 function SQRespec_Begin(sp, opts)
@@ -1148,7 +1168,7 @@ function SQRespec_Continue()
 	-- race bonus (John 2026-10-25), whatever stand-in race its class needed
 	if T.monster and sp and step() >= STEP_ALIGNMENT and sp.m_startTypeAI.m_Race ~= 1 then setRace(sp, 1) end
 	local list = T.monster and step() == STEP_CLASS and allClasses() or nil
-	local ok, err = pcall(function() createCharScreen:OnMenuButtonClick() end)
+	local ok, err = pcall(T.openStep, sp, function() createCharScreen:OnMenuButtonClick() end)
 	if not ok then T.lastError = tostring(err) end
 	if list then chargen.class = list end
 	holdDuringPanels()
