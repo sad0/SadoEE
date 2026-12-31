@@ -288,7 +288,14 @@ function SQRecruit_Continue()
 	end
 	if sp then selectRecruit(sp) end
 	if T.wrapInGame then pcall(T.wrapInGame) end      -- (UI.MENU reloaded: CurrentlyInGame is new again)
-	local ok, err = pcall(function() createCharScreen:OnMenuButtonClick() end)
+	-- created at level 1 (not an import): the skills step must open the creation page, not the level-up one (#65)
+	local open = function() createCharScreen:OnMenuButtonClick() end
+	local ok, err
+	if T.mode == 'create' and SQRespec and SQRespec.openStep then
+		ok, err = pcall(SQRespec.openStep, sp, open)
+	else
+		ok, err = pcall(open)
+	end
 	if not ok then T.lastError = tostring(err) end
 	pcall(T.hold)
 end
