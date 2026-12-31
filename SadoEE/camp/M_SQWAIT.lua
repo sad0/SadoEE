@@ -182,6 +182,25 @@ end
 --    Neera...), the leaving one, whose "no, stay" brings him back;
 --  - at the camp, a talk or leave action of his own that started anyway is cleared (not one a dialogue just gave him).
 -- Saves with ex-members already waiting: done as soon as they are loaded (sprite loaded listener, then the tick).
+-- Other scripts pull him back too (v1.0.23, issue #33, Summer201D: Baeloth sent to the camp was found again outside
+-- the Friendly Arm Inn; dismissed there again, he blinked away and back): EET's BG2300 area script MoveGlobal()s him
+-- to his spot whenever the party is there and he is not. At install, a script block that checks a creature out of the
+-- party (!InParty / !InPartyAllowDead "X") and only moves him also needs !Global("SQWAIT_X","GLOBAL",1): this global
+-- is 1 while X waits (SQWAIT_ + his script name). Story blocks still run (SoD's chapter moves, Neera's and Rasaad's
+-- quest creatures fetching them, a plot exit): a waiting ex-member found in another area than the camp (not just sent
+-- there) is no longer waiting: his place and SQWAIT_X freed at once, his scripts given back a few seconds later, into
+-- the slots the story left empty.
+local function waitVar(sp)
+	local ok, n = pcall(function() return sp.m_scriptName:get() end)
+	n = ok and string.upper(n or '') or ''
+	if n == '' or n == 'NONE' or #n > 25 or not string.find(n, '^[%w_#]+$') then return nil end
+	return 'SQWAIT_' .. n
+end
+local function setWaitVar(sp, v)
+	local n = waitVar(sp)
+	-- with the game's own SetGlobal action, as KickedOut (from the tick, never while a save is loading)
+	if n then pcall(EEex_Action_ExecuteResponseStringOnAIBaseInstantly, string.format('SetGlobal("%s","GLOBAL",%d)', n, v), sp) end
+end
 local function scriptOf(sp, field)
 	local ok, r = pcall(function() local sc = sp[field] return sc and sc.cResRef:get() or '' end)
 	r = ok and string.upper(r or '') or ''
@@ -223,8 +242,10 @@ local function quietScript(sp, stopTalk)
 		EEex_Action_ExecuteResponseStringOnAIBaseInstantly('ClearActions(Myself)', sp)
 	end
 	EEex_Sprite_SetLocalInt(sp, 'SQWAITQ', 1)
+	setWaitVar(sp, 1)
 end
 local function restoreScript(sp)
+	setWaitVar(sp, 0)
 	local def, ovr = EEex_Sprite_GetLocalString(sp, 'SQWAITDEF'), EEex_Sprite_GetLocalString(sp, 'SQWAITOVR')
 	local ko = EEex_Sprite_GetLocalInt(sp, 'SQWAITKO') == 1
 	if def == '' and ovr == '' and not ko and EEex_Sprite_GetLocalInt(sp, 'SQWAITQ') == 0 then return end
@@ -242,7 +263,7 @@ local function restoreScript(sp)
 		pcall(EEex_Action_ExecuteResponseStringOnAIBaseInstantly, 'SetGlobal("KickedOut","LOCALS",0)', sp)
 	end
 end
-T.defaultScript, T.scriptOf, T.quietScript = defaultScript, scriptOf, quietScript   -- (tests)
+T.defaultScript, T.scriptOf, T.quietScript, T.waitVar = defaultScript, scriptOf, quietScript, waitVar   -- (tests)
 
 -- dialogue SQKICK (EEex_LuaTrigger / EEex_LuaAction run with the ex-member as their object)
 function SQWait_Asking()
@@ -261,6 +282,7 @@ function SQWait_ToCamp()
 	local x, y = place(n)
 	EEex_Sprite_SetLocalInt(sp, 'SQWAITSLOT', n + 1)
 	EEex_Sprite_SetLocalInt(sp, 'SQWAITCAMP', 1)
+	T.waiting[sp.m_id], T.sentAt[sp.m_id] = true, Infinity_GetClockTicks()
 	keepDialog(sp)
 	quietScript(sp)
 	EEex_Action_QueueResponseStringOnAIBase(string.format('MoveGlobal("%s",Myself,[%d.%d])', T.CAMP, x, y), sp)
@@ -379,6 +401,49 @@ function T.respace(party, now)
 	for _ in pairs(moved) do T.lastRespace.moved = T.lastRespace.moved + 1 end
 end
 
+-- Moved out of the camp by a story script (see the header): no longer waiting there.
+T.waiting, T.sentAt, T.restoreAt = T.waiting or {}, T.sentAt or {}, T.restoreAt or {}
+T.SENT_MS = T.SENT_MS or 5000      -- just sent: his MoveGlobal() to the camp may not have run yet
+T.RESTORE_MS = T.RESTORE_MS or 3000   -- the story block's own ChangeAIScript() actions run first
+local function areaName(sp)
+	local ok, a = pcall(function() return sp.m_pArea and sp.m_pArea.m_resref:get() end)
+	return ok and a and string.upper(a) or nil   -- nil: his area is not in memory
+end
+local function spriteOf(id)
+	local o = EEex_GameObject_Get(id)
+	return o and o.m_objectType == 49 and EEex_GameObject_CastUserType(o) or nil
+end
+local function leftCamp(sp, now)
+	EEex_Sprite_SetLocalInt(sp, 'SQWAITCAMP', 0)
+	freeSlotOf(sp)
+	setWaitVar(sp, 0)
+	if string.upper(dialogOf(sp)) == 'SQKICK' then
+		local old = EEex_Sprite_GetLocalString(sp, 'SQWAITDLG')
+		EEex_Action_QueueResponseStringOnAIBase('SetDialog("' .. (old ~= '' and old or 'NONE') .. '")', sp)
+	end
+	T.restoreAt[sp.m_id] = now + T.RESTORE_MS
+	T.leftCount = (T.leftCount or 0) + 1
+end
+local function watchWaiting(party, now)
+	for id in pairs(T.waiting) do
+		local sp = spriteOf(id)
+		if not sp or party[id] or EEex_Sprite_GetLocalInt(sp, 'SQWAITCAMP') ~= 1 then T.waiting[id] = nil
+		else
+			local a = areaName(sp)
+			if a and a ~= T.CAMP and now - (T.sentAt[id] or -1e9) > T.SENT_MS then
+				T.waiting[id], T.sentAt[id] = nil, nil
+				leftCamp(sp, now)
+			end
+		end
+	end
+	for id, at in pairs(T.restoreAt) do
+		local sp = spriteOf(id)
+		if not sp or party[id] or EEex_Sprite_GetLocalInt(sp, 'SQWAITCAMP') == 1 then T.restoreAt[id] = nil
+		elseif now >= at then T.restoreAt[id] = nil pcall(restoreScript, sp) end
+	end
+end
+T.leftCamp = leftCamp   -- (tests)
+
 local function tick()
 	if e:GetActiveEngine() ~= worldScreen then return end
 	local now = Infinity_GetClockTicks()
@@ -421,11 +486,15 @@ local function tick()
 		for id in pairs(ids) do
 			local o = not party[id] and EEex_GameObject_Get(id)
 			local sp = o and o.m_objectType == 49 and EEex_GameObject_CastUserType(o)
-			if sp and EEex_Sprite_GetLocalInt(sp, 'SQWAITCAMP') == 1 and EEex_Sprite_GetLocalInt(sp, 'SQWAITQ') == 0 and alive(sp) then
-				pcall(quietScript, sp, false)
+			if sp and EEex_Sprite_GetLocalInt(sp, 'SQWAITCAMP') == 1 and alive(sp) then
+				T.waiting[id] = true
+				if EEex_Sprite_GetLocalInt(sp, 'SQWAITQ') == 0 then pcall(quietScript, sp, false)
+				else pcall(setWaitVar, sp, 1) end   -- saves of v1.0.21-22: his scripts were set aside, not this global
 			end
 		end
 	end
+	local okw, ew = pcall(watchWaiting, party, now)
+	if not okw then T.lastError = tostring(ew) end
 	pcall(T.respace, party, now)
 	-- While a dialogue runs (the ex-members' own leaving dialogues, another one being asked) the 60 s don't count:
 	-- with two members sent away together (Tweaks Anthology's separate NPC pairs: Jaheira and Khalid), the second one
