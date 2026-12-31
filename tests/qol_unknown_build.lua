@@ -9,7 +9,9 @@ setmetatable(_G, { __index = function(_, k)
 	return nil
 end })
 IEX_Features = { platform = 'linux64', nativeHooks = {} }
-SQTrap = {}   -- M_SQMODE.lua patches at load when #0 is installed
+-- M_SQMODE.lua patches once the game state is initialized (since v1.0.18, #32): keep its listener and fire it below
+local initListeners = {}
+function EEex_GameState_AddInitializedListener(f) initListeners[#initListeners + 1] = f end
 local reads = 0
 function EEex_ReadU8(a) reads = reads + 1 if a == nil then error('read at nil') end return 0 end
 local logs = {}
@@ -23,6 +25,10 @@ for _, f in ipairs(files) do
 	local ok, err = chunk ~= nil, e
 	if chunk then ok, err = pcall(chunk) end
 	if not ok then failed = true io.write('FAIL load ', f, ': ', tostring(err), '\n') end
+end
+for _, f in ipairs(initListeners) do
+	local ok, err = pcall(f)
+	if not ok then failed = true io.write('FAIL init listener: ', tostring(err), '\n') end
 end
 local skipped = 0
 for _, l in ipairs(logs) do
