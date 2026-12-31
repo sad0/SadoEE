@@ -760,7 +760,14 @@ function PStash_Weight()
 		cap = cap + allowance(sp)
 		for i = 0, 38 do
 			local it = sp.m_equipment.m_items:get(i)
-			if it then load = load + itemWeight(it.pRes.resref:get(), it.m_useCount1) end
+			-- m_useCount1 is the stack size only for stackable items; on a wand or any charged item it is the
+			-- charges left, which must not multiply the weight (issue #54: 100-charge wand weighed 100).
+			if it then
+				local res = it.pRes.resref:get()
+				local info = PStash_ItemInfo(res)
+				local units = info and info.stack > 1 and it.m_useCount1 or 1
+				load = load + itemWeight(res, units)
+			end
 		end
 	end
 	-- The stash: items a collected bag holds weigh nothing (John), the rest counts.
