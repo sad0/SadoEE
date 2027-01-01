@@ -274,7 +274,9 @@ shown character's feet. Otherwise the save keeps the `PSTASH` store contents and
 reinstall. The code does not document what happens to the `PSTASH` items in slot 33 once `PSTASH.ITM` is gone.
 
 ##### Install-time options / predicates
-- `REQUIRE_PREDICATE MOD_IS_INSTALLED ~EEex.tp2~ (ID_OF_LABEL ~EEex.tp2~ ~B3-EEex-Main~) @2`.
+- EEex's main component: `REQUIRE_PREDICATE MOD_IS_INSTALLED ~EEex.tp2~ (ID_OF_LABEL ~EEex.tp2~ ~B3-EEex-Main~) @2`. When the label cannot be read (`ID_OF_LABEL` < 0: WeiDU for Linux with
+  `--no-case-fold` looks for `EEex.TP2`, issue #70, WeiDUorg/weidu#411), EEex #0 or #1 in WeiDU.log is enough. Same test for every component that
+  needs EEex; the components that need another SadoEE one (camp, scholar, big party) test its number. `label_free_predicates` in `build_sadoee.py` writes both.
 - Each game group is hidden by its `SUBCOMPONENT` predicate. A forced install on the wrong game fails with `@12` (BGEE only) or `@13` (BG2EE/EET only).
 - The four looks are mutually exclusive (one `SUBCOMPONENT` group per game).
 - Runtime supports builds 2.7.3.0 and 2.6.6.0 only (table `P.BUILDS`).

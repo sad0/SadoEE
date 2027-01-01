@@ -384,7 +384,7 @@ END
         if n == 40:   # the big party's XP mode (v1.0.6) is a row of the options page: #40 installs the page too
             b = b.rstrip('\n') + '\n' + OPTIONS_PAGE + '\n'
         parts.append(add_group(b, GROUP_ENGINE))
-    return switch_pack(''.join(parts))
+    return label_free_predicates(switch_pack(''.join(parts)))
 
 
 # The SadoEE options page, as the switchable components copy it (SadoQoL.tp2, paths moved, strings +1000).
@@ -442,6 +442,27 @@ def switch_pack(text):
             'LABEL ~SADOEE-SWITCHABLE-CHOOSE~\n\n'
             % (PACK_ALL, EEX_PRED, '\n'.join(bodies), PACK_NONE, PACK_CHOOSE))
     return pre + pack + ''.join(out)
+
+
+def label_free_predicates(text):
+    """ID_OF_LABEL opens the other tp2. WeiDU for Linux run with --no-case-fold looks for EEex/EEex.TP2 (its own upper
+    case extension) and finds nothing, so every component that needs EEex or the camp was skipped (issue #70,
+    WeiDUorg/weidu#411). Our own components: their number, as their tp2 is this one. EEex: the label first, as its
+    main component was #0 and is #1 since 1.3; only when the label cannot be read, WeiDU.log's #0 or #1."""
+    numbers = {}
+    for b in blocks(text)[1]:
+        label = re.search(r'(?m)^LABEL ~([^~]+)~', b)
+        if label:
+            numbers[label.group(1)] = designated(b)
+    text = re.sub(r'MOD_IS_INSTALLED ~SadoEE\.tp2~ \(ID_OF_LABEL ~SadoEE\.tp2~ ~([^~]+)~\)',
+                  lambda m: 'MOD_IS_INSTALLED ~SadoEE.tp2~ %d' % numbers[m.group(1)], text)
+    label = '(ID_OF_LABEL ~EEex.tp2~ ~B3-EEex-Main~)'
+    test = 'REQUIRE_PREDICATE MOD_IS_INSTALLED ~EEex.tp2~ ' + label
+    text = text.replace(test, 'REQUIRE_PREDICATE (MOD_IS_INSTALLED ~EEex.tp2~ %s OR (%s < 0 AND '
+                        '(MOD_IS_INSTALLED ~EEex.tp2~ 0 OR MOD_IS_INSTALLED ~EEex.tp2~ 1)))' % (label, label))
+    left = [l for l in text.splitlines() if 'ID_OF_LABEL' in l and not l.startswith('REQUIRE_PREDICATE (MOD_IS_INSTALLED ~EEex.tp2~')]
+    assert not left, 'ID_OF_LABEL left as the only test: %s' % left
+    return text
 
 
 README_CSS = ('body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:2em auto;padding:0 1em;background:#1b1712;'
