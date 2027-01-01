@@ -676,11 +676,12 @@ local function missingInnates(sp, own)
 	local list, spent = {}, {}
 	local now, times = innateUses(sp), classInnates(sp, false)
 	for res, o in pairs(own or {}) do
-		local kept = math.max(0, (now[res] and now[res][1] or 0) - (times[res] or 0))
+		local have = now[res] and now[res][1] or 0
+		local kept = math.max(0, have - (times[res] or 0))
 		for _ = 1, o[1] - kept do list[#list + 1] = res end
-		if o[1] > kept and o[2] > 0 then
-			spent[res] = { total = (now[res] and now[res][1] or 0) + o[1] - kept, spent = math.min(o[2], o[1] - kept) }
-		end
+		-- used today: used still. The skills step ends with a rest that makes every innate ready (CompleteCharacterSkills
+		-- -> CGameSprite::Rest), so those he kept are marked again too, not only those given back (#69)
+		if o[2] > 0 then spent[res] = { total = have + math.max(0, o[1] - kept), spent = o[2] } end
 	end
 	table.sort(list)
 	return list, spent
@@ -1090,6 +1091,29 @@ function T.openStep(sp, open)
 	if not ok then error(err, 0) end
 end
 
+-- Bhaalspawn powers (issue #69, Summer201D 2027-01-01). CompleteCharacterSkills ends with
+-- CGameSprite::SetUpBaalAbilities (Win 2.7.3 RVA 0x377050, 2.6.6 0x376A10) when the screen's party slot (+0x804,
+-- tested at 2.7.3 RVA 0x2B3B0F, 2.6.6 0x2B348F) is 0 and the campaign keeps the powers (CAMPAIGN.2DA KEEP_POWERS:
+-- SOA and SOD in EET) or, with no campaign, in BG2EE. It wipes every innate but two powers per group, the class
+-- abilities ("..CL...") and SPPR731 / SPPR732, then tops each group up to two by a roll on the alignment (SPIN101 to
+-- SPIN106: six powers for a character who had none). ABSTART.2DA plays no part: the engine loads it and never reads
+-- it. The protagonist's creation leaves 0 there, so a re-created companion, a recruit or a necromancer's creature got
+-- six powers in SoD and BG2 and lost the innates the wipe took, and a power the protagonist had used came back
+-- fresh. While our class panels run the slot holds another number: nothing else reads it before the appearance step
+-- (the Biography panel does: M_SQRECR.lua puts the old value back from the appearance step on). An import runs the
+-- skills step too (CScreenCreateChar::ImportCharacter, for a Shadows of Amn or later file): there the slot is the
+-- one he joins, also the engine's number for his imported biography (strref 0xF0000D + slot, not the protagonist's).
+local CC_SLOT = 0x804
+function T.slotOff(slot)
+	if T.savedSlot == nil then T.savedSlot = EEex_ReadU32(cc() + CC_SLOT) end
+	EEex_WriteU32(cc() + CC_SLOT, math.max(1, slot or 1))
+end
+function T.slotBack()
+	if T.savedSlot == nil then return end
+	EEex_WriteU32(cc() + CC_SLOT, T.savedSlot)
+	T.savedSlot = nil
+end
+
 -- opts.necro (monsters, and M_SQNECR.lua's joining creatures): re-created from the CLASS step (the race stays);
 -- the necromancer's joining creatures also get the protagonist's XP (opts.xp1).
 function SQRespec_Begin(sp, opts)
@@ -1114,6 +1138,7 @@ function SQRespec_Begin(sp, opts)
 		mode = EEex_ReadU32(cc() + CC_MODE) }
 	EEex_WriteU32(cc() + CC_MODE, 0)
 	EEex_WriteU8(T.flag, 1)
+	T.slotOff()          -- no Bhaalspawn powers from the skills step (#69)
 	T.spells = knownMage(sp)          -- the book, before it goes (grimoire of lost spells)
 	-- the old class goes, as when dual-classing: its spells, skills and special abilities
 	if SQRespec_Eng_RemoveClassAbilities then
@@ -1239,6 +1264,7 @@ function SQRespec_Finish()
 		EEex_WriteU32(cc() + 0x48, T.old.portrait)
 		if T.old.mode then EEex_WriteU32(cc() + CC_MODE, T.old.mode) end
 	end
+	T.slotBack()
 	T.lend, T.own = nil, nil
 	T.id, T.old, T.xp, T.necro, T.lastStep, T.wantOpen = nil, nil, nil, nil, nil, nil
 	if Infinity_IsMenuOnStack('SQRESPEC') then Infinity_PopMenu('SQRESPEC') end
