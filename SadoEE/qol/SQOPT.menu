@@ -602,6 +602,2690 @@ menu
 		action "SQOpt_MouseClick(10)"
 		actionAlt "SQOpt_MouseClear(10)"
 	}
+	-- enemy strength: begin (src/build_foe_menu.py)
+	label
+	{
+		area 244 110 100 32
+		enabled "SQFoe_Shown()"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 245 111 98 30
+		enabled "SQFoe_Shown()"
+		fill 236 218 180 255
+	}
+	label
+	{
+		area 245 111 98 30
+		enabled "SQFoe_LevelShown(1)"
+		fill 144 16 16 255
+	}
+	button
+	{
+		area 244 110 100 32
+		enabled "SQFoe_Shown()"
+		text lua "SQFoe_LevelText(1)"
+		text style "normal_parchment"
+		text align center center
+		action "SQFoe_LevelClick(1)"
+	}
+	label
+	{
+		area 348 110 100 32
+		enabled "SQFoe_Shown()"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 349 111 98 30
+		enabled "SQFoe_Shown()"
+		fill 236 218 180 255
+	}
+	label
+	{
+		area 349 111 98 30
+		enabled "SQFoe_LevelShown(2)"
+		fill 144 16 16 255
+	}
+	button
+	{
+		area 348 110 100 32
+		enabled "SQFoe_Shown()"
+		text lua "SQFoe_LevelText(2)"
+		text style "normal_parchment"
+		text align center center
+		action "SQFoe_LevelClick(2)"
+	}
+	label
+	{
+		area 452 110 100 32
+		enabled "SQFoe_Shown()"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 453 111 98 30
+		enabled "SQFoe_Shown()"
+		fill 236 218 180 255
+	}
+	label
+	{
+		area 453 111 98 30
+		enabled "SQFoe_LevelShown(3)"
+		fill 144 16 16 255
+	}
+	button
+	{
+		area 452 110 100 32
+		enabled "SQFoe_Shown()"
+		text lua "SQFoe_LevelText(3)"
+		text style "normal_parchment"
+		text align center center
+		action "SQFoe_LevelClick(3)"
+	}
+	label
+	{
+		area 556 110 100 32
+		enabled "SQFoe_Shown()"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 557 111 98 30
+		enabled "SQFoe_Shown()"
+		fill 236 218 180 255
+	}
+	label
+	{
+		area 557 111 98 30
+		enabled "SQFoe_LevelShown(4)"
+		fill 144 16 16 255
+	}
+	button
+	{
+		area 556 110 100 32
+		enabled "SQFoe_Shown()"
+		text lua "SQFoe_LevelText(4)"
+		text style "normal_parchment"
+		text align center center
+		action "SQFoe_LevelClick(4)"
+	}
+	label
+	{
+		area 244 160 240 26
+		enabled "SQFoe_Shown()"
+		text lua "SQFoe_RowName(1)"
+		text style "label_parchment"
+		text align left center
+	}
+	label
+	{
+		area 484 160 176 26
+		enabled "SQFoe_Shown()"
+		text lua "SQFoe_RowValue(1)"
+		text style "label_parchment"
+		text align right center
+	}
+	label
+	{
+		area 276 195 352 8
+		enabled "SQFoe_Shown()"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 277 196 350 6
+		enabled "SQFoe_Shown()"
+		fill 148 122 88 255
+	}
+	label
+	{
+		area 278 196 19 6
+		enabled "SQFoe_BarShown(1,0)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 297 196 20 6
+		enabled "SQFoe_BarShown(1,1)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 317 196 19 6
+		enabled "SQFoe_BarShown(1,2)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 336 196 19 6
+		enabled "SQFoe_BarShown(1,3)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 355 196 20 6
+		enabled "SQFoe_BarShown(1,4)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 375 196 19 6
+		enabled "SQFoe_BarShown(1,5)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 394 196 19 6
+		enabled "SQFoe_BarShown(1,6)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 413 196 20 6
+		enabled "SQFoe_BarShown(1,7)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 433 196 19 6
+		enabled "SQFoe_BarShown(1,8)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 452 196 19 6
+		enabled "SQFoe_BarShown(1,9)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 471 196 20 6
+		enabled "SQFoe_BarShown(1,10)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 491 196 19 6
+		enabled "SQFoe_BarShown(1,11)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 510 196 19 6
+		enabled "SQFoe_BarShown(1,12)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 529 196 20 6
+		enabled "SQFoe_BarShown(1,13)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 549 196 19 6
+		enabled "SQFoe_BarShown(1,14)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 568 196 19 6
+		enabled "SQFoe_BarShown(1,15)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 587 196 20 6
+		enabled "SQFoe_BarShown(1,16)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 607 196 19 6
+		enabled "SQFoe_BarShown(1,17)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 277 189 2 20
+		enabled "SQFoe_OwnShown(1,0)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 296 189 2 20
+		enabled "SQFoe_OwnShown(1,1)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 316 189 2 20
+		enabled "SQFoe_OwnShown(1,2)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 335 189 2 20
+		enabled "SQFoe_OwnShown(1,3)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 354 189 2 20
+		enabled "SQFoe_OwnShown(1,4)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 374 189 2 20
+		enabled "SQFoe_OwnShown(1,5)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 393 189 2 20
+		enabled "SQFoe_OwnShown(1,6)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 412 189 2 20
+		enabled "SQFoe_OwnShown(1,7)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 432 189 2 20
+		enabled "SQFoe_OwnShown(1,8)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 451 189 2 20
+		enabled "SQFoe_OwnShown(1,9)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 470 189 2 20
+		enabled "SQFoe_OwnShown(1,10)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 490 189 2 20
+		enabled "SQFoe_OwnShown(1,11)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 509 189 2 20
+		enabled "SQFoe_OwnShown(1,12)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 528 189 2 20
+		enabled "SQFoe_OwnShown(1,13)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 548 189 2 20
+		enabled "SQFoe_OwnShown(1,14)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 567 189 2 20
+		enabled "SQFoe_OwnShown(1,15)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 586 189 2 20
+		enabled "SQFoe_OwnShown(1,16)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 606 189 2 20
+		enabled "SQFoe_OwnShown(1,17)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 625 189 2 20
+		enabled "SQFoe_OwnShown(1,18)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 273 189 10 20
+		enabled "SQFoe_MarkShown(1,0)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 274 190 8 18
+		enabled "SQFoe_MarkShown(1,0)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 292 189 10 20
+		enabled "SQFoe_MarkShown(1,1)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 293 190 8 18
+		enabled "SQFoe_MarkShown(1,1)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 312 189 10 20
+		enabled "SQFoe_MarkShown(1,2)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 313 190 8 18
+		enabled "SQFoe_MarkShown(1,2)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 331 189 10 20
+		enabled "SQFoe_MarkShown(1,3)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 332 190 8 18
+		enabled "SQFoe_MarkShown(1,3)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 350 189 10 20
+		enabled "SQFoe_MarkShown(1,4)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 351 190 8 18
+		enabled "SQFoe_MarkShown(1,4)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 370 189 10 20
+		enabled "SQFoe_MarkShown(1,5)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 371 190 8 18
+		enabled "SQFoe_MarkShown(1,5)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 389 189 10 20
+		enabled "SQFoe_MarkShown(1,6)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 390 190 8 18
+		enabled "SQFoe_MarkShown(1,6)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 408 189 10 20
+		enabled "SQFoe_MarkShown(1,7)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 409 190 8 18
+		enabled "SQFoe_MarkShown(1,7)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 428 189 10 20
+		enabled "SQFoe_MarkShown(1,8)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 429 190 8 18
+		enabled "SQFoe_MarkShown(1,8)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 447 189 10 20
+		enabled "SQFoe_MarkShown(1,9)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 448 190 8 18
+		enabled "SQFoe_MarkShown(1,9)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 466 189 10 20
+		enabled "SQFoe_MarkShown(1,10)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 467 190 8 18
+		enabled "SQFoe_MarkShown(1,10)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 486 189 10 20
+		enabled "SQFoe_MarkShown(1,11)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 487 190 8 18
+		enabled "SQFoe_MarkShown(1,11)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 505 189 10 20
+		enabled "SQFoe_MarkShown(1,12)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 506 190 8 18
+		enabled "SQFoe_MarkShown(1,12)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 524 189 10 20
+		enabled "SQFoe_MarkShown(1,13)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 525 190 8 18
+		enabled "SQFoe_MarkShown(1,13)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 544 189 10 20
+		enabled "SQFoe_MarkShown(1,14)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 545 190 8 18
+		enabled "SQFoe_MarkShown(1,14)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 563 189 10 20
+		enabled "SQFoe_MarkShown(1,15)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 564 190 8 18
+		enabled "SQFoe_MarkShown(1,15)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 582 189 10 20
+		enabled "SQFoe_MarkShown(1,16)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 583 190 8 18
+		enabled "SQFoe_MarkShown(1,16)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 602 189 10 20
+		enabled "SQFoe_MarkShown(1,17)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 603 190 8 18
+		enabled "SQFoe_MarkShown(1,17)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 621 189 10 20
+		enabled "SQFoe_MarkShown(1,18)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 622 190 8 18
+		enabled "SQFoe_MarkShown(1,18)"
+		fill 144 16 16 255
+	}
+	button
+	{
+		area 270 186 17 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(1,0)"
+	}
+	button
+	{
+		area 287 186 20 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(1,1)"
+	}
+	button
+	{
+		area 307 186 19 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(1,2)"
+	}
+	button
+	{
+		area 326 186 19 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(1,3)"
+	}
+	button
+	{
+		area 345 186 20 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(1,4)"
+	}
+	button
+	{
+		area 365 186 19 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(1,5)"
+	}
+	button
+	{
+		area 384 186 19 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(1,6)"
+	}
+	button
+	{
+		area 403 186 20 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(1,7)"
+	}
+	button
+	{
+		area 423 186 19 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(1,8)"
+	}
+	button
+	{
+		area 442 186 19 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(1,9)"
+	}
+	button
+	{
+		area 461 186 20 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(1,10)"
+	}
+	button
+	{
+		area 481 186 19 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(1,11)"
+	}
+	button
+	{
+		area 500 186 19 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(1,12)"
+	}
+	button
+	{
+		area 519 186 20 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(1,13)"
+	}
+	button
+	{
+		area 539 186 19 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(1,14)"
+	}
+	button
+	{
+		area 558 186 19 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(1,15)"
+	}
+	button
+	{
+		area 577 186 20 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(1,16)"
+	}
+	button
+	{
+		area 597 186 19 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(1,17)"
+	}
+	button
+	{
+		area 616 186 18 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(1,18)"
+	}
+	label
+	{
+		area 244 188 22 22
+		enabled "SQFoe_Shown()"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 245 189 20 20
+		enabled "SQFoe_Shown()"
+		fill 236 218 180 255
+	}
+	button
+	{
+		area 244 188 22 22
+		enabled "SQFoe_Shown()"
+		text lua "'-'"
+		text style "normal_parchment"
+		text align center center
+		action "SQFoe_StepClick(1,-1)"
+	}
+	label
+	{
+		area 638 188 22 22
+		enabled "SQFoe_Shown()"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 639 189 20 20
+		enabled "SQFoe_Shown()"
+		fill 236 218 180 255
+	}
+	button
+	{
+		area 638 188 22 22
+		enabled "SQFoe_Shown()"
+		text lua "'+'"
+		text style "normal_parchment"
+		text align center center
+		action "SQFoe_StepClick(1,1)"
+	}
+	label
+	{
+		area 244 234 240 26
+		enabled "SQFoe_Shown()"
+		text lua "SQFoe_RowName(2)"
+		text style "label_parchment"
+		text align left center
+	}
+	label
+	{
+		area 484 234 176 26
+		enabled "SQFoe_Shown()"
+		text lua "SQFoe_RowValue(2)"
+		text style "label_parchment"
+		text align right center
+	}
+	label
+	{
+		area 276 269 352 8
+		enabled "SQFoe_Shown()"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 277 270 350 6
+		enabled "SQFoe_Shown()"
+		fill 148 122 88 255
+	}
+	label
+	{
+		area 278 270 23 6
+		enabled "SQFoe_BarShown(2,0)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 301 270 23 6
+		enabled "SQFoe_BarShown(2,1)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 324 270 24 6
+		enabled "SQFoe_BarShown(2,2)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 348 270 23 6
+		enabled "SQFoe_BarShown(2,3)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 371 270 23 6
+		enabled "SQFoe_BarShown(2,4)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 394 270 23 6
+		enabled "SQFoe_BarShown(2,5)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 417 270 23 6
+		enabled "SQFoe_BarShown(2,6)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 440 270 24 6
+		enabled "SQFoe_BarShown(2,7)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 464 270 23 6
+		enabled "SQFoe_BarShown(2,8)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 487 270 23 6
+		enabled "SQFoe_BarShown(2,9)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 510 270 23 6
+		enabled "SQFoe_BarShown(2,10)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 533 270 23 6
+		enabled "SQFoe_BarShown(2,11)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 556 270 24 6
+		enabled "SQFoe_BarShown(2,12)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 580 270 23 6
+		enabled "SQFoe_BarShown(2,13)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 603 270 23 6
+		enabled "SQFoe_BarShown(2,14)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 277 263 2 20
+		enabled "SQFoe_OwnShown(2,0)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 300 263 2 20
+		enabled "SQFoe_OwnShown(2,1)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 323 263 2 20
+		enabled "SQFoe_OwnShown(2,2)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 347 263 2 20
+		enabled "SQFoe_OwnShown(2,3)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 370 263 2 20
+		enabled "SQFoe_OwnShown(2,4)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 393 263 2 20
+		enabled "SQFoe_OwnShown(2,5)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 416 263 2 20
+		enabled "SQFoe_OwnShown(2,6)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 439 263 2 20
+		enabled "SQFoe_OwnShown(2,7)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 463 263 2 20
+		enabled "SQFoe_OwnShown(2,8)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 486 263 2 20
+		enabled "SQFoe_OwnShown(2,9)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 509 263 2 20
+		enabled "SQFoe_OwnShown(2,10)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 532 263 2 20
+		enabled "SQFoe_OwnShown(2,11)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 555 263 2 20
+		enabled "SQFoe_OwnShown(2,12)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 579 263 2 20
+		enabled "SQFoe_OwnShown(2,13)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 602 263 2 20
+		enabled "SQFoe_OwnShown(2,14)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 625 263 2 20
+		enabled "SQFoe_OwnShown(2,15)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 273 263 10 20
+		enabled "SQFoe_MarkShown(2,0)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 274 264 8 18
+		enabled "SQFoe_MarkShown(2,0)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 296 263 10 20
+		enabled "SQFoe_MarkShown(2,1)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 297 264 8 18
+		enabled "SQFoe_MarkShown(2,1)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 319 263 10 20
+		enabled "SQFoe_MarkShown(2,2)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 320 264 8 18
+		enabled "SQFoe_MarkShown(2,2)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 343 263 10 20
+		enabled "SQFoe_MarkShown(2,3)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 344 264 8 18
+		enabled "SQFoe_MarkShown(2,3)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 366 263 10 20
+		enabled "SQFoe_MarkShown(2,4)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 367 264 8 18
+		enabled "SQFoe_MarkShown(2,4)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 389 263 10 20
+		enabled "SQFoe_MarkShown(2,5)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 390 264 8 18
+		enabled "SQFoe_MarkShown(2,5)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 412 263 10 20
+		enabled "SQFoe_MarkShown(2,6)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 413 264 8 18
+		enabled "SQFoe_MarkShown(2,6)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 435 263 10 20
+		enabled "SQFoe_MarkShown(2,7)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 436 264 8 18
+		enabled "SQFoe_MarkShown(2,7)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 459 263 10 20
+		enabled "SQFoe_MarkShown(2,8)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 460 264 8 18
+		enabled "SQFoe_MarkShown(2,8)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 482 263 10 20
+		enabled "SQFoe_MarkShown(2,9)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 483 264 8 18
+		enabled "SQFoe_MarkShown(2,9)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 505 263 10 20
+		enabled "SQFoe_MarkShown(2,10)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 506 264 8 18
+		enabled "SQFoe_MarkShown(2,10)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 528 263 10 20
+		enabled "SQFoe_MarkShown(2,11)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 529 264 8 18
+		enabled "SQFoe_MarkShown(2,11)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 551 263 10 20
+		enabled "SQFoe_MarkShown(2,12)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 552 264 8 18
+		enabled "SQFoe_MarkShown(2,12)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 575 263 10 20
+		enabled "SQFoe_MarkShown(2,13)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 576 264 8 18
+		enabled "SQFoe_MarkShown(2,13)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 598 263 10 20
+		enabled "SQFoe_MarkShown(2,14)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 599 264 8 18
+		enabled "SQFoe_MarkShown(2,14)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 621 263 10 20
+		enabled "SQFoe_MarkShown(2,15)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 622 264 8 18
+		enabled "SQFoe_MarkShown(2,15)"
+		fill 144 16 16 255
+	}
+	button
+	{
+		area 270 260 19 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(2,0)"
+	}
+	button
+	{
+		area 289 260 23 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(2,1)"
+	}
+	button
+	{
+		area 312 260 24 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(2,2)"
+	}
+	button
+	{
+		area 336 260 23 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(2,3)"
+	}
+	button
+	{
+		area 359 260 23 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(2,4)"
+	}
+	button
+	{
+		area 382 260 23 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(2,5)"
+	}
+	button
+	{
+		area 405 260 23 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(2,6)"
+	}
+	button
+	{
+		area 428 260 24 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(2,7)"
+	}
+	button
+	{
+		area 452 260 23 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(2,8)"
+	}
+	button
+	{
+		area 475 260 23 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(2,9)"
+	}
+	button
+	{
+		area 498 260 23 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(2,10)"
+	}
+	button
+	{
+		area 521 260 23 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(2,11)"
+	}
+	button
+	{
+		area 544 260 24 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(2,12)"
+	}
+	button
+	{
+		area 568 260 23 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(2,13)"
+	}
+	button
+	{
+		area 591 260 23 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(2,14)"
+	}
+	button
+	{
+		area 614 260 20 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(2,15)"
+	}
+	label
+	{
+		area 244 262 22 22
+		enabled "SQFoe_Shown()"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 245 263 20 20
+		enabled "SQFoe_Shown()"
+		fill 236 218 180 255
+	}
+	button
+	{
+		area 244 262 22 22
+		enabled "SQFoe_Shown()"
+		text lua "'-'"
+		text style "normal_parchment"
+		text align center center
+		action "SQFoe_StepClick(2,-1)"
+	}
+	label
+	{
+		area 638 262 22 22
+		enabled "SQFoe_Shown()"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 639 263 20 20
+		enabled "SQFoe_Shown()"
+		fill 236 218 180 255
+	}
+	button
+	{
+		area 638 262 22 22
+		enabled "SQFoe_Shown()"
+		text lua "'+'"
+		text style "normal_parchment"
+		text align center center
+		action "SQFoe_StepClick(2,1)"
+	}
+	label
+	{
+		area 244 308 240 26
+		enabled "SQFoe_Shown()"
+		text lua "SQFoe_RowName(3)"
+		text style "label_parchment"
+		text align left center
+	}
+	label
+	{
+		area 484 308 176 26
+		enabled "SQFoe_Shown()"
+		text lua "SQFoe_RowValue(3)"
+		text style "label_parchment"
+		text align right center
+	}
+	label
+	{
+		area 276 343 352 8
+		enabled "SQFoe_Shown()"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 277 344 350 6
+		enabled "SQFoe_Shown()"
+		fill 148 122 88 255
+	}
+	label
+	{
+		area 278 344 23 6
+		enabled "SQFoe_BarShown(3,0)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 301 344 23 6
+		enabled "SQFoe_BarShown(3,1)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 324 344 24 6
+		enabled "SQFoe_BarShown(3,2)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 348 344 23 6
+		enabled "SQFoe_BarShown(3,3)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 371 344 23 6
+		enabled "SQFoe_BarShown(3,4)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 394 344 23 6
+		enabled "SQFoe_BarShown(3,5)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 417 344 23 6
+		enabled "SQFoe_BarShown(3,6)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 440 344 24 6
+		enabled "SQFoe_BarShown(3,7)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 464 344 23 6
+		enabled "SQFoe_BarShown(3,8)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 487 344 23 6
+		enabled "SQFoe_BarShown(3,9)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 510 344 23 6
+		enabled "SQFoe_BarShown(3,10)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 533 344 23 6
+		enabled "SQFoe_BarShown(3,11)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 556 344 24 6
+		enabled "SQFoe_BarShown(3,12)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 580 344 23 6
+		enabled "SQFoe_BarShown(3,13)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 603 344 23 6
+		enabled "SQFoe_BarShown(3,14)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 277 337 2 20
+		enabled "SQFoe_OwnShown(3,0)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 300 337 2 20
+		enabled "SQFoe_OwnShown(3,1)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 323 337 2 20
+		enabled "SQFoe_OwnShown(3,2)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 347 337 2 20
+		enabled "SQFoe_OwnShown(3,3)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 370 337 2 20
+		enabled "SQFoe_OwnShown(3,4)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 393 337 2 20
+		enabled "SQFoe_OwnShown(3,5)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 416 337 2 20
+		enabled "SQFoe_OwnShown(3,6)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 439 337 2 20
+		enabled "SQFoe_OwnShown(3,7)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 463 337 2 20
+		enabled "SQFoe_OwnShown(3,8)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 486 337 2 20
+		enabled "SQFoe_OwnShown(3,9)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 509 337 2 20
+		enabled "SQFoe_OwnShown(3,10)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 532 337 2 20
+		enabled "SQFoe_OwnShown(3,11)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 555 337 2 20
+		enabled "SQFoe_OwnShown(3,12)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 579 337 2 20
+		enabled "SQFoe_OwnShown(3,13)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 602 337 2 20
+		enabled "SQFoe_OwnShown(3,14)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 625 337 2 20
+		enabled "SQFoe_OwnShown(3,15)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 273 337 10 20
+		enabled "SQFoe_MarkShown(3,0)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 274 338 8 18
+		enabled "SQFoe_MarkShown(3,0)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 296 337 10 20
+		enabled "SQFoe_MarkShown(3,1)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 297 338 8 18
+		enabled "SQFoe_MarkShown(3,1)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 319 337 10 20
+		enabled "SQFoe_MarkShown(3,2)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 320 338 8 18
+		enabled "SQFoe_MarkShown(3,2)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 343 337 10 20
+		enabled "SQFoe_MarkShown(3,3)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 344 338 8 18
+		enabled "SQFoe_MarkShown(3,3)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 366 337 10 20
+		enabled "SQFoe_MarkShown(3,4)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 367 338 8 18
+		enabled "SQFoe_MarkShown(3,4)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 389 337 10 20
+		enabled "SQFoe_MarkShown(3,5)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 390 338 8 18
+		enabled "SQFoe_MarkShown(3,5)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 412 337 10 20
+		enabled "SQFoe_MarkShown(3,6)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 413 338 8 18
+		enabled "SQFoe_MarkShown(3,6)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 435 337 10 20
+		enabled "SQFoe_MarkShown(3,7)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 436 338 8 18
+		enabled "SQFoe_MarkShown(3,7)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 459 337 10 20
+		enabled "SQFoe_MarkShown(3,8)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 460 338 8 18
+		enabled "SQFoe_MarkShown(3,8)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 482 337 10 20
+		enabled "SQFoe_MarkShown(3,9)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 483 338 8 18
+		enabled "SQFoe_MarkShown(3,9)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 505 337 10 20
+		enabled "SQFoe_MarkShown(3,10)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 506 338 8 18
+		enabled "SQFoe_MarkShown(3,10)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 528 337 10 20
+		enabled "SQFoe_MarkShown(3,11)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 529 338 8 18
+		enabled "SQFoe_MarkShown(3,11)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 551 337 10 20
+		enabled "SQFoe_MarkShown(3,12)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 552 338 8 18
+		enabled "SQFoe_MarkShown(3,12)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 575 337 10 20
+		enabled "SQFoe_MarkShown(3,13)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 576 338 8 18
+		enabled "SQFoe_MarkShown(3,13)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 598 337 10 20
+		enabled "SQFoe_MarkShown(3,14)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 599 338 8 18
+		enabled "SQFoe_MarkShown(3,14)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 621 337 10 20
+		enabled "SQFoe_MarkShown(3,15)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 622 338 8 18
+		enabled "SQFoe_MarkShown(3,15)"
+		fill 144 16 16 255
+	}
+	button
+	{
+		area 270 334 19 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(3,0)"
+	}
+	button
+	{
+		area 289 334 23 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(3,1)"
+	}
+	button
+	{
+		area 312 334 24 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(3,2)"
+	}
+	button
+	{
+		area 336 334 23 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(3,3)"
+	}
+	button
+	{
+		area 359 334 23 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(3,4)"
+	}
+	button
+	{
+		area 382 334 23 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(3,5)"
+	}
+	button
+	{
+		area 405 334 23 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(3,6)"
+	}
+	button
+	{
+		area 428 334 24 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(3,7)"
+	}
+	button
+	{
+		area 452 334 23 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(3,8)"
+	}
+	button
+	{
+		area 475 334 23 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(3,9)"
+	}
+	button
+	{
+		area 498 334 23 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(3,10)"
+	}
+	button
+	{
+		area 521 334 23 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(3,11)"
+	}
+	button
+	{
+		area 544 334 24 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(3,12)"
+	}
+	button
+	{
+		area 568 334 23 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(3,13)"
+	}
+	button
+	{
+		area 591 334 23 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(3,14)"
+	}
+	button
+	{
+		area 614 334 20 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(3,15)"
+	}
+	label
+	{
+		area 244 336 22 22
+		enabled "SQFoe_Shown()"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 245 337 20 20
+		enabled "SQFoe_Shown()"
+		fill 236 218 180 255
+	}
+	button
+	{
+		area 244 336 22 22
+		enabled "SQFoe_Shown()"
+		text lua "'-'"
+		text style "normal_parchment"
+		text align center center
+		action "SQFoe_StepClick(3,-1)"
+	}
+	label
+	{
+		area 638 336 22 22
+		enabled "SQFoe_Shown()"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 639 337 20 20
+		enabled "SQFoe_Shown()"
+		fill 236 218 180 255
+	}
+	button
+	{
+		area 638 336 22 22
+		enabled "SQFoe_Shown()"
+		text lua "'+'"
+		text style "normal_parchment"
+		text align center center
+		action "SQFoe_StepClick(3,1)"
+	}
+	label
+	{
+		area 244 382 240 26
+		enabled "SQFoe_Shown()"
+		text lua "SQFoe_RowName(4)"
+		text style "label_parchment"
+		text align left center
+	}
+	label
+	{
+		area 484 382 176 26
+		enabled "SQFoe_Shown()"
+		text lua "SQFoe_RowValue(4)"
+		text style "label_parchment"
+		text align right center
+	}
+	label
+	{
+		area 276 417 352 8
+		enabled "SQFoe_Shown()"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 277 418 350 6
+		enabled "SQFoe_Shown()"
+		fill 148 122 88 255
+	}
+	label
+	{
+		area 278 418 14 6
+		enabled "SQFoe_BarShown(4,0)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 292 418 14 6
+		enabled "SQFoe_BarShown(4,1)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 306 418 14 6
+		enabled "SQFoe_BarShown(4,2)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 320 418 14 6
+		enabled "SQFoe_BarShown(4,3)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 334 418 14 6
+		enabled "SQFoe_BarShown(4,4)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 348 418 14 6
+		enabled "SQFoe_BarShown(4,5)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 362 418 13 6
+		enabled "SQFoe_BarShown(4,6)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 375 418 14 6
+		enabled "SQFoe_BarShown(4,7)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 389 418 14 6
+		enabled "SQFoe_BarShown(4,8)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 403 418 14 6
+		enabled "SQFoe_BarShown(4,9)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 417 418 14 6
+		enabled "SQFoe_BarShown(4,10)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 431 418 14 6
+		enabled "SQFoe_BarShown(4,11)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 445 418 14 6
+		enabled "SQFoe_BarShown(4,12)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 459 418 14 6
+		enabled "SQFoe_BarShown(4,13)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 473 418 14 6
+		enabled "SQFoe_BarShown(4,14)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 487 418 14 6
+		enabled "SQFoe_BarShown(4,15)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 501 418 14 6
+		enabled "SQFoe_BarShown(4,16)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 515 418 14 6
+		enabled "SQFoe_BarShown(4,17)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 529 418 13 6
+		enabled "SQFoe_BarShown(4,18)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 542 418 14 6
+		enabled "SQFoe_BarShown(4,19)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 556 418 14 6
+		enabled "SQFoe_BarShown(4,20)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 570 418 14 6
+		enabled "SQFoe_BarShown(4,21)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 584 418 14 6
+		enabled "SQFoe_BarShown(4,22)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 598 418 14 6
+		enabled "SQFoe_BarShown(4,23)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 612 418 14 6
+		enabled "SQFoe_BarShown(4,24)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 277 411 2 20
+		enabled "SQFoe_OwnShown(4,0)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 291 411 2 20
+		enabled "SQFoe_OwnShown(4,1)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 305 411 2 20
+		enabled "SQFoe_OwnShown(4,2)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 319 411 2 20
+		enabled "SQFoe_OwnShown(4,3)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 333 411 2 20
+		enabled "SQFoe_OwnShown(4,4)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 347 411 2 20
+		enabled "SQFoe_OwnShown(4,5)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 361 411 2 20
+		enabled "SQFoe_OwnShown(4,6)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 374 411 2 20
+		enabled "SQFoe_OwnShown(4,7)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 388 411 2 20
+		enabled "SQFoe_OwnShown(4,8)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 402 411 2 20
+		enabled "SQFoe_OwnShown(4,9)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 416 411 2 20
+		enabled "SQFoe_OwnShown(4,10)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 430 411 2 20
+		enabled "SQFoe_OwnShown(4,11)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 444 411 2 20
+		enabled "SQFoe_OwnShown(4,12)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 458 411 2 20
+		enabled "SQFoe_OwnShown(4,13)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 472 411 2 20
+		enabled "SQFoe_OwnShown(4,14)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 486 411 2 20
+		enabled "SQFoe_OwnShown(4,15)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 500 411 2 20
+		enabled "SQFoe_OwnShown(4,16)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 514 411 2 20
+		enabled "SQFoe_OwnShown(4,17)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 528 411 2 20
+		enabled "SQFoe_OwnShown(4,18)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 541 411 2 20
+		enabled "SQFoe_OwnShown(4,19)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 555 411 2 20
+		enabled "SQFoe_OwnShown(4,20)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 569 411 2 20
+		enabled "SQFoe_OwnShown(4,21)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 583 411 2 20
+		enabled "SQFoe_OwnShown(4,22)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 597 411 2 20
+		enabled "SQFoe_OwnShown(4,23)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 611 411 2 20
+		enabled "SQFoe_OwnShown(4,24)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 625 411 2 20
+		enabled "SQFoe_OwnShown(4,25)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 273 411 10 20
+		enabled "SQFoe_MarkShown(4,0)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 274 412 8 18
+		enabled "SQFoe_MarkShown(4,0)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 287 411 10 20
+		enabled "SQFoe_MarkShown(4,1)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 288 412 8 18
+		enabled "SQFoe_MarkShown(4,1)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 301 411 10 20
+		enabled "SQFoe_MarkShown(4,2)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 302 412 8 18
+		enabled "SQFoe_MarkShown(4,2)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 315 411 10 20
+		enabled "SQFoe_MarkShown(4,3)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 316 412 8 18
+		enabled "SQFoe_MarkShown(4,3)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 329 411 10 20
+		enabled "SQFoe_MarkShown(4,4)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 330 412 8 18
+		enabled "SQFoe_MarkShown(4,4)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 343 411 10 20
+		enabled "SQFoe_MarkShown(4,5)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 344 412 8 18
+		enabled "SQFoe_MarkShown(4,5)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 357 411 10 20
+		enabled "SQFoe_MarkShown(4,6)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 358 412 8 18
+		enabled "SQFoe_MarkShown(4,6)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 370 411 10 20
+		enabled "SQFoe_MarkShown(4,7)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 371 412 8 18
+		enabled "SQFoe_MarkShown(4,7)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 384 411 10 20
+		enabled "SQFoe_MarkShown(4,8)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 385 412 8 18
+		enabled "SQFoe_MarkShown(4,8)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 398 411 10 20
+		enabled "SQFoe_MarkShown(4,9)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 399 412 8 18
+		enabled "SQFoe_MarkShown(4,9)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 412 411 10 20
+		enabled "SQFoe_MarkShown(4,10)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 413 412 8 18
+		enabled "SQFoe_MarkShown(4,10)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 426 411 10 20
+		enabled "SQFoe_MarkShown(4,11)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 427 412 8 18
+		enabled "SQFoe_MarkShown(4,11)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 440 411 10 20
+		enabled "SQFoe_MarkShown(4,12)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 441 412 8 18
+		enabled "SQFoe_MarkShown(4,12)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 454 411 10 20
+		enabled "SQFoe_MarkShown(4,13)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 455 412 8 18
+		enabled "SQFoe_MarkShown(4,13)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 468 411 10 20
+		enabled "SQFoe_MarkShown(4,14)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 469 412 8 18
+		enabled "SQFoe_MarkShown(4,14)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 482 411 10 20
+		enabled "SQFoe_MarkShown(4,15)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 483 412 8 18
+		enabled "SQFoe_MarkShown(4,15)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 496 411 10 20
+		enabled "SQFoe_MarkShown(4,16)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 497 412 8 18
+		enabled "SQFoe_MarkShown(4,16)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 510 411 10 20
+		enabled "SQFoe_MarkShown(4,17)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 511 412 8 18
+		enabled "SQFoe_MarkShown(4,17)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 524 411 10 20
+		enabled "SQFoe_MarkShown(4,18)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 525 412 8 18
+		enabled "SQFoe_MarkShown(4,18)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 537 411 10 20
+		enabled "SQFoe_MarkShown(4,19)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 538 412 8 18
+		enabled "SQFoe_MarkShown(4,19)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 551 411 10 20
+		enabled "SQFoe_MarkShown(4,20)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 552 412 8 18
+		enabled "SQFoe_MarkShown(4,20)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 565 411 10 20
+		enabled "SQFoe_MarkShown(4,21)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 566 412 8 18
+		enabled "SQFoe_MarkShown(4,21)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 579 411 10 20
+		enabled "SQFoe_MarkShown(4,22)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 580 412 8 18
+		enabled "SQFoe_MarkShown(4,22)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 593 411 10 20
+		enabled "SQFoe_MarkShown(4,23)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 594 412 8 18
+		enabled "SQFoe_MarkShown(4,23)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 607 411 10 20
+		enabled "SQFoe_MarkShown(4,24)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 608 412 8 18
+		enabled "SQFoe_MarkShown(4,24)"
+		fill 144 16 16 255
+	}
+	label
+	{
+		area 621 411 10 20
+		enabled "SQFoe_MarkShown(4,25)"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 622 412 8 18
+		enabled "SQFoe_MarkShown(4,25)"
+		fill 144 16 16 255
+	}
+	button
+	{
+		area 270 408 15 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,0)"
+	}
+	button
+	{
+		area 285 408 14 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,1)"
+	}
+	button
+	{
+		area 299 408 14 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,2)"
+	}
+	button
+	{
+		area 313 408 14 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,3)"
+	}
+	button
+	{
+		area 327 408 14 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,4)"
+	}
+	button
+	{
+		area 341 408 14 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,5)"
+	}
+	button
+	{
+		area 355 408 13 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,6)"
+	}
+	button
+	{
+		area 368 408 14 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,7)"
+	}
+	button
+	{
+		area 382 408 14 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,8)"
+	}
+	button
+	{
+		area 396 408 14 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,9)"
+	}
+	button
+	{
+		area 410 408 14 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,10)"
+	}
+	button
+	{
+		area 424 408 14 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,11)"
+	}
+	button
+	{
+		area 438 408 14 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,12)"
+	}
+	button
+	{
+		area 452 408 14 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,13)"
+	}
+	button
+	{
+		area 466 408 14 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,14)"
+	}
+	button
+	{
+		area 480 408 14 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,15)"
+	}
+	button
+	{
+		area 494 408 14 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,16)"
+	}
+	button
+	{
+		area 508 408 14 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,17)"
+	}
+	button
+	{
+		area 522 408 13 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,18)"
+	}
+	button
+	{
+		area 535 408 14 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,19)"
+	}
+	button
+	{
+		area 549 408 14 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,20)"
+	}
+	button
+	{
+		area 563 408 14 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,21)"
+	}
+	button
+	{
+		area 577 408 14 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,22)"
+	}
+	button
+	{
+		area 591 408 14 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,23)"
+	}
+	button
+	{
+		area 605 408 14 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,24)"
+	}
+	button
+	{
+		area 619 408 15 26
+		enabled "SQFoe_Shown()"
+		action "SQFoe_BarClick(4,25)"
+	}
+	label
+	{
+		area 244 410 22 22
+		enabled "SQFoe_Shown()"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 245 411 20 20
+		enabled "SQFoe_Shown()"
+		fill 236 218 180 255
+	}
+	button
+	{
+		area 244 410 22 22
+		enabled "SQFoe_Shown()"
+		text lua "'-'"
+		text style "normal_parchment"
+		text align center center
+		action "SQFoe_StepClick(4,-1)"
+	}
+	label
+	{
+		area 638 410 22 22
+		enabled "SQFoe_Shown()"
+		fill 60 40 20 255
+	}
+	label
+	{
+		area 639 411 20 20
+		enabled "SQFoe_Shown()"
+		fill 236 218 180 255
+	}
+	button
+	{
+		area 638 410 22 22
+		enabled "SQFoe_Shown()"
+		text lua "'+'"
+		text style "normal_parchment"
+		text align center center
+		action "SQFoe_StepClick(4,1)"
+	}
+	label
+	{
+		area 244 438 416 40
+		enabled "SQFoe_Shown()"
+		text lua "SQFoe_Note()"
+		text style "normal_parchment"
+		text align left center
+	}
+	-- enemy strength: end
 	label
 	{
 		area 690 62 148 60

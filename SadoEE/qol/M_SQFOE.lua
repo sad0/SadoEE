@@ -208,6 +208,59 @@ function SQFoe_Tick()
 	return false
 end
 
+-----------------------
+-- Options page       --
+-----------------------
+-- (section "Enemy strength" of SQOPT.menu; rows 1 to 4 = T.ORDER, steps from 0)
+
+T.TXT = {
+	levels = { "SQ_OPT_TXT_1675", "SQ_OPT_TXT_1676", "SQ_OPT_TXT_1677", "SQ_OPT_TXT_1678" },
+	rows = { "SQ_OPT_TXT_1679", "SQ_OPT_TXT_1680", "SQ_OPT_TXT_1681", "SQ_OPT_TXT_1682" },
+	help = "SQ_OPT_TXT_1683", better = "SQ_OPT_TXT_1684", worse = "SQ_OPT_TXT_1685", note = "SQ_OPT_TXT_1686",
+	combat = "SQ_OPT_TXT_1687", noGame = "SQ_OPT_TXT_1688",
+}
+
+local function inGame() return SQOpt_InGame ~= nil and SQOpt_InGame() == true end
+-- without a game (main menu): the game's own values are shown and nothing can be changed
+local function value(row) local id = T.ORDER[row] return inGame() and SQFoe_Get(id) or T.RANGES[id][4] end
+local function place(row, v) local r = T.RANGES[T.ORDER[row]] return (v - r[1]) / r[3] end
+local function own(row) return place(row, T.RANGES[T.ORDER[row]][4]) end
+
+function SQFoe_Shown() return SQOpt_IsFoes ~= nil and SQOpt_IsFoes() end
+function SQFoe_LevelText(n)
+	return (SQFoe_LevelShown(n) and '^0xfffaeed2' or '') .. T.TXT.levels[n]
+end
+function SQFoe_LevelShown(n) return SQFoe_Shown() and (inGame() and SQFoe_Preset() or 1) == n end
+function SQFoe_LevelClick(n) if inGame() then SQFoe_SetPreset(n) end end
+function SQFoe_RowName(row) return T.TXT.rows[row] end
+function SQFoe_RowValue(row)
+	local v = value(row)
+	local colour = v == T.RANGES[T.ORDER[row]][4] and '' or '^0xff901010'
+	if T.RANGES[T.ORDER[row]][4] == 100 then return colour .. v .. ' %' end
+	if v == 0 then return '0' end
+	return colour .. ((v > 0 and T.TXT.better or T.TXT.worse):gsub('#', tostring(math.abs(v))))
+end
+-- the piece of the bar from step k to the next: between the game's own value and the chosen one
+function SQFoe_BarShown(row, k)
+	if not SQFoe_Shown() then return false end
+	local a, b = own(row), place(row, value(row))
+	return k >= math.min(a, b) and k < math.max(a, b)
+end
+function SQFoe_OwnShown(row, k) return SQFoe_Shown() and own(row) == k end
+function SQFoe_MarkShown(row, k) return SQFoe_Shown() and place(row, value(row)) == k end
+function SQFoe_BarClick(row, k)
+	local id = T.ORDER[row]
+	if inGame() then SQFoe_Set(id, T.RANGES[id][1] + k * T.RANGES[id][3]) end
+end
+function SQFoe_StepClick(row, by)
+	local id = T.ORDER[row]
+	if inGame() then SQFoe_Set(id, SQFoe_Get(id) + by * T.RANGES[id][3]) end
+end
+function SQFoe_Note()
+	if not inGame() then return '^0xff901010' .. T.TXT.noGame end
+	return SQFoe_InCombat() and ('^0xff901010' .. T.TXT.combat) or T.TXT.note
+end
+
 local function pushTick()
 	if not Infinity_IsMenuOnStack('SQFOE_TICK') then Infinity_PushMenu('SQFOE_TICK') end
 end

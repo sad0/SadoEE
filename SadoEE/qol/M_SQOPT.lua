@@ -62,6 +62,7 @@ O.SECTIONS = {
 	{ 'loot', "SQ_OPT_TXT_1575", { 'SortedLoot', 'ChestsBar', 'Waiting' } },
 	{ 'display', "SQ_OPT_TXT_1576", { 'Fps', 'AlliesFog' } },
 	{ 'party', "SQ_OPT_TXT_1648", { 'XpMode', 'Gather', 'JoinLevel', 'Romances' } },
+	{ 'foes', "SQ_OPT_TXT_1674" },   -- its own lines: M_SQFOE.lua, drawn by src/build_foe_menu.py
 	{ 'mouse', "SQ_OPT_TXT_1577" },
 }
 O.TXT = {
@@ -167,6 +168,7 @@ sqOptDropRow = sqOptDropRow or 0
 
 local function sectionShown(s)
 	if s[1] == 'mouse' then return SQMB_Bind ~= nil end
+	if s[1] == 'foes' then return SQFoe_Shown ~= nil end
 	for _, id in ipairs(s[3]) do if installed(rowById(id)) then return true end end
 	return false
 end
@@ -185,6 +187,8 @@ local function buildSections()
 	end
 end
 local function section() return sqOptSecList[sqOptSecRow] end
+function SQOpt_IsFoes() local s = section() return s ~= nil and s.id == 'foes' end
+function SQOpt_InGame() return O.inGame and e:GetActiveEngine() ~= startEngine end
 local function isMouse() local s = section() return s ~= nil and s.id == 'mouse' end
 -- the shown section's installed switches
 local function rows()
@@ -322,6 +326,7 @@ function SQOpt_HelpTitle()
 	local kind, k = hovered()
 	if kind == 'r' then return SQOpt_RowName(k) end
 	if kind == 'm' then return SQOpt_MouseName(k) end
+	if SQOpt_IsFoes() then return SQOpt_Title() end
 	return ''
 end
 function SQOpt_HelpText()
@@ -331,6 +336,7 @@ function SQOpt_HelpText()
 		local key = mouseKey(k)
 		return SQMB_ActionLabel(key and SQMB_Bind(key) or 0) .. '\n\n' .. O.TXT.mouseHelp
 	end
+	if SQOpt_IsFoes() then return SQFoe.TXT.help end
 	return O.TXT.point
 end
 

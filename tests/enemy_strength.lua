@@ -145,5 +145,58 @@ SQFoe_SetPreset(1)
 run()
 check('back to the game', hp(guard) .. ' ' .. #guard.effects .. ' ' .. hp(huge), '30/30 0 9000/9000')
 
+-- the options page: every item of the section written by src/build_foe_menu.py answers, and the steps are the module's
+local sec, playing = 'foes', true
+function SQOpt_IsFoes() return sec == 'foes' end
+function SQOpt_InGame() return playing end
+local menu = assert(io.open('SadoEE/qol/SQOPT.menu')):read('*a')
+local part = menu:match('enemy strength: begin(.-)enemy strength: end')
+local calls = 0
+local function shown(name, row)
+	local n, at = 0, nil
+	for k in part:gmatch('"' .. name .. '%(' .. row .. ',(%d+)%)"') do
+		if _G[name](row, tonumber(k)) then n, at = n + 1, tonumber(k) end
+	end
+	return n, at
+end
+for kind, code in part:gmatch('(%w+) "([^"]+)"') do
+	if kind == 'enabled' or kind == 'lua' then
+		calls = calls + 1
+		local v = assert((loadstring or load)('return ' .. code))()
+		check(code, type(v), kind == 'enabled' and 'boolean' or 'string')
+	end
+end
+check('items found', calls > 200, true)
+for row, id in ipairs(SQFoe.ORDER) do
+	local r, last = SQFoe.RANGES[id], -1
+	for k in part:gmatch('BarClick%(' .. row .. ',(%d+)%)') do last = math.max(last, tonumber(k)) end
+	check('steps of ' .. id, last, (r[2] - r[1]) / r[3])
+	SQFoe_BarClick(row, last)
+	check('end of the bar ' .. id, SQFoe_Get(id), r[2])
+	SQFoe_StepClick(row, 1)
+	check('no further ' .. id, SQFoe_Get(id), r[2])
+	local n, at = shown('SQFoe_MarkShown', row)
+	check('one mark (frame and colour) ' .. id, n .. ' ' .. at, '2 ' .. last)
+	check('one own value ' .. id, (shown('SQFoe_OwnShown', row)), 1)
+	check('bar ' .. id, (shown('SQFoe_BarShown', row)), (r[2] - r[4]) / r[3])
+	SQFoe_BarClick(row, 0)
+	check('start of the bar ' .. id, SQFoe_Get(id), r[1])
+end
+check('worse', SQFoe_RowValue(2), '^0xff901010' .. (SQFoe.TXT.worse:gsub('#', '5')))
+SQFoe_LevelClick(2)
+check('level by its button', SQFoe_Preset() .. ' ' .. SQFoe_RowValue(1), '2 ^0xff901010150 %')
+area.m_nBattleSongCounter = 1
+SQFoe_LevelClick(4)
+SQFoe_StepClick(1, 1)
+check('page refused in combat', SQFoe_Preset() .. ' ' .. SQFoe_Note(), '2 ^0xff901010' .. SQFoe.TXT.combat)
+area.m_nBattleSongCounter = 0
+playing = false
+SQFoe_LevelClick(4)
+check('no game: the game\'s own values shown', SQFoe_RowValue(1) .. tostring(SQFoe_LevelShown(1)), '100 %true')
+playing = true
+check('no game: nothing changed', SQFoe_Preset(), 2)
+sec = 'party'
+check('hidden in another section', tostring(SQFoe_Shown()) .. tostring(SQFoe_MarkShown(1, 4)), 'falsefalse')
+
 if failed > 0 then os.exit(1) end
 io.write('enemy_strength: all checks passed\n')
