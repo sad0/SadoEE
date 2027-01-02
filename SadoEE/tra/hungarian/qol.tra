@@ -303,7 +303,7 @@
 @1667 = ~In this save, romances start whatever the protagonist's gender or race, and several can run at once. If installed without conflicts, lovers no longer make you choose between them. Off: the game's rules again; romances already started go on.~
 @1668 = ~Minden, kivéve a küldetéstárgyakat, a zsákokat, a lőszert és az azonosítatlan tárgyakat~
 @1669 = ~Shift + kattintás: elrakás, nem eladásra~
-@1670 = ~Felszerelés oldal: Shift + kattintás egy hátizsákban lévő tárgyon a csapatládába küldi, eladásra jelölés nélkül; az eladási listán lévő tárgy lekerül róla (az egész fajta). Kikapcsolva: a Shift + dupla kattintás továbbra is elrakja.~
+@1670 = ~Shift + kattintás egy hátizsáktárgyon: a ládába kerül, nem eladásra (a fajtája lekerül az eladási listáról).~
 @1671 = ~A táborba jutáshoz menj a terület szélére: megnyílik a világtérkép utazáshoz, rajta ezzel a pergamennel, amelyre kattinthatsz.~
 @1672 = ~A tábor innen nem érhető el: ez a hely nincs rajta a világtérképen.~
 @1673 = ~Az ellenségek ereje: életerő, THAC0, páncélosztály és sebzés, játék közben állítható (alapból kikapcsolva)~

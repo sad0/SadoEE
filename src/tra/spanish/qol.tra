@@ -297,7 +297,7 @@
 @1661 = ~Los PNJ alcanzan al grupo al unirse (página de opciones: Grupo > Nivel al unirse)~
 @1668 = ~Todo excepto objetos de misión, bolsas, munición y objetos sin identificar~
 @1669 = ~Mayús + clic: guardar, sin vender~
-@1670 = ~Página del inventario: Mayús + clic en un objeto de la mochila lo envía al baúl del grupo sin marcarlo para vender; un objeto que estaba en la lista de venta sale de ella (todo ese tipo). Desactivado: Mayús + doble clic aún lo guarda.~
+@1670 = ~Mayús + clic en un objeto de la mochila: va al baúl, sin vender (su tipo sale de la lista de venta).~
 @1671 = ~Para ir al campamento, camina hasta el borde de la zona: el mapa del mundo se abre para viajar, con este pergamino para hacer clic.~
 @1672 = ~No se puede llegar al campamento desde aquí: este lugar no está en el mapa del mundo.~
 @1673 = ~Fuerza de los enemigos: puntos de golpe, GAC0, clase de armadura y daño de las criaturas hostiles, ajustados en el juego (desactivado por defecto)~
