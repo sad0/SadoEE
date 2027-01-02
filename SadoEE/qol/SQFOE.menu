@@ -1,0 +1,11 @@
+menu
+{
+	name "SQFOE_TICK"
+	ignoreesc
+	-- SadoEE enemy strength: its enabled check runs every frame (throttled in SQFoe_Tick).
+	label
+	{
+		area 0 0 0 0
+		enabled "SQFoe_Tick()"
+	}
+}
