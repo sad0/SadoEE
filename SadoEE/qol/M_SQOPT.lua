@@ -232,7 +232,7 @@ function SQOpt_RowDesc(k)
 	if not r then return '' end
 	if r.values then
 		local v = SQOpt_Value(r[1])
-		return (v == 0 and '' or '^0xff901010') .. '< ' .. (r.values[v + 1] or '') .. ' >'
+		return (v == 0 and '' or '^0xff101090') .. '< ' .. (r.values[v + 1] or '') .. ' >'
 	end
 	return r[4]
 end
@@ -265,7 +265,7 @@ function SQOpt_MouseValue(k)
 	local key = mouseKey(k)
 	if not key then return '' end
 	local code = SQMB_Bind(key)
-	return (code == 0 and '' or '^0xff901010') .. '< ' .. SQMB_ActionLabel(code) .. ' >'
+	return (code == 0 and '' or '^0xff101090') .. '< ' .. SQMB_ActionLabel(code) .. ' >'
 end
 function SQOpt_MouseClear(k)
 	local key = mouseKey(k)
@@ -294,8 +294,8 @@ function SQOpt_DropTitle() return O.dropName or '' end
 function SQOpt_DropText(r)
 	local d = sqOptDropList[r]
 	if not d then return '' end
-	if d.header then return '^0xff5a3c14' .. d.text end
-	if d.more then return '^0xff901010' .. d.text end
+	if d.header then return '^0xff143c5a' .. d.text end
+	if d.more then return '^0xff101090' .. d.text end
 	local cur = O.dropKey and SQMB_Bind(O.dropKey)
 	return (d.code == cur and '> ' or '   ') .. d.text
 end

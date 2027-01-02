@@ -3,8 +3,8 @@ SadoEE - Enemy strength (John 2027-01-02, BeardyBandit's request, issue #74): hi
 of every hostile creature, set in game between "unchanged" and far above Insane, for big parties above all.
 
 Every hostile creature of the visible area (allegiance EVILCUTOFF or more, not in the party) gets lasting effects whose
-parent resource is SQFOE: 18 mode 3 (maximum hit points), 54 (THAC0), 0 (armor class), 332 (damage, one per type: weapons
-and spells). Its current hit points keep their share of the maximum. They are taken off (opcode 321 SQFOE) when it is no
+parent resource is SQFOE: 18 mode 3 (maximum hit points), 54 (THAC0), 0 (armor class), 332 type 0 (damage of every
+type, weapons and spells). Its current hit points keep their share of the maximum. They are taken off (opcode 321 SQFOE) when it is no
 longer hostile, joins the party, or the settings go back to the game's own. Bosses, summons and creatures that turn
 hostile later are all covered. Nothing is patched in the CRE files: any mod, any install order; the game's difficulty,
 Legacy of Bhaal and SCS multiply with it.
@@ -45,7 +45,6 @@ local DEAD = 0xFC0
 local TAG = 'SQFOE'
 local LASTING = 50000000     -- seconds of game time (below 2^31 ticks)
 local HP_CAP = 32000         -- hit points are signed 16-bit values
-local DAMAGE_TYPES = 10      -- opcode 332: 0 .. 10
 
 --------------
 -- Settings --
@@ -143,9 +142,8 @@ local function change(sp, key)
 		if added ~= 0 then effect(sp, 18, added, 3) end
 		if thac0 ~= 0 then effect(sp, 54, thac0, 0) end
 		if ac ~= 0 then effect(sp, 0, ac, 0) end
-		if damage ~= 100 then
-			for kind = 0, DAMAGE_TYPES do effect(sp, 332, damage - 100, kind) end
-		end
+		-- type 0 counts for every damage type already: the other types' own bonus would come on top (measured +44 % for 20)
+		if damage ~= 100 then effect(sp, 332, damage - 100, 0) end
 	end
 	EEex_Sprite_SetLocalInt(sp, TAG, key)
 	EEex_Sprite_SetLocalInt(sp, 'SQFOEH', added)
@@ -211,6 +209,7 @@ end
 -----------------------
 -- Options page       --
 -----------------------
+-- colours in the texts are ^0xAABBGGRR (blue before red)
 -- (section "Enemy strength" of SQOPT.menu; rows 1 to 4 = T.ORDER, steps from 0)
 
 T.TXT = {
@@ -228,14 +227,14 @@ local function own(row) return place(row, T.RANGES[T.ORDER[row]][4]) end
 
 function SQFoe_Shown() return SQOpt_IsFoes ~= nil and SQOpt_IsFoes() end
 function SQFoe_LevelText(n)
-	return (SQFoe_LevelShown(n) and '^0xfffaeed2' or '') .. T.TXT.levels[n]
+	return (SQFoe_LevelShown(n) and '^0xffd2eefa' or '') .. T.TXT.levels[n]
 end
 function SQFoe_LevelShown(n) return SQFoe_Shown() and (inGame() and SQFoe_Preset() or 1) == n end
 function SQFoe_LevelClick(n) if inGame() then SQFoe_SetPreset(n) end end
 function SQFoe_RowName(row) return T.TXT.rows[row] end
 function SQFoe_RowValue(row)
 	local v = value(row)
-	local colour = v == T.RANGES[T.ORDER[row]][4] and '' or '^0xff901010'
+	local colour = v == T.RANGES[T.ORDER[row]][4] and '' or '^0xff101090'
 	if T.RANGES[T.ORDER[row]][4] == 100 then return colour .. v .. ' %' end
 	if v == 0 then return '0' end
 	return colour .. ((v > 0 and T.TXT.better or T.TXT.worse):gsub('#', tostring(math.abs(v))))
@@ -257,8 +256,8 @@ function SQFoe_StepClick(row, by)
 	if inGame() then SQFoe_Set(id, SQFoe_Get(id) + by * T.RANGES[id][3]) end
 end
 function SQFoe_Note()
-	if not inGame() then return '^0xff901010' .. T.TXT.noGame end
-	return SQFoe_InCombat() and ('^0xff901010' .. T.TXT.combat) or T.TXT.note
+	if not inGame() then return '^0xff101090' .. T.TXT.noGame end
+	return SQFoe_InCombat() and ('^0xff101090' .. T.TXT.combat) or T.TXT.note
 end
 
 local function pushTick()

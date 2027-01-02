@@ -71,8 +71,9 @@ check('enemy at 200 %', hp(foe), '80/80')
 check('a wounded one stays at a quarter', hp(hurt), '20/80')
 check('THAC0', foe.stats[7], 12)
 check('armor class', foe.stats[2], 2)
-check('damage, first type', foe.stats.dmg[0], 20)
-check('damage, last type', foe.stats.dmg[10], 20)
+-- as the engine: a hit of type n takes the general slot (0), then the type's own on top
+local function hit(s, n) return math.floor(math.floor(100 * (100 + (s.stats.dmg[0] or 0)) / 100) * (100 + (s.stats.dmg[n] or 0)) / 100) end
+check('damage, every type', hit(foe, 1) .. ' ' .. hit(foe, 10), '120 120')
 check('hero, neutral and ally untouched', #hero.effects + #guard.effects + #pet.effects, 0)
 local n = #foe.effects
 run()
@@ -182,13 +183,13 @@ for row, id in ipairs(SQFoe.ORDER) do
 	SQFoe_BarClick(row, 0)
 	check('start of the bar ' .. id, SQFoe_Get(id), r[1])
 end
-check('worse', SQFoe_RowValue(2), '^0xff901010' .. (SQFoe.TXT.worse:gsub('#', '5')))
+check('worse', SQFoe_RowValue(2), '^0xff101090' .. (SQFoe.TXT.worse:gsub('#', '5')))
 SQFoe_LevelClick(2)
-check('level by its button', SQFoe_Preset() .. ' ' .. SQFoe_RowValue(1), '2 ^0xff901010150 %')
+check('level by its button', SQFoe_Preset() .. ' ' .. SQFoe_RowValue(1), '2 ^0xff101090150 %')
 area.m_nBattleSongCounter = 1
 SQFoe_LevelClick(4)
 SQFoe_StepClick(1, 1)
-check('page refused in combat', SQFoe_Preset() .. ' ' .. SQFoe_Note(), '2 ^0xff901010' .. SQFoe.TXT.combat)
+check('page refused in combat', SQFoe_Preset() .. ' ' .. SQFoe_Note(), '2 ^0xff101090' .. SQFoe.TXT.combat)
 area.m_nBattleSongCounter = 0
 playing = false
 SQFoe_LevelClick(4)
