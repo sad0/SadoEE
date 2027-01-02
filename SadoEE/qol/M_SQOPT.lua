@@ -24,6 +24,8 @@ O.ROWS = {
 	{ 'StashTints', 'Stash Tints', "SQ_OPT_TXT_1542", "SQ_OPT_TXT_1543", 'PStash' },
 	{ 'StashPlus', 'Stash Upgrade Mark', "SQ_OPT_TXT_1544", "SQ_OPT_TXT_1545", 'PStash' },
 	{ 'StashDps', 'Stash DPS Line', "SQ_OPT_TXT_1546", "SQ_OPT_TXT_1547", 'PStash' },
+	-- Shift + click on a backpack item: to the stash, not for sale (issue #52, twicetested 2026-12-19; on by default)
+	{ 'ShiftStore', 'Shift Click Store', "SQ_OPT_TXT_1669", "SQ_OPT_TXT_1670", 'PStash' },
 	-- a choice, not a switch (values = its labels, 0 first; John 2026-10-29: off by default, more filters later)
 	{ 'AutoStash', 'Auto Stash', "SQ_OPT_TXT_1620", "SQ_OPT_TXT_1621", 'PStash', 'autoFilter',
 		values = { "SQ_OPT_TXT_1622", "SQ_OPT_TXT_1623", "SQ_OPT_TXT_1668" }, default = 0 },
@@ -56,7 +58,7 @@ O.ROWS = {
 }
 -- section id, label, its switches (the mouse section lists SQMB's inputs instead)
 O.SECTIONS = {
-	{ 'stash', "SQ_OPT_TXT_1572", { 'StashTints', 'StashPlus', 'StashDps', 'AutoStash' } },
+	{ 'stash', "SQ_OPT_TXT_1572", { 'StashTints', 'StashPlus', 'StashDps', 'ShiftStore', 'AutoStash' } },
 	{ 'traps', "SQ_OPT_TXT_1573", { 'Traps', 'AutoDisarm', 'AutoOpen', 'Outline' } },
 	{ 'combat', "SQ_OPT_TXT_1574", { 'Ammo', 'Quiver', 'AttackMove', 'SongSpam' } },
 	{ 'loot', "SQ_OPT_TXT_1575", { 'SortedLoot', 'ChestsBar', 'Waiting' } },

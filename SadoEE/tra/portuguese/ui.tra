@@ -73,7 +73,7 @@
 @171 = ~Este é o seu baú~ // help_stash_title
 @172 = ~Clique: pegar um item (clique duplo: pegar e equipar)\nCtrl + clique: marcar para venda (Vender marcados em um mercador)\nAlt + clique: valioso (dourado, nunca vendido)\nClique direito: descrição. Roda do mouse: rolar\n*Abas: filtrar o baú por categoria (roda ou setas para ver todas)\n*Armas: dano por rodada na dica~ // help_stash
 @173 = ~Este é o inventário do seu personagem (as 2 linhas de cima)~ // help_pack_title
-@174 = ~Shift + clique duplo, ou arrastar para o baú: guardar um item\nEspaço ou Guardar tudo: guardar a mochila inteira\n*O baú no último espaço: o seu baú; o jogo conta os itens dele como carregados (missões).\nCtrl + clique: marcar para venda (vai para o baú)\nAlt + clique: valioso (dourado, nunca vendido)~ // help_pack
+@174 = ~Shift + clique, ou arrastar para o baú: guardar um item (sem vender)\nEspaço ou Guardar tudo: guardar a mochila inteira\n*O baú no último espaço: o seu baú; o jogo conta os itens dele como carregados (missões).\nCtrl + clique: marcar para venda (vai para o baú)\nAlt + clique: valioso (dourado, nunca vendido)~ // help_pack
 @175 = ~Espaço: guardar a mochila inteira.\nItens de missão ficam na mochila; bolsas pedem confirmação.~ // help_storeall
 @176 = ~Clique: mudar a ordenação\nClique direito: invertê-la\n*Auto: cada aba sua ordem (armas por dano por rodada para o personagem mostrado, armaduras por CA, pergaminhos por classe e nível...).\n*Também: Data, Qualidade, Tipo, Preço, po/lb.~ // help_sort
 @177 = ~Guarde uma bolsa (Shift + clique duplo ou Guardar tudo): ela é esvaziada no baú e mantida aqui.\nOs itens do baú que ela comporta não pesam nada.~ // help_bags

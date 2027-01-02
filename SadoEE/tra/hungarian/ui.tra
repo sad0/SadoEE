@@ -73,7 +73,7 @@
 @171 = ~Ez a ládád~ // help_stash_title
 @172 = ~Kattintás: tárgy kivétele (dupla: kivétel és felvétel)\nCtrl + kattintás: megjelölés eladásra (Jelöltek eladása a kereskedőnél)\nAlt + kattintás: értékes (aranyszínű, sosem adja el)\nJobb kattintás: leírás. Egérgörgő: görgetés\n*Fülek: a láda szűrése kategória szerint (görgő vagy nyilak az összeshez)\n*Fegyverek: körönkénti sebzés a súgóban~ // help_stash
 @173 = ~Ez a karaktered felszerelése (a 2 felső sor)~ // help_pack_title
-@174 = ~Shift + dupla kattintás, vagy ráhúzás a ládára: tárgy elrakása\nSzóköz vagy Mindet elrak: az egész hátizsák elrakása\n*A láda az utolsó helyen: a ládád; a játék a tárgyait viseltnek tekinti (küldetések).\nCtrl + kattintás: eladásra jelölés (a ládába kerül)\nAlt + kattintás: értékes (aranyszínű, sosem adja el)~ // help_pack
+@174 = ~Shift + kattintás, vagy ráhúzás a ládára: tárgy elrakása (nem eladásra)\nSzóköz vagy Mindet elrak: az egész hátizsák elrakása\n*A láda az utolsó helyen: a ládád; a játék a tárgyait viseltnek tekinti (küldetések).\nCtrl + kattintás: eladásra jelölés (a ládába kerül)\nAlt + kattintás: értékes (aranyszínű, sosem adja el)~ // help_pack
 @175 = ~Szóköz: az egész hátizsák elrakása.\nA küldetéstárgyak a hátizsákban maradnak; a zsákok megerősítést kérnek.~ // help_storeall
 @176 = ~Kattintás: rendezés váltása\nJobb kattintás: megfordítás\n*Auto: minden fülnek saját sorrendje (fegyverek a mutatott karakter körönkénti sebzése szerint, páncélok VO szerint, tekercsek kaszt és szint szerint...).\n*Továbbá: Dátum, Minőség, Típus, Ár, at/font.~ // help_sort
 @177 = ~Rakj el egy zsákot (Shift + dupla kattintás vagy Mindet elrak): kiürül a ládába, és itt marad.\nA láda tárgyai, amelyeket befogad, nem nyomnak semmit.~ // help_bags

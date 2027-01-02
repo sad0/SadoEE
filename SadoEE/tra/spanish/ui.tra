@@ -73,7 +73,7 @@
 @171 = ~Este es tu baúl~ // help_stash_title
 @172 = ~Clic: coger un objeto (doble clic: coger y equipar)\nCtrl + clic: marcarlo para vender (Vender marcados en un mercader)\nAlt + clic: valioso (dorado, nunca se vende)\nClic derecho: descripción. Rueda: desplazar\n*Pestañas: filtrar el baúl por categoría (rueda o flechas para verlas todas)\n*Armas: daño por asalto en la descripción~ // help_stash
 @173 = ~Este es el inventario de tu personaje (las 2 filas de arriba)~ // help_pack_title
-@174 = ~Mayús + doble clic, o arrastrar al baúl: guardar un objeto\nEspacio o Guardar todo: guardar toda la mochila\n*El baúl de la última ranura: tu baúl; el juego cuenta sus objetos como llevados (misiones).\nCtrl + clic: marcar para vender (va al baúl)\nAlt + clic: valioso (dorado, nunca se vende)~ // help_pack
+@174 = ~Mayús + clic, o arrastrar al baúl: guardar un objeto (sin vender)\nEspacio o Guardar todo: guardar toda la mochila\n*El baúl de la última ranura: tu baúl; el juego cuenta sus objetos como llevados (misiones).\nCtrl + clic: marcar para vender (va al baúl)\nAlt + clic: valioso (dorado, nunca se vende)~ // help_pack
 @175 = ~Espacio: guardar toda la mochila.\nLos objetos de misión se quedan en la mochila; las bolsas piden confirmación.~ // help_storeall
 @176 = ~Clic: cambiar el orden\nClic derecho: invertirlo\n*Auto: cada pestaña su orden (armas por daño por asalto para el personaje mostrado, armaduras por CA, pergaminos por clase y nivel...).\n*También: Fecha, Calidad, Tipo, Precio, mo/lb.~ // help_sort
 @177 = ~Guarda una bolsa (Mayús + doble clic o Guardar todo): se vacía en el baúl y se conserva aquí.\nLos objetos del baúl que puede contener no pesan nada.~ // help_bags

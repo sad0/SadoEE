@@ -73,7 +73,7 @@
 @171 = ~This is your stash~ // help_stash_title
 @172 = ~Click: take an item (double-click: take and equip)\nCtrl + click: mark it for sale (Sell Marked at a merchant)\nAlt + click: valuable (golden, never sold)\nRight-click: description. Mouse wheel: scroll\n*Tabs: filter the stash by category (wheel or arrows to see them all)\n*Weapons: damage per round in the tooltip~ // help_stash
 @173 = ~This is your character's inventory (the 2 top rows)~ // help_pack_title
-@174 = ~Shift + double-click, or drag onto the stash: store an item\nSpace or Store all: store the whole backpack\n*The chest in the last slot: your stash; the game counts its items as carried (quests).\nCtrl + click: mark for sale (it goes to the stash)\nAlt + click: valuable (golden, never sold)~ // help_pack
+@174 = ~Shift + click, or drag onto the stash: store an item (not for sale)\nSpace or Store all: store the whole backpack\n*The chest in the last slot: your stash; the game counts its items as carried (quests).\nCtrl + click: mark for sale (it goes to the stash)\nAlt + click: valuable (golden, never sold)~ // help_pack
 @175 = ~Space: store the whole backpack.\nQuest items stay in the backpack; bags ask first.~ // help_storeall
 @176 = ~Click: change the sort\nRight-click: reverse it\n*Auto: each tab its own order (weapons by damage per round for the shown character, armor by AC, scrolls by class and level...).\n*Also: Date, Quality, Type, Price, Value/weight.~ // help_sort
 @177 = ~Store a bag (Shift + double-click or Store all): it is emptied into the stash and kept here.\nStash items it can hold weigh nothing.~ // help_bags

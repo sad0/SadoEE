@@ -831,7 +831,7 @@ menu
 	}
 	button
 	{
-		enabled "PStash_MarkKeyDown() and not PStash_Holding() and PStash_SlotRes('group0') ~= nil"
+		enabled "PStash_SlotKeyDown('group0') and not PStash_Holding() and PStash_SlotRes('group0') ~= nil"
 		area 540 130 52 52
 		action "PStash_SlotToggle('group0')"
 	}
@@ -843,7 +843,7 @@ menu
 	}
 	button
 	{
-		enabled "PStash_MarkKeyDown() and not PStash_Holding() and PStash_SlotRes('group1') ~= nil"
+		enabled "PStash_SlotKeyDown('group1') and not PStash_Holding() and PStash_SlotRes('group1') ~= nil"
 		area 594 130 52 52
 		action "PStash_SlotToggle('group1')"
 	}
@@ -855,7 +855,7 @@ menu
 	}
 	button
 	{
-		enabled "PStash_MarkKeyDown() and not PStash_Holding() and PStash_SlotRes('group2') ~= nil"
+		enabled "PStash_SlotKeyDown('group2') and not PStash_Holding() and PStash_SlotRes('group2') ~= nil"
 		area 648 130 52 52
 		action "PStash_SlotToggle('group2')"
 	}
@@ -867,7 +867,7 @@ menu
 	}
 	button
 	{
-		enabled "PStash_MarkKeyDown() and not PStash_Holding() and PStash_SlotRes('group3') ~= nil"
+		enabled "PStash_SlotKeyDown('group3') and not PStash_Holding() and PStash_SlotRes('group3') ~= nil"
 		area 702 130 52 52
 		action "PStash_SlotToggle('group3')"
 	}
@@ -879,7 +879,7 @@ menu
 	}
 	button
 	{
-		enabled "PStash_MarkKeyDown() and not PStash_Holding() and PStash_SlotRes('group4') ~= nil"
+		enabled "PStash_SlotKeyDown('group4') and not PStash_Holding() and PStash_SlotRes('group4') ~= nil"
 		area 756 130 52 52
 		action "PStash_SlotToggle('group4')"
 	}
@@ -891,7 +891,7 @@ menu
 	}
 	button
 	{
-		enabled "PStash_MarkKeyDown() and not PStash_Holding() and PStash_SlotRes('group5') ~= nil"
+		enabled "PStash_SlotKeyDown('group5') and not PStash_Holding() and PStash_SlotRes('group5') ~= nil"
 		area 810 130 52 52
 		action "PStash_SlotToggle('group5')"
 	}
@@ -903,7 +903,7 @@ menu
 	}
 	button
 	{
-		enabled "PStash_MarkKeyDown() and not PStash_Holding() and PStash_SlotRes('group6') ~= nil"
+		enabled "PStash_SlotKeyDown('group6') and not PStash_Holding() and PStash_SlotRes('group6') ~= nil"
 		area 864 130 52 52
 		action "PStash_SlotToggle('group6')"
 	}
@@ -915,7 +915,7 @@ menu
 	}
 	button
 	{
-		enabled "PStash_MarkKeyDown() and not PStash_Holding() and PStash_SlotRes('group7') ~= nil"
+		enabled "PStash_SlotKeyDown('group7') and not PStash_Holding() and PStash_SlotRes('group7') ~= nil"
 		area 918 130 52 52
 		action "PStash_SlotToggle('group7')"
 	}
@@ -927,7 +927,7 @@ menu
 	}
 	button
 	{
-		enabled "PStash_MarkKeyDown() and not PStash_Holding() and PStash_SlotRes('group8') ~= nil"
+		enabled "PStash_SlotKeyDown('group8') and not PStash_Holding() and PStash_SlotRes('group8') ~= nil"
 		area 540 184 52 52
 		action "PStash_SlotToggle('group8')"
 	}
@@ -939,7 +939,7 @@ menu
 	}
 	button
 	{
-		enabled "PStash_MarkKeyDown() and not PStash_Holding() and PStash_SlotRes('group9') ~= nil"
+		enabled "PStash_SlotKeyDown('group9') and not PStash_Holding() and PStash_SlotRes('group9') ~= nil"
 		area 594 184 52 52
 		action "PStash_SlotToggle('group9')"
 	}
@@ -951,7 +951,7 @@ menu
 	}
 	button
 	{
-		enabled "PStash_MarkKeyDown() and not PStash_Holding() and PStash_SlotRes('group10') ~= nil"
+		enabled "PStash_SlotKeyDown('group10') and not PStash_Holding() and PStash_SlotRes('group10') ~= nil"
 		area 648 184 52 52
 		action "PStash_SlotToggle('group10')"
 	}
@@ -963,7 +963,7 @@ menu
 	}
 	button
 	{
-		enabled "PStash_MarkKeyDown() and not PStash_Holding() and PStash_SlotRes('group11') ~= nil"
+		enabled "PStash_SlotKeyDown('group11') and not PStash_Holding() and PStash_SlotRes('group11') ~= nil"
 		area 702 184 52 52
 		action "PStash_SlotToggle('group11')"
 	}
@@ -975,7 +975,7 @@ menu
 	}
 	button
 	{
-		enabled "PStash_MarkKeyDown() and not PStash_Holding() and PStash_SlotRes('group12') ~= nil"
+		enabled "PStash_SlotKeyDown('group12') and not PStash_Holding() and PStash_SlotRes('group12') ~= nil"
 		area 756 184 52 52
 		action "PStash_SlotToggle('group12')"
 	}
@@ -987,7 +987,7 @@ menu
 	}
 	button
 	{
-		enabled "PStash_MarkKeyDown() and not PStash_Holding() and PStash_SlotRes('group13') ~= nil"
+		enabled "PStash_SlotKeyDown('group13') and not PStash_Holding() and PStash_SlotRes('group13') ~= nil"
 		area 810 184 52 52
 		action "PStash_SlotToggle('group13')"
 	}
@@ -999,7 +999,7 @@ menu
 	}
 	button
 	{
-		enabled "PStash_MarkKeyDown() and not PStash_Holding() and PStash_SlotRes('group14') ~= nil"
+		enabled "PStash_SlotKeyDown('group14') and not PStash_Holding() and PStash_SlotRes('group14') ~= nil"
 		area 864 184 52 52
 		action "PStash_SlotToggle('group14')"
 	}

@@ -58,7 +58,7 @@ P.EN = {
 		.. 'Right-click: description. Mouse wheel: scroll\n*Tabs: filter the stash by category (wheel or arrows to see them all)\n'
 		.. '*Weapons: damage per round in the tooltip',
 	help_pack_title = "This is your character's inventory (the 2 top rows)",
-	help_pack = 'Shift + double-click, or drag onto the stash: store an item\nSpace or Store all: store the whole backpack\n'
+	help_pack = 'Shift + click, or drag onto the stash: store an item (not for sale)\nSpace or Store all: store the whole backpack\n'
 		.. '*The chest in the last slot: your stash; the game counts its items as carried (quests).\n'
 		.. 'Ctrl + click: mark for sale (it goes to the stash)\nAlt + click: valuable (golden, never sold)',
 	help_storeall = 'Space: store the whole backpack.\nQuest items stay in the backpack; bags ask first.',
@@ -1807,10 +1807,48 @@ function PStash_AltDown()
 end
 -- Ctrl or Alt down: a click marks instead of taking (Ctrl = to sell, Alt = valuable).
 function PStash_MarkKeyDown() return PStash_CtrlDown() or PStash_AltDown() end
+function PStash_ShiftDown()
+	return EEex_Key_IsDown(EEex_Key_GetFromName('Left Shift')) or EEex_Key_IsDown(EEex_Key_GetFromName('Right Shift'))
+end
+-- Shift + click on a backpack item (issue #52, twicetested 2026-12-19; option ShiftStore, on by default): it goes to
+-- the stash WITHOUT being marked to sell, and an item already on the sale list is taken off it.
+local function shiftStoreSlot(idx) return idx ~= nil and idx >= 18 and idx < 33 end -- 33: the "-> stash" drop slot
+function PStash_ShiftStoreKey(name)
+	return shiftStoreSlot(SLOT_INDEX[name]) and not PStash_MarkKeyDown() and PStash_ShiftDown() and optOn('ShiftStore')
+end
+-- The button over a backpack / equipment slot: enabled while Ctrl or Alt is down (mark), or Shift (store, backpack).
+function PStash_SlotKeyDown(name) return PStash_MarkKeyDown() or PStash_ShiftStoreKey(name) end
+local function shiftStore(name)
+	local idx, res = SLOT_INDEX[name], PStash_SlotRes(name)
+	if not res or not shiftStoreSlot(idx) then return end
+	-- an item taken out of a backpack slot while a store is open crashed the game (see PStash_SlotToggle)
+	if e:GetActiveEngine() == storeScreen then return end
+	local p = shownPortrait()
+	local sp = EEex_Sprite_GetInPortrait(p)
+	local it = sp and sp.m_equipment.m_items:get(idx)
+	if not it then return end
+	local info = PStash_ItemInfo(res)
+	-- a bag: emptied into the stash and kept, like Shift + double-click
+	if info and info.type == 36 then
+		if res ~= P.RES and hasStore(res) then P.requestBags({ it }) end
+		return
+	end
+	if botKeep(res) or (info and info.critical) then P.msg = T('msg_quest_bags') return end
+	local ok, why = PStash_Add(p, idx)
+	P.msg = ok and '' or why
+	if ok and PStash_IsMarked(res) then
+		-- the mark is per kind: the stash's other copies of this item leave the sale list too
+		EEex_GameState_SetGlobalInt('PSTS_' .. res, 0)
+	end
+	P.saleCache, P.list = {}, nil
+	rebuild()
+	refreshInventory()
+end
 -- Ctrl / Alt + click on a backpack / equipment slot (a button over it, enabled only while one is down).
 -- A backpack item just marked to sell goes straight to the stash, where Sell Marked sells it (John 2026-10-22): an
 -- item taken out of a backpack slot while a store is open crashed the game, so not at a store.
 function PStash_SlotToggle(name)
+	if PStash_ShiftStoreKey(name) then shiftStore(name) return end
 	local res = PStash_SlotRes(name)
 	if not res then return end
 	-- a worn item is never marked to sell (Alt + click, valuable, still works)

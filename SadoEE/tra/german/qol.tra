@@ -302,6 +302,8 @@
 @1666 = ~Free romances~
 @1667 = ~In this save, romances start whatever the protagonist's gender or race, and several can run at once. If installed without conflicts, lovers no longer make you choose between them. Off: the game's rules again; romances already started go on.~
 @1668 = ~Alles außer Questgegenständen, Taschen, Munition und unidentifizierten Gegenständen~
+@1669 = ~Umschalt + Klick: einlagern, nicht verkaufen~
+@1670 = ~Inventarseite: Umschalt + Klick auf einen Rucksackgegenstand schickt ihn in die Gruppentruhe, ohne ihn zum Verkauf zu markieren; ein Gegenstand auf der Verkaufsliste wird von ihr entfernt (die ganze Sorte). Aus: Umschalt + Doppelklick lagert ihn weiterhin ein.~
 @1671 = ~Um zum Lager zu gelangen, geht zum Rand des Gebiets: Die Weltkarte öffnet sich zum Reisen, mit diesem Pergament zum Anklicken.~
 @1672 = ~Das Lager ist von hier aus nicht erreichbar: Dieser Ort ist nicht auf der Weltkarte.~
 @1673 = ~Stärke der Gegner: Trefferpunkte, ETW0, Rüstungsklasse und Schaden feindlicher Kreaturen, im Spiel einstellbar (standardmäßig aus)~

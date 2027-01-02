@@ -73,7 +73,7 @@
 @171 = ~Questo è il tuo baule~ // help_stash_title
 @172 = ~Clic: prendi un oggetto (doppio clic: prendi ed equipaggia)\nCtrl + clic: segnalo per la vendita (Vendi segnati da un mercante)\nAlt + clic: prezioso (dorato, mai venduto)\nClic destro: descrizione. Rotellina: scorri\n*Schede: filtra il baule per categoria (rotellina o frecce per vederle tutte)\n*Armi: danni per round nel tooltip~ // help_stash
 @173 = ~Questo è l'inventario del tuo personaggio (le 2 righe in alto)~ // help_pack_title
-@174 = ~Maiusc + doppio clic, o trascina sul baule: riponi un oggetto\nSpazio o Riponi tutto: riponi tutto lo zaino\n*Il baule nell'ultimo slot: il tuo baule; il gioco considera i suoi oggetti come portati (missioni).\nCtrl + clic: segna per la vendita (va nel baule)\nAlt + clic: prezioso (dorato, mai venduto)~ // help_pack
+@174 = ~Maiusc + clic, o trascina sul baule: riponi un oggetto (non in vendita)\nSpazio o Riponi tutto: riponi tutto lo zaino\n*Il baule nell'ultimo slot: il tuo baule; il gioco considera i suoi oggetti come portati (missioni).\nCtrl + clic: segna per la vendita (va nel baule)\nAlt + clic: prezioso (dorato, mai venduto)~ // help_pack
 @175 = ~Spazio: riponi tutto lo zaino.\nGli oggetti di missione restano nello zaino; le borse chiedono conferma.~ // help_storeall
 @176 = ~Clic: cambia ordinamento\nClic destro: invertilo\n*Auto: ogni scheda il suo ordine (armi per danni per round del personaggio mostrato, armature per CA, pergamene per classe e livello...).\n*Anche: Data, Qualità, Tipo, Prezzo, mo/lb.~ // help_sort
 @177 = ~Riponi una borsa (Maiusc + doppio clic o Riponi tutto): viene svuotata nel baule e conservata qui.\nGli oggetti del baule che può contenere non pesano nulla.~ // help_bags

@@ -302,6 +302,8 @@
 @1666 = ~Free romances~
 @1667 = ~In this save, romances start whatever the protagonist's gender or race, and several can run at once. If installed without conflicts, lovers no longer make you choose between them. Off: the game's rules again; romances already started go on.~
 @1668 = ~Tudo exceto itens de missão, bolsas, munição e itens não identificados~
+@1669 = ~Shift + clique: guardar, sem vender~
+@1670 = ~Página do inventário: Shift + clique num item da mochila envia-o para o baú do grupo sem o marcar para venda; um item que estava na lista de venda sai dela (todo esse tipo). Desligado: Shift + clique duplo ainda o guarda.~
 @1671 = ~Para ir ao acampamento, caminhe até a borda da área: o mapa-múndi se abre para viajar, com este pergaminho para clicar.~
 @1672 = ~O acampamento não pode ser alcançado daqui: este lugar não está no mapa-múndi.~
 @1673 = ~Força dos inimigos: pontos de vida, TAC0, classe de armadura e dano das criaturas hostis, ajustados no jogo (desativado por padrão)~
