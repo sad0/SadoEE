@@ -73,7 +73,7 @@
 @171 = ~Toto je vaše truhla~ // help_stash_title
 @172 = ~Kliknutí: vzít předmět (dvojklik: vzít a nasadit)\nCtrl + kliknutí: označit k prodeji (Prodat označené u obchodníka)\nAlt + kliknutí: cenný (zlatý, nikdy neprodán)\nPravé kliknutí: popis. Kolečko myši: posun\n*Karty: filtrování truhly podle kategorie (kolečko nebo šipky pro zobrazení všech)\n*Zbraně: zranění za kolo v popisku~ // help_stash
 @173 = ~Toto je inventář vaší postavy (2 horní řady)~ // help_pack_title
-@174 = ~Shift + dvojklik nebo přetažení na truhlu: uložit předmět\nMezerník nebo Uložit vše: uložit celý batoh\n*Truhla v posledním místě: vaše truhla; hra počítá její předměty jako nesené (úkoly).\nCtrl + kliknutí: označit k prodeji (jde do truhly)\nAlt + kliknutí: cenný (zlatý, nikdy neprodán)~ // help_pack
+@174 = ~Shift + kliknutí nebo přetažení na truhlu: uložit předmět (ne k prodeji)\nMezerník nebo Uložit vše: uložit celý batoh\n*Truhla v posledním místě: vaše truhla; hra počítá její předměty jako nesené (úkoly).\nCtrl + kliknutí: označit k prodeji (jde do truhly)\nAlt + kliknutí: cenný (zlatý, nikdy neprodán)~ // help_pack
 @175 = ~Mezerník: uložit celý batoh.\nÚkolové předměty zůstávají v batohu; vaky se ptají na potvrzení.~ // help_storeall
 @176 = ~Kliknutí: změnit řazení\nPravé kliknutí: obrátit ho\n*Auto: každá záložka své pořadí (zbraně podle zranění za kolo pro zobrazenou postavu, zbroje podle OČ, svitky podle povolání a úrovně...).\n*Také: Datum, Kvalita, Typ, Cena, zl/lb.~ // help_sort
 @177 = ~Uložte vak (Shift + dvojklik nebo Uložit vše): vysype se do truhly a zůstane tady.\nPředměty v truhle, které pojme, nic neváží.~ // help_bags

@@ -296,6 +296,8 @@
 @1660 = ~100 %~
 @1661 = ~BN doganiają drużynę przy dołączeniu (strona opcji: Drużyna > Poziom przy dołączeniu)~
 @1668 = ~Wszystko oprócz przedmiotów fabularnych, worków, amunicji i niezidentyfikowanych przedmiotów~
+@1669 = ~Shift + kliknięcie: schowaj, nie na sprzedaż~
+@1670 = ~Strona ekwipunku: Shift + kliknięcie przedmiotu w plecaku wysyła go do skrzyni drużyny bez zaznaczania do sprzedaży; przedmiot, który był na liście sprzedaży, zostaje z niej usunięty (cały rodzaj). Wyłączone: Shift + podwójne kliknięcie nadal go chowa.~
 @1671 = ~Aby dotrzeć do obozu, dojdź do krawędzi obszaru: otworzy się mapa świata do podróży, a na niej ten pergamin do kliknięcia.~
 @1672 = ~Obóz jest stąd niedostępny: to miejsce nie znajduje się na mapie świata.~
 @1673 = ~Siła wrogów: punkty życia, TraK0, klasa pancerza i obrażenia wrogich istot, ustawiane w grze (domyślnie wyłączone)~

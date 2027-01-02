@@ -73,7 +73,7 @@
 @171 = ~Voici votre coffre~ // help_stash_title
 @172 = ~Clic : prendre un objet (double-clic : prendre et équiper)\nCtrl + clic : le cocher pour la vente (Vendre cochés chez un marchand)\nAlt + clic : précieux (doré, jamais vendu)\nClic droit : description. Molette : défiler\n*Onglets : filtrer le coffre par catégorie (molette ou flèches pour tous les voir)\n*Armes : dégâts par round dans l'infobulle~ // help_stash
 @173 = ~Voici l'inventaire de votre personnage (les 2 lignes du haut)~ // help_pack_title
-@174 = ~Maj + double-clic, ou glisser sur le coffre : ranger un objet\nEspace ou Tout ranger : ranger tout le sac à dos\n*Le coffre dans la dernière case : votre coffre ; le jeu compte ses objets comme portés (quêtes).\nCtrl + clic : cocher pour la vente (part au coffre)\nAlt + clic : précieux (doré, jamais vendu)~ // help_pack
+@174 = ~Maj + clic, ou glisser sur le coffre : ranger un objet (sans le vendre)\nEspace ou Tout ranger : ranger tout le sac à dos\n*Le coffre dans la dernière case : votre coffre ; le jeu compte ses objets comme portés (quêtes).\nCtrl + clic : cocher pour la vente (part au coffre)\nAlt + clic : précieux (doré, jamais vendu)~ // help_pack
 @175 = ~Espace : ranger tout le sac à dos.\nLes objets de quête restent dans le sac ; les sacs demandent confirmation.~ // help_storeall
 @176 = ~Clic : changer le tri\nClic droit : l'inverser\n*Auto : chaque onglet son ordre (armes par dégâts par round pour le perso affiché, armures par CA, parchemins par classe et niveau...).\n*Aussi : Date, Qualité, Type, Prix, po/lb.~ // help_sort
 @177 = ~Rangez un sac (Maj + double-clic ou Tout ranger) : il est vidé dans le coffre et gardé ici.\nLes objets du coffre qu'il peut contenir ne pèsent rien.~ // help_bags

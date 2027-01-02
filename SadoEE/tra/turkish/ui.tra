@@ -73,7 +73,7 @@
 @171 = ~Bu sizin sandığınız~ // help_stash_title
 @172 = ~Tıklama: eşya al (çift tıklama: al ve kuşan)\nCtrl + tıklama: satış için işaretle (tüccarda İşaretlileri sat)\nAlt + tıklama: değerli (altın renkli, asla satılmaz)\nSağ tık: açıklama. Fare tekerleği: kaydır\n*Sekmeler: sandığı kategoriye göre süz (hepsini görmek için tekerlek veya oklar)\n*Silahlar: ipucunda tur başına hasar~ // help_stash
 @173 = ~Bu karakterinizin envanteri (üstteki 2 sıra)~ // help_pack_title
-@174 = ~Shift + çift tıklama veya sandığa sürükleme: eşyayı sakla\nBoşluk veya Hepsini koy: tüm sırt çantasını sakla\n*Son yuvadaki sandık: sandığınız; oyun içindeki eşyaları taşınıyor sayar (görevler).\nCtrl + tıklama: satış için işaretle (sandığa gider)\nAlt + tıklama: değerli (altın renkli, asla satılmaz)~ // help_pack
+@174 = ~Shift + tıklama veya sandığa sürükleme: eşyayı sakla (satmadan)\nBoşluk veya Hepsini koy: tüm sırt çantasını sakla\n*Son yuvadaki sandık: sandığınız; oyun içindeki eşyaları taşınıyor sayar (görevler).\nCtrl + tıklama: satış için işaretle (sandığa gider)\nAlt + tıklama: değerli (altın renkli, asla satılmaz)~ // help_pack
 @175 = ~Boşluk: tüm sırt çantasını sakla.\nGörev eşyaları sırt çantasında kalır; çantalar onay ister.~ // help_storeall
 @176 = ~Tıklama: sıralamayı değiştir\nSağ tık: tersine çevir\n*Oto: her sekmenin kendi düzeni (silahlar gösterilen karakter için tur başına hasara, zırhlar ZS'ye, parşömenler sınıf ve seviyeye göre...).\n*Ayrıca: Tarih, Kalite, Tür, Fiyat, ap/lb.~ // help_sort
 @177 = ~Bir çanta saklayın (Shift + çift tıklama veya Hepsini koy): sandığa boşaltılır ve burada tutulur.\nAlabileceği sandık eşyaları hiç ağırlık yapmaz.~ // help_bags
