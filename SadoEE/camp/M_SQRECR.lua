@@ -221,6 +221,7 @@ local function restoreScreen()
 		EEex_WriteU32(cc() + 0x48, T.old.portrait)
 		if T.old.mode then EEex_WriteU32(cc() + CC_MODE, T.old.mode) end
 	end
+	if SQRespec and SQRespec.slotBack then SQRespec.slotBack() end
 	T.old = nil
 end
 
@@ -821,6 +822,7 @@ local function startPanels(sp)
 		-- not in the party: the engine replaces this creature by the imported one. The creation screen comes after
 		-- the pick: pushed now, it hid the game's import popup and list (John 2026-10-24)
 		EEex_WriteU32(cc() + 0x48, partySize())
+		if SQRespec and SQRespec.slotOff then SQRespec.slotOff(partySize()) end     -- no Bhaalspawn powers (#69)
 		T.phase, T.imported, T.lastOpen = 'panels', false, 'POPUP_THREEBUTTON'
 		pause()
 		local ok, err = pcall(function() createCharScreen:OnImportCharacterButtonClick() end)
@@ -837,6 +839,7 @@ local function startPanels(sp)
 		-- outside the party until he is complete (John 2026-11-02: a recruit left half-made kept an empty portrait
 		-- slot); he joins at the end (finish)
 		EEex_WriteU32(cc() + 0x48, partySize())
+		if SQRespec and SQRespec.slotOff then SQRespec.slotOff() end     -- no Bhaalspawn powers (M_SQRESP.lua, #69)
 		T.phase = 'panels'
 		showMain()
 		pause()
@@ -990,6 +993,15 @@ local function tick()
 	if not sprite() then SQRecruit_Abandon() return end
 	-- (the derived stats follow at once: a level drop seen later costs the HP written at the end, M_SQRESP.lua)
 	T.hold()
+	-- no Bhaalspawn powers from the skills step for a recruit (M_SQRESP.lua, #69): the screen's slot is its own again
+	-- once a created one reaches the appearance step (the Biography panel reads it) or an imported one is in
+	if SQRespec and SQRespec.slotOff then
+		if T.phase == 'panels' and (T.mode == 'create' and step() < STEP_COLORS or T.mode == 'import' and not T.imported) then
+			SQRespec.slotOff(T.mode == 'import' and partySize() or nil)
+		else
+			SQRespec.slotBack()
+		end
+	end
 	if rgGetCustomizedPortraitList and step() > STEP_COLORS + 1 and Infinity_IsMenuOnStack('CHARGEN_CUSTOMSOUNDS') then
 		Infinity_PopMenu('CHARGEN_CUSTOMSOUNDS')      -- IUI: its Done pops CHARACTER_COLOR, not its own page
 	end
