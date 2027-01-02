@@ -2902,6 +2902,31 @@ END
 OUTER_SET sq_rom_noconf = 1
 INCLUDE ~SadoEE/qol/romance/sq_romance.tpa~
 
+// Enemy strength (John 2027-01-02, BeardyBandit's request, issue #74): hit points, THAC0, armor class and damage of
+// hostile creatures, a section of the options page, per save, the game's own values by default. Effects given in game
+// (M_SQFOE.lua + SQFOE.menu), no CRE file is patched.
+BEGIN @1673 DESIGNATED 38
+GROUP @2002
+LABEL ~SADOEE-QOL-ENEMY-STRENGTH~
+REQUIRE_PREDICATE (MOD_IS_INSTALLED ~EEex.tp2~ (ID_OF_LABEL ~EEex.tp2~ ~B3-EEex-Main~) OR ((ID_OF_LABEL ~EEex.tp2~ ~B3-EEex-Main~) < 0 AND (MOD_IS_INSTALLED ~EEex.tp2~ 0 OR MOD_IS_INSTALLED ~EEex.tp2~ 1))) @1002
+
+COPY ~SadoEE/qol/M_SQFOE.lua~ ~override~
+	REPLACE_EVALUATE ~SQ_OPT_TXT_\([0-9]+\)~ BEGIN SPRINT sq_opt_t (AT ~%MATCH1%~) END ~%sq_opt_t%~
+// the SadoEE options page (M_SQOPT.lua + SQOPT.menu): this feature's switch; SQ_OPT_TXT_<n> = @n (@1540-@1597)
+COPY ~SadoEE/qol/M_SQOPT.lua~ ~override~
+	REPLACE_EVALUATE ~SQ_OPT_TXT_\([0-9]+\)~ BEGIN SPRINT sq_opt_t (AT ~%MATCH1%~) END ~%sq_opt_t%~
+COPY ~SadoEE/qol/SQOPT.menu~ ~override~
+     ~SadoEE/qol/SQOPTBB.MOS~ ~override~
+     ~SadoEE/qol/SQOPTCIR.BAM~ ~override~
+     ~SadoEE/qol/SQOPTBN.BAM~ ~override~
+     ~SadoEE/qol/SQOPTCK.BAM~ ~override~
+ACTION_IF ~%LANGUAGE%~ STRING_EQUAL_CASE ~french~ BEGIN
+	COPY ~SadoEE/qol/SQOPTTFR.BAM~ ~override/SQOPTT.BAM~
+END ELSE BEGIN
+	COPY ~SadoEE/qol/SQOPTTEN.BAM~ ~override/SQOPTT.BAM~
+END
+COPY ~SadoEE/qol/SQFOE.menu~ ~override~
+
 ////////// Engine extension (#40+) //////////
 // #40 Big party (John 2026-10-23): 7 to 32 members, an EEex engine extension (lib/party.tpa). BGEE, BG2EE (John 2026-11-09) and EET (the dev game).
 BEGIN @40 DESIGNATED 40

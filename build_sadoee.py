@@ -60,7 +60,9 @@ SQ_MAP = {0: (20, 'SADOEE-QOL-PASSIVE-TRAPS'), 1: (21, 'SADOEE-QOL-VALUABLE-CONT
           # NPCs catch up when they join (John 2026-12-02, SiriusVI87's GitHub issue #4)
           27: (35, 'SADOEE-QOL-JOIN-LEVEL'),
           # romances for any gender or race, several at once (John 2026-12-05, Kalros on G3): one SUBCOMPONENT group
-          28: (36, 'SADOEE-QOL-ROMANCES-CONFLICTS'), 29: (37, 'SADOEE-QOL-ROMANCES-NO-CONFLICTS')}
+          28: (36, 'SADOEE-QOL-ROMANCES-CONFLICTS'), 29: (37, 'SADOEE-QOL-ROMANCES-NO-CONFLICTS'),
+         # enemy strength (John 2027-01-02, BeardyBandit's GitHub issue #74)
+         30: (38, 'SADOEE-QOL-ENEMY-STRENGTH')}
 SQ_DROPPED = {3, 4}   # sorted loot (= Party Stash #1), deprecated half personal space
 CAMP_FILES = {'M_SQCAMP.lua', 'SQCAMP.menu', 'M_SQCAIN.lua', 'M_SQPRST.lua', 'M_SQWAIT.lua', 'SQWAIT.menu', 'M_SQRESP.lua', 'SQRESP.menu',
              'M_SQRECR.lua', 'SQRECR.menu', 'M_SQNECR.lua', 'SQNECR.menu', 'M_SQFACE.lua'}
