@@ -303,7 +303,7 @@
 @1667 = ~Dans cette partie, les romances commencent quels que soient le genre et la race du protagoniste, et plusieurs peuvent avancer en même temps. Si installé sans conflits, les amoureux ne vous font plus choisir entre eux. Désactivé : les règles du jeu reviennent ; les romances déjà commencées continuent.~
 @1668 = ~Tout sauf les objets de quête, les sacs, les munitions et les objets non identifiés~
 @1669 = ~Maj + clic : ranger, sans vendre~
-@1670 = ~Page d'inventaire : Maj + clic sur un objet du sac à dos l'envoie au coffre de groupe sans le cocher pour la vente ; un objet qui était sur la liste de vente en est retiré (tout ce type d'objet). Désactivé : Maj + double-clic le range toujours.~
+@1670 = ~Maj + clic sur un objet du sac : il va au coffre, sans vente (son type quitte la liste de vente).~
 @1671 = ~Pour aller au camp, marchez jusqu'au bord de la zone : la carte du monde s'ouvre pour voyager, avec ce parchemin à cliquer.~
 @1672 = ~Le camp n'est pas accessible d'ici : ce lieu n'est pas sur la carte du monde.~
 @1673 = ~Force des ennemis : points de vie, TAC0, classe d'armure et dégâts des créatures hostiles, réglés en jeu (désactivé par défaut)~

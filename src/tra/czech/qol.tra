@@ -297,7 +297,7 @@
 @1661 = ~NPC dohoní družinu při připojení (stránka možností: Družina > Úroveň při připojení)~
 @1668 = ~Vše kromě úkolových předmětů, vaků, munice a neidentifikovaných předmětů~
 @1669 = ~Shift + kliknutí: uložit, ne k prodeji~
-@1670 = ~Stránka inventáře: Shift + kliknutí na předmět v batohu ho pošle do truhly družiny, aniž by ho označilo k prodeji; předmět, který byl na seznamu k prodeji, je z něj odebrán (celý druh). Vypnuto: Shift + dvojklik ho stále uloží.~
+@1670 = ~Shift + kliknutí na předmět v batohu: jde do truhly, ne k prodeji (jeho druh opustí seznam prodeje).~
 @1671 = ~Do tábora se dostanete tak, že dojdete na okraj oblasti: otevře se mapa světa pro cestování a na ní tento pergamen ke kliknutí.~
 @1672 = ~Tábor odsud není dostupný: toto místo není na mapě světa.~
 @1673 = ~Síla nepřátel: životy, THAC0, třída zbroje a zranění nepřátelských tvorů, nastavitelné ve hře (ve výchozím stavu vypnuto)~

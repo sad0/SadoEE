@@ -303,7 +303,7 @@
 @1667 = ~In this save, romances start whatever the protagonist's gender or race, and several can run at once. If installed without conflicts, lovers no longer make you choose between them. Off: the game's rules again; romances already started go on.~
 @1668 = ~Tutto tranne oggetti di missione, borse, munizioni e oggetti non identificati~
 @1669 = ~Maiusc + clic: riponi, non in vendita~
-@1670 = ~Pagina dell'inventario: Maiusc + clic su un oggetto dello zaino lo manda nel baule del gruppo senza segnarlo per la vendita; un oggetto che era nella lista di vendita ne viene tolto (tutto quel tipo). Disattivato: Maiusc + doppio clic lo ripone ancora.~
+@1670 = ~Maiusc + clic su un oggetto dello zaino: va nel baule, non in vendita (il suo tipo esce dalla lista di vendita).~
 @1671 = ~Per andare al campo, raggiungi il bordo dell'area: si apre la mappa del mondo per viaggiare, con questa pergamena da cliccare.~
 @1672 = ~Il campo non è raggiungibile da qui: questo luogo non è sulla mappa del mondo.~
 @1673 = ~Forza dei nemici: punti ferita, THAC0, classe armatura e danni delle creature ostili, regolati in gioco (disattivata di norma)~
